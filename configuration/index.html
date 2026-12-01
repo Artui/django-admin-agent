@@ -1730,6 +1730,15 @@ verbatim with <code>INCLUDE_DETAIL</code> off. This package's <code>django-ag-ui
 is above 0.49 for exactly that reason. A project pinning the transport
 lower while taking the newer substrate re-opens it.</p>
 </div>
+<p><strong>A spec tool behind <code>service_specs=</code> differs for its own spec.</strong> From
+django-spec-agents 0.29.0 a caller- or scope-stage permission denial returns
+to the model as a failed tool result and the run goes on; a target-stage
+denial, a bare <code>NotPermitted</code>, a Django <code>PermissionDenied</code> and a bridged
+<code>mcp_server=</code> refusal still end it. What the model reads is
+<code>The &lt;tool&gt; tool refused the call: &lt;message&gt;</code>, carrying the refusal's own
+message whatever <code>INCLUDE_DETAIL</code> says.</p>
+<p>A spec's docstring is not the tool description unless you opt in: pass
+<code>spec_docstring_descriptions=True</code> to <code>AdminAgentServer</code> (django-ag-ui 0.92.0), which forwards it.</p>
 <p><strong>Every other refusal still reaches the model as a failure</strong>, and by default
 the <em>reason</em> is not part of it — <code>TOOL_FAILURE.INCLUDE_DETAIL</code> is <code>False</code>,
 on the grounds that an exception message is written for an operator. (A
