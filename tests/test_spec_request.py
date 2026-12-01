@@ -7,6 +7,7 @@ from typing import Any
 import django_service_specs as kernel
 import pytest
 from django.test import RequestFactory
+from django_spec_agents.spec_tools import SpecToolset
 from pydantic_ai.models.test import TestModel
 
 from django_admin_agent import AdminAgentServer
@@ -45,11 +46,14 @@ async def test_a_spec_callable_behind_the_sidebar_reads_the_run_s_request(
 
     server = AdminAgentServer(
         model=TestModel(call_tools=["record"]),
-        service_specs={
-            "record": kernel.ServiceSpec(
-                service=record, atomic=False, permissions=[kernel.Unrestricted()]
-            )
-        },
+        service_specs=SpecToolset(
+            {
+                "record": kernel.ServiceSpec(
+                    service=record, atomic=False, permissions=[kernel.Unrestricted()]
+                )
+            },
+            descriptions={"record": "Record the request."},
+        ),
     )
     patterns, _, _ = server.urls
     request = RequestFactory().post(
@@ -94,14 +98,17 @@ async def test_a_validator_guarding_the_request_is_handed_it_at_the_call(
 
     server = AdminAgentServer(
         model=TestModel(call_tools=["record"]),
-        service_specs={
-            "record": kernel.ServiceSpec(
-                service=record,
-                validator=Guarded(_Arguments),
-                atomic=False,
-                permissions=[kernel.Unrestricted()],
-            )
-        },
+        service_specs=SpecToolset(
+            {
+                "record": kernel.ServiceSpec(
+                    service=record,
+                    validator=Guarded(_Arguments),
+                    atomic=False,
+                    permissions=[kernel.Unrestricted()],
+                )
+            },
+            descriptions={"record": "Record nothing."},
+        ),
     )
     patterns, _, _ = server.urls
     request = RequestFactory().post(

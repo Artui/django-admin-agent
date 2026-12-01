@@ -291,7 +291,12 @@ dependencies = [
     # from how the refusals differ. Raised to 0.20.1 with the row above, which
     # requires it. Raised to 0.24.0 with the row above, which requires it; it
     # carries ``InvalidSkillError.field`` (0.23.0) and the skill policy scanner.
-    "django-spec-agents>=0.24.0",
+    # Raised to 0.29.0 for what a spec tool's own refusal does: a caller or scope
+    # denial, or the run user's deactivation, returns to the model as a failed
+    # tool result and the run goes on, where below it the run ended. A bridged
+    # ``mcp_server=`` refusal and a target-stage denial still end it. It also makes
+    # a tool description from a docstring opt-in, so an undescribed spec warns.
+    "django-spec-agents>=0.29.0",
 ]
 
 [project.optional-dependencies]
