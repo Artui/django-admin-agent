@@ -524,10 +524,12 @@ just read. Three things follow:
         lower while taking the newer substrate re-opens it.
 
     **A spec tool behind `service_specs=` differs for its own spec.** From
-    django-spec-agents 0.29.0 a caller- or scope-stage permission denial, or the
-    run user's own deactivation, returns to the model as a failed tool result and
-    the run goes on; a target-stage denial, a bare `NotPermitted`, a Django
-    `PermissionDenied` and a bridged `mcp_server=` refusal still end it.
+    django-spec-agents 0.29.0 a caller- or scope-stage permission denial returns
+    to the model as a failed tool result and the run goes on; a target-stage
+    denial, a bare `NotPermitted`, a Django `PermissionDenied` and a bridged
+    `mcp_server=` refusal still end it. What the model reads is
+    `The <tool> tool refused the call: <message>`, carrying the refusal's own
+    message whatever `INCLUDE_DETAIL` says.
 
     **Every other refusal still reaches the model as a failure**, and by default
     the *reason* is not part of it — `TOOL_FAILURE.INCLUDE_DETAIL` is `False`,
