@@ -9,7 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **`django-spec-agents` is floored at 0.29.0, up from 0.24.0.** A spec tool
+- **`django-ag-ui` is floored at 0.92.0, up from 0.85.0, and
+  `django-spec-agents` at 0.29.0, up from 0.24.0.** 0.92.0 is the release on
+  django-spec-agents 0.29.0 and adds `spec_docstring_descriptions=` to the
+  server, which `AdminAgentServer` forwards. A spec tool
   behind `service_specs=` whose own spec raises a caller- or scope-stage
   permission denial now returns to the model as a failed tool result and the
   run goes on. The built-in tools, a target-stage denial and a bridged
