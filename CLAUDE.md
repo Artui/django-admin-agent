@@ -185,7 +185,7 @@ Change a rule here and change the config with it, or they drift apart again.
 | Django | 4.2 LTS | 4.2, 5.0, 5.1, 5.2, 6.0, 6.1 |
 | django-ag-ui | 0.85.0 | from PyPI (`>=0.85.0`, no ceiling) |
 | django-ag-ui[mcp] (`[mcp]` extra) | 0.85.0 | from PyPI (`>=0.85.0`, no ceiling) |
-| django-spec-agents | 0.24.0 | from PyPI (`>=0.24.0`, no ceiling) |
+| django-spec-agents | 0.29.0 | from PyPI (`>=0.29.0`, no ceiling) |
 | Django Unfold (supported, optional) | 0.40; the bottom bar's reach depends on the version, `docs/unfold.md` | the two `uv.lock` resolves, bottom bar only |
 | Browser (Chrome / Firefox / Safari) | 123 / 120 / 17.5 | latest Chromium in the e2e suite only |
 

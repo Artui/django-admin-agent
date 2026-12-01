@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`django-spec-agents` is floored at 0.29.0, up from 0.24.0.** A spec tool
+  behind `service_specs=` whose own spec raises a caller- or scope-stage
+  permission denial now returns to the model as a failed tool result and the
+  run goes on. The built-in tools, a target-stage denial and a bridged
+  `mcp_server=` refusal still end the run, so nothing changes for the built-in
+  tools. A tool description no longer falls back to the
+  spec's docstring unless the server opts in, so a spec handed in as a bare
+  mapping with no `descriptions=` entry warns; hand a `SpecToolset` carrying its
+  `descriptions=` instead.
+
 ## [0.64.0] — 2026-11-26
 
 ### Changed
