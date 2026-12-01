@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.65.0] — 2026-12-01
+
 ### Changed
 
 - **`django-ag-ui` is floored at 0.92.0, up from 0.85.0, and
@@ -2925,7 +2927,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.64.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.65.0...HEAD
+[0.65.0]: https://github.com/Artui/django-admin-agent/compare/v0.64.0...v0.65.0
 [0.64.0]: https://github.com/Artui/django-admin-agent/compare/v0.63.0...v0.64.0
 [0.63.0]: https://github.com/Artui/django-admin-agent/compare/v0.62.0...v0.63.0
 [0.62.0]: https://github.com/Artui/django-admin-agent/compare/v0.61.1...v0.62.0
