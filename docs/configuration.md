@@ -531,6 +531,9 @@ just read. Three things follow:
     `The <tool> tool refused the call: <message>`, carrying the refusal's own
     message whatever `INCLUDE_DETAIL` says.
 
+    A spec's docstring is not the tool description unless you opt in: pass
+    `spec_docstring_descriptions=True` to `AdminAgentServer` (django-ag-ui 0.92.0), which forwards it.
+
     **Every other refusal still reaches the model as a failure**, and by default
     the *reason* is not part of it — `TOOL_FAILURE.INCLUDE_DETAIL` is `False`,
     on the grounds that an exception message is written for an operator. (A
