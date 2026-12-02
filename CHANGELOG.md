@@ -20,25 +20,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The vendored web component is 0.21.0, up from 0.18.0.** The host opt-in pass
   over 0.19.0 to 0.21.0, each entry checked:
   - a tool card's arguments, and a result that parses to an object, read as a
-    labelled list with a View raw control. No opt-in, nothing owed. A stylesheet
-    or test that read a card's region as JSON reads the list now; the browser
-    suite's full-card test asserts that list instead of a pixel height;
+    labelled list with a View raw control, and so does a confirmation card's
+    arguments (`submit_form`, `run_admin_action`) in every display mode. No
+    opt-in, nothing owed. A stylesheet or test that read a card's region as JSON
+    reads the list now; the browser suite's full-card test asserts that list
+    instead of a pixel height;
   - an opened step group draws compact rows by default, which was already this
     package's `TOOL_GROUP_DISPLAY` default, and an unknown value now reads as
     `compact` rather than `full`. Nothing owed;
-  - a tool's summary template and the catalog's argument labels fill the card's
-    label and list. On by default; the model tools above now pass a template,
-    which is optional;
+  - a tool's summary template fills the card's label: the model tools above now
+    pass one, which is optional. The admin's tool catalog carries no argument
+    projection, so the list labels each argument by its name (`app_label` reads
+    *App label*). A template's enumerated argument filling with its choice's
+    title touches none of these templates. Nothing owed;
+  - a client tool's `parameters.properties` titles, choices and formats, and its
+    `x-summary-template`, are read now. The sidebar's frontend tools set none of
+    them, so their cards label arguments by name: available, not taken. A filled
+    template outranks a host's `toolSummaries`, which the sidebar does not set.
+    Nothing owed;
   - the approval form for a gated call's arguments is shown only under
     `approveWithEdits`, which the sidebar leaves off on purpose, so it is owed by
     nobody. The approval card's actions row now wraps where Deny and Approve do
     not fit side by side, for every host;
   - the connectors panel, its header or More row and the approval card's *Always
     allow* box appear only with `data-connectors-url`, which the sidebar never
-    renders: it configures no connectors. Nothing owed; the browser suite checks
-    the control is absent;
+    renders: it configures no connectors. A connector's provenance line and its
+    withheld-view line need a connector call, which no admin route makes. Nothing
+    owed; the browser suite checks the control is absent;
   - `<ag-ui-answer>` ships in its own entry, which the sidebar does not vendor.
     Nothing owed;
+  - a select draws its chevron inside the field and a full-panel view's footer
+    wraps, for every host, the skills views included. The new theming variables
+    (`--ag-ui-select-chevron`, and `--ag-ui-input-bg` and `--ag-ui-ring` on the
+    form fields) are unset here and draw as before. Nothing owed;
   - the new UI strings (the readable list's, the approval form's and the
     connectors' keys) default to English; a project that sets `STRINGS`
     translates them there if it wants them in another language.

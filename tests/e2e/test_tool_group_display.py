@@ -134,3 +134,15 @@ def test_a_confirmation_keeps_its_arguments_and_buttons_on_screen_in_every_mode(
         expect(
             admin_page.locator("ag-ui-chat .message--assistant", has_text="Left the page alone."),
         ).to_be_visible(timeout=15000)
+
+
+def test_a_template_it_cannot_fill_keeps_the_static_label(admin_page, live_server):  # noqa: ANN001, ANN201
+    admin_page.goto(f"{live_server.url}/admin/testapp/author/")
+    send_message(admin_page, "fetch that author")
+    expect(
+        admin_page.locator("ag-ui-chat .message--assistant", has_text="Fetched the author.")
+    ).to_be_visible(timeout=15000)
+    row = admin_page.locator(f"{GROUP} .tool-group-head")
+
+    expect(row).to_contain_text("Fetch a record")
+    expect(row).not_to_contain_text("{pk}")
