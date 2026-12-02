@@ -7,6 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A model tool's card names the model it read.** `query_model`,
+  `get_model_instance`, `count_model`, `inspect_model_schema` and
+  `inspect_modeladmin` pass `summary_template=`, so the card head and the step
+  group's row read *Count testapp.Author* rather than *Count records*. The static
+  label stays for a call whose template cannot be filled.
+
+### Changed
+
+- **The vendored web component is 0.21.0, up from 0.18.0.** The host opt-in pass
+  over 0.19.0 to 0.21.0, each entry checked:
+  - a tool card's arguments, and a result that parses to an object, read as a
+    labelled list with a View raw control. No opt-in, nothing owed. A stylesheet
+    or test that read a card's region as JSON reads the list now; the browser
+    suite's full-card test asserts that list instead of a pixel height;
+  - an opened step group draws compact rows by default, which was already this
+    package's `TOOL_GROUP_DISPLAY` default, and an unknown value now reads as
+    `compact` rather than `full`. Nothing owed;
+  - a tool's summary template and the catalog's argument labels fill the card's
+    label and list. On by default; the model tools above now pass a template,
+    which is optional;
+  - the approval form for a gated call's arguments is shown only under
+    `approveWithEdits`, which the sidebar leaves off on purpose, so it is owed by
+    nobody. The approval card's actions row now wraps where Deny and Approve do
+    not fit side by side, for every host;
+  - the connectors panel, its header or More row and the approval card's *Always
+    allow* box appear only with `data-connectors-url`, which the sidebar never
+    renders: it configures no connectors. Nothing owed; the browser suite checks
+    the control is absent;
+  - `<ag-ui-answer>` ships in its own entry, which the sidebar does not vendor.
+    Nothing owed;
+  - the new UI strings (the readable list's, the approval form's and the
+    connectors' keys) default to English; a project that sets `STRINGS`
+    translates them there if it wants them in another language.
+- **`django-ag-ui` is floored at 0.93.0, up from 0.92.0, and
+  `django-spec-agents` at 0.31.0, up from 0.29.0.** 0.31.0 is where `@tool` takes
+  `summary_template=` and the tool catalog serves it, which the model tools now
+  pass; 0.93.0 is the django-ag-ui release on it.
+
 ## [0.65.0] — 2026-12-01
 
 ### Changed
