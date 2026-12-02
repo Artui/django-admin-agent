@@ -23,12 +23,31 @@ def register_shell_tools(registry: ToolRegistry) -> None:
 
     This function itself only populates ``registry``; it executes no tool.
     """
-    tool(registry, category=ToolCategory.SHELL, summary="Query records")(query_model)
-    tool(registry, category=ToolCategory.SHELL, summary="Fetch a record")(get_model_instance)
-    tool(registry, category=ToolCategory.SHELL, summary="Count records")(count_model)
-    tool(registry, category=ToolCategory.SHELL, summary="Inspect model schema")(
-        inspect_model_schema
-    )
+    shell = ToolCategory.SHELL
+    tool(
+        registry,
+        category=shell,
+        summary="Query records",
+        summary_template="Query {app_label}.{model}",
+    )(query_model)
+    tool(
+        registry,
+        category=shell,
+        summary="Fetch a record",
+        summary_template="Fetch {app_label}.{model} {pk}",
+    )(get_model_instance)
+    tool(
+        registry,
+        category=shell,
+        summary="Count records",
+        summary_template="Count {app_label}.{model}",
+    )(count_model)
+    tool(
+        registry,
+        category=shell,
+        summary="Inspect model schema",
+        summary_template="Inspect the {app_label}.{model} schema",
+    )(inspect_model_schema)
 
 
 __all__ = ["register_shell_tools"]
