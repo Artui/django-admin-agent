@@ -314,3 +314,14 @@ def test_a_full_page_chat_greets_the_admin_by_the_header_name(live_server, page,
     expect(page.locator("#user-tools strong")).to_have_text("Ada")
     expect(chat.locator(".greeting")).to_be_visible()
     expect(chat.locator(".greeting")).to_have_text("Hello, Ada")
+
+
+def test_the_panel_offers_no_connectors_when_none_are_configured(admin_page, live_server):  # noqa: ANN001, ANN201
+    admin_page.goto(f"{live_server.url}/admin/testapp/author/")
+    chat = open_sidebar(admin_page)
+
+    # The control is built only with data-connectors-url, in the header or in More alike.
+    expect(chat.locator(".header-btn--history")).to_have_count(1)
+    expect(chat.locator(".header-btn--connectors")).to_have_count(0)
+    expect(admin_page.locator("ag-ui-connectors")).to_have_count(0)
+    assert chat.get_attribute("data-connectors-url") is None

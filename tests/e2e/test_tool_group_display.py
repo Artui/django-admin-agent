@@ -33,14 +33,34 @@ def test_an_opened_group_draws_a_row_per_call_by_default(admin_page, live_server
     assert call.bounding_box()["height"] == pytest.approx(27, abs=3)
 
 
-# The component draws a value it does not know as full.
-@pytest.mark.parametrize("value", ["full", "not-a-mode"])
-def test_full_draws_the_cards_an_opened_group_drew_before(admin_page, live_server, value):  # noqa: ANN001, ANN201
-    with override_settings(DJANGO_ADMIN_AGENT={"TOOL_GROUP_DISPLAY": value}):
+def test_full_draws_the_card_with_its_arguments_as_a_readable_list(admin_page, live_server):  # noqa: ANN001, ANN201
+    with override_settings(DJANGO_ADMIN_AGENT={"TOOL_GROUP_DISPLAY": "full"}):
         call = _open_the_group(admin_page, live_server)
 
         expect(call.locator(".tool-call-section").first).to_be_visible()
-        assert call.bounding_box()["height"] == pytest.approx(137, abs=8)
+        fields = call.locator('[part~="tool-card-fields"]').first
+        expect(fields).to_be_visible()
+        expect(fields.locator('[part~="tool-card-field-label"]')).to_have_text(
+            ["App label", "Model"]
+        )
+        expect(fields.locator('[part~="tool-card-field-value"]')).to_have_text(
+            ["testapp", "Author"]
+        )
+        expect(call.locator('[part~="tool-card-raw-toggle"]').first).to_be_visible()
+
+
+def test_an_unknown_value_draws_the_default_rows(admin_page, live_server):  # noqa: ANN001, ANN201
+    with override_settings(DJANGO_ADMIN_AGENT={"TOOL_GROUP_DISPLAY": "not-a-mode"}):
+        call = _open_the_group(admin_page, live_server)
+
+        expect(call.locator(".tool-call-section").first).to_be_hidden()
+        expect(call.locator(".tool-call-toggle")).to_be_visible()
+
+
+def test_a_model_tool_is_labelled_by_the_model_it_read(admin_page, live_server):  # noqa: ANN001, ANN201
+    call = _open_the_group(admin_page, live_server)
+
+    expect(call).to_contain_text("Count testapp.Author")
 
 
 @pytest.mark.parametrize("tool_display", ["inline", "minimal", "compact", "full"])
