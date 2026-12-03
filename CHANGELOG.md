@@ -19,8 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **The vendored web component is 0.21.0, up from 0.18.0.** The host opt-in pass
-  over 0.19.0 to 0.21.0, each entry checked:
+- **The vendored web component is 0.22.0, up from 0.18.0.** The host opt-in pass
+  over 0.19.0 to 0.22.0, each entry checked:
   - a tool card's arguments, and a result that parses to an object, read as a
     labelled list with a View raw control, and so does a confirmation card's
     arguments (`submit_form`, `run_admin_action`) in every display mode. No
@@ -55,6 +55,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     wraps, for every host, the skills views included. The new theming variables
     (`--ag-ui-select-chevron`, and `--ag-ui-input-bg` and `--ag-ui-ring` on the
     form fields) are unset here and draw as before. Nothing owed;
+  - team connectors (0.22.0): the connectors panel's read-only rows and shared
+    credential, the provenance line's *a shared connector* and a read-only
+    connector's *every call asks* line in place of *Always allow*. The panel needs
+    `data-connectors-url`, which the sidebar never renders; the two lines need a
+    connector's `metadata.connector` on a tool call or approval, which django-ag-ui
+    stamps only on a server built with `connectors=`, and `AdminAgentServer` passes
+    none (team connectors stay off). Nothing owed, nor the django-ag-ui 0.94.0
+    the panel's list route needs;
   - the new UI strings (the readable list's, the approval form's and the
     connectors' keys) default to English; a project that sets `STRINGS`
     translates them there if it wants them in another language.
