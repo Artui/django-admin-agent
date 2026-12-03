@@ -62,7 +62,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     connector's `metadata.connector` on a tool call or approval, which django-ag-ui
     stamps only on a server built with `connectors=`, and `AdminAgentServer` passes
     none (team connectors stay off). Nothing owed, nor the django-ag-ui 0.94.0
-    the panel's list route needs;
+    the panel's list route needs. A project that passes `connectors=` itself
+    through `AdminAgentServer`'s keywords and stays below django-ag-ui 0.94.0,
+    which sends no `editable`, sees *a shared connector* on its connectors' calls;
+    0.94.0 restores *your connector* for one the caller may edit;
   - the new UI strings (the readable list's, the approval form's and the
     connectors' keys) default to English; a project that sets `STRINGS`
     translates them there if it wants them in another language.
