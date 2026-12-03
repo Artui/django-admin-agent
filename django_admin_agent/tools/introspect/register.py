@@ -19,7 +19,12 @@ def register_introspect_tools(registry: ToolRegistry) -> None:
     tool(registry, category=ToolCategory.INTROSPECT, summary="List signals")(list_signals)
     tool(registry, category=ToolCategory.INTROSPECT, summary="Read settings")(get_settings_summary)
     tool(registry, category=ToolCategory.INTROSPECT, summary="List admin models")(list_admin_models)
-    tool(registry, category=ToolCategory.INTROSPECT, summary="Inspect admin")(inspect_modeladmin)
+    tool(
+        registry,
+        category=ToolCategory.INTROSPECT,
+        summary="Inspect admin",
+        summary_template="Inspect the {app_label}.{model} admin",
+    )(inspect_modeladmin)
 
 
 __all__ = ["register_introspect_tools"]

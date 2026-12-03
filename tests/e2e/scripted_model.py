@@ -23,6 +23,7 @@ from tests.e2e.chart_tool import CHART_REPLY
 
 _AUTHOR_ARGS = '{"app_label": "testapp", "model": "Author"}'
 _MISSING_MODEL_ARGS = '{"app_label": "testapp", "model": "Widget"}'
+_OBJECT_PK_ARGS = '{"app_label": "testapp", "model": "Author", "pk": {"id": 1}}'
 
 
 def _latest_user_text(messages: Sequence[ModelMessage]) -> str:
@@ -70,6 +71,10 @@ def _decision(messages: Sequence[ModelMessage], info: AgentInfo) -> tuple[str, s
         if "count_model" not in returned:
             return ("tool", "count_model", _MISSING_MODEL_ARGS)
         return ("text", "That model is not installed here.", "")
+    if "fetch" in text:
+        if "get_model_instance" not in returned:
+            return ("tool", "get_model_instance", _OBJECT_PK_ARGS)
+        return ("text", "Fetched the author.", "")
     if "how many" in text or "count" in text:
         if "count_model" not in returned:
             return ("tool", "count_model", _AUTHOR_ARGS)

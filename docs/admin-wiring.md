@@ -71,6 +71,10 @@ then:
 Server-tool card labels are **not** embedded — the component fetches them from
 `data-tools-url` (the [`<prefix>tools/` catalog endpoint][catalog], named
 `<namespace>:tools`), whose labels come from each tool's `@tool(summary=)`.
+The model tools (`query_model`, `get_model_instance`, `count_model`,
+`inspect_model_schema` and `inspect_modeladmin`) also pass `summary_template=`, so
+a card names the model it read, such as *Query auth.user*; the static label stays
+for a call whose template cannot be filled.
 
 [catalog]: https://artui.github.io/django-ag-ui/concepts/#tool-metadata-catalog
 

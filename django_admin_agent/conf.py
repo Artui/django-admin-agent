@@ -39,7 +39,7 @@ class AdminAgentSettings:
     Component as the ``data-tool-group-display`` attribute. Defaults to
     ``"compact"``, one row per call; ``"full"`` draws a full card per call, which
     is what an opened group drew before 0.61.0. The component reads an unknown
-    value as ``"full"`` and ignores this under the four card modes of
+    value as ``"compact"`` and ignores this under the four card modes of
     ``tool_display``."""
 
     message_actions: str

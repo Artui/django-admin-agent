@@ -7,6 +7,73 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.66.0] — 2026-12-02
+
+### Added
+
+- **A model tool's card names the model it read.** `query_model`,
+  `get_model_instance`, `count_model`, `inspect_model_schema` and
+  `inspect_modeladmin` pass `summary_template=`, so the card head and the step
+  group's row read *Count testapp.Author* rather than *Count records*. The static
+  label stays for a call whose template cannot be filled.
+
+### Changed
+
+- **The vendored web component is 0.22.0, up from 0.18.0.** The host opt-in pass
+  over 0.19.0 to 0.22.0, each entry checked:
+  - a tool card's arguments, and a result that parses to an object, read as a
+    labelled list with a View raw control, and so does a confirmation card's
+    arguments (`submit_form`, `run_admin_action`) in every display mode. No
+    opt-in, nothing owed. A stylesheet or test that read a card's region as JSON
+    reads the list now; the browser suite's full-card test asserts that list
+    instead of a pixel height;
+  - an opened step group draws compact rows by default, which was already this
+    package's `TOOL_GROUP_DISPLAY` default, and an unknown value now reads as
+    `compact` rather than `full`. Nothing owed;
+  - a tool's summary template fills the card's label: the model tools above now
+    pass one, which is optional. The admin's tool catalog carries no argument
+    projection, so the list labels each argument by its name (`app_label` reads
+    *App label*). A template's enumerated argument filling with its choice's
+    title touches none of these templates. Nothing owed;
+  - a client tool's `parameters.properties` titles, choices and formats, and its
+    `x-summary-template`, are read now. The sidebar's frontend tools set none of
+    them, so their cards label arguments by name: available, not taken. A filled
+    template outranks a host's `toolSummaries`, which the sidebar does not set.
+    Nothing owed;
+  - the approval form for a gated call's arguments is shown only under
+    `approveWithEdits`, which the sidebar leaves off on purpose, so it is owed by
+    nobody. The approval card's actions row now wraps where Deny and Approve do
+    not fit side by side, for every host;
+  - the connectors panel, its header or More row and the approval card's *Always
+    allow* box appear only with `data-connectors-url`, which the sidebar never
+    renders: it configures no connectors. A connector's provenance line and its
+    withheld-view line need a connector call, which no admin route makes. Nothing
+    owed; the browser suite checks the control is absent;
+  - `<ag-ui-answer>` ships in its own entry, which the sidebar does not vendor.
+    Nothing owed;
+  - a select draws its chevron inside the field and a full-panel view's footer
+    wraps, for every host, the skills views included. The new theming variables
+    (`--ag-ui-select-chevron`, and `--ag-ui-input-bg` and `--ag-ui-ring` on the
+    form fields) are unset here and draw as before. Nothing owed;
+  - team connectors (0.22.0): the connectors panel's read-only rows and shared
+    credential, the provenance line's *a shared connector* and a read-only
+    connector's *every call asks* line in place of *Always allow*. The panel needs
+    `data-connectors-url`, which the sidebar never renders; the two lines need a
+    connector's `metadata.connector` on a tool call or approval, which django-ag-ui
+    stamps only on a server built with `connectors=`, and `AdminAgentServer` passes
+    none (team connectors stay off). Nothing owed, nor the django-ag-ui 0.94.0
+    the panel's list route needs. A project that passes `connectors=` itself
+    through `AdminAgentServer`'s keywords and stays below django-ag-ui 0.94.0,
+    which sends no `editable`, sees *a shared connector* on its connectors' calls;
+    0.94.0 restores *your connector* for one the caller may edit;
+  - the new UI strings (the readable list's, the approval form's and the
+    connectors' keys) default to English; a project that sets `STRINGS`
+    translates them there if it wants them in another language.
+- **`django-ag-ui` is floored at 0.93.0, up from 0.92.0, and
+  `django-spec-agents` at 0.31.0, up from 0.29.0.** 0.31.0 is where `@tool` takes
+  `summary_template=` and the tool catalog serves it, which the model tools now
+  pass; 0.93.0 is the django-ag-ui release on it.
+
 ## [0.65.0] — 2026-12-01
 
 ### Changed
@@ -2927,7 +2994,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.65.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.66.0...HEAD
+[0.66.0]: https://github.com/Artui/django-admin-agent/compare/v0.65.0...v0.66.0
 [0.65.0]: https://github.com/Artui/django-admin-agent/compare/v0.64.0...v0.65.0
 [0.64.0]: https://github.com/Artui/django-admin-agent/compare/v0.63.0...v0.64.0
 [0.63.0]: https://github.com/Artui/django-admin-agent/compare/v0.62.0...v0.63.0
