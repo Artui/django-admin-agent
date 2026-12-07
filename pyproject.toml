@@ -433,7 +433,7 @@ line-ending = "auto"
 root = ["./django_admin_agent"]
 
 [tool.bumpversion]
-current_version = "0.66.0"
+current_version = "0.67.0"
 allow_dirty = false
 commit = false
 tag = false

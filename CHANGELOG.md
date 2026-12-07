@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.67.0] — 2026-12-07
+
+### Changed
+
+- **The vendored web component is 0.23.0, up from 0.22.0.** The host opt-in pass
+  over 0.23.0, each entry checked; nothing is owed by default:
+  - a connector's MCP Apps view needs the server to mount its connectors with
+    `ConnectorMount(views=True)`, which stamps the activity, and a page that
+    registers `registerMcpApps` with a `sandboxProxyUrl`. The sidebar registers
+    the second already, and this package mounts no connectors, so by default no
+    activity arrives stamped and a connector's provenance and withheld lines never
+    draw. A host that passes `connectors=ConnectorMount(..., views=True)` through
+    `AdminAgentServer` on django-ag-ui 0.96.0 or later, with a sandbox proxy URL
+    set, gets connector views in the sidebar, and a `data-strings` table of its own
+    should translate the five new `connectorView*` keys. The vendored sandbox proxy
+    page changed with the release (the MCP Apps bundle now drops any source
+    reaching the page's own host from a connector view's policy before it hands the
+    policy to the page) and draws a view that carries no stamp as before;
+  - the connectors panel's View changed and Sign in again states need
+    `data-connectors-url`, which the sidebar never renders, so its five new
+    strings stay unused here.
+
 ## [0.66.0] — 2026-12-02
 
 ### Added
@@ -2994,7 +3016,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.66.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.67.0...HEAD
+[0.67.0]: https://github.com/Artui/django-admin-agent/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/Artui/django-admin-agent/compare/v0.65.0...v0.66.0
 [0.65.0]: https://github.com/Artui/django-admin-agent/compare/v0.64.0...v0.65.0
 [0.64.0]: https://github.com/Artui/django-admin-agent/compare/v0.63.0...v0.64.0
