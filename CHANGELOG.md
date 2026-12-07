@@ -10,19 +10,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **The vendored web component is 0.23.0, up from 0.22.0.** The host opt-in pass
-  over 0.23.0, each entry checked; nothing is owed:
+  over 0.23.0, each entry checked; nothing is owed by default:
   - a connector's MCP Apps view needs the server to mount its connectors with
     `ConnectorMount(views=True)`, which stamps the activity, and a page that
     registers `registerMcpApps` with a `sandboxProxyUrl`. The sidebar registers
-    the second already, for the views a bridged tool links, so the component now
-    holds a connector-view registration here, but no activity arrives stamped:
-    this package mounts no connectors, so a connector's provenance and withheld
-    lines never draw. The vendored sandbox proxy page changed with the release
-    (it drops any source reaching the page's own host from a connector view's
-    policy) and draws a view that carries no stamp as before;
+    the second already, and this package mounts no connectors, so by default no
+    activity arrives stamped and a connector's provenance and withheld lines never
+    draw. A host that passes `connectors=ConnectorMount(..., views=True)` through
+    `AdminAgentServer` on django-ag-ui 0.96.0 or later, with a sandbox proxy URL
+    set, gets connector views in the sidebar, and a `data-strings` table of its own
+    should translate the five new `connectorView*` keys. The vendored sandbox proxy
+    page changed with the release (the MCP Apps bundle now drops any source
+    reaching the page's own host from a connector view's policy before it hands the
+    policy to the page) and draws a view that carries no stamp as before;
   - the connectors panel's View changed and Sign in again states need
-    `data-connectors-url`, which the sidebar never renders. The ten new connector
-    strings are unused here, so a `data-strings` table needs no translation.
+    `data-connectors-url`, which the sidebar never renders, so its five new
+    strings stay unused here.
 
 ## [0.66.0] — 2026-12-02
 
