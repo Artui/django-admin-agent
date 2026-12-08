@@ -11,7 +11,8 @@ reports. Prefer the typed admin tools (`fill_field`, `select_option`, `toggle_ch
 `submit_form`) over the generic DOM ones, which are for a custom widget the typed tools
 cannot reach.
 
-Nothing is saved until `submit_form`, and a save reloads the page. The run continues on the
+Save only with `submit_form`: a generic click on a save button also reloads the page, and
+the run does not continue after it. A save reloads the page. The run continues on the
 page it lands on, and the tool's result describes that page with any validation errors: when
 it lists errors, the form came back unsaved, so fix those fields and submit again. Say it
 saved only when the result shows no errors.

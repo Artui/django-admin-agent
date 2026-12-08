@@ -57,8 +57,11 @@ class AdminAgentServer(AGUIServer):
     ``django_ag_ui.AGUIServer`` via ``**kwargs`` — the model, the stores,
     the toolsets and capabilities, the per-request model and instructions hooks,
     the throttle, and anything added there later. They are deliberately not
-    enumerated here; the ones below are re-declared only because this package
-    overrides their defaults, and a test asserts the rest keep flowing through.
+    enumerated here; the ones below are re-declared because this package
+    overrides their defaults, merges them with its own (``guides``,
+    ``guide_client_tools``) or adds them (``bundled_guides``), and a test
+    asserts the rest keep flowing through. Construct it once the app registry
+    is ready, as ``urls.py`` is: it reads the bundled guides when built.
 
     Args:
         registry: The server-side tool registry. ``None`` uses the built-in admin

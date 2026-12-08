@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
+import pytest
+from django.core.exceptions import ImproperlyConfigured
 from django_spec_agents.guides import Guide
 
 from django_admin_agent import AdminAgentServer, bundled_guides
@@ -45,3 +48,11 @@ def test_a_host_client_tool_is_counted_beside_the_admin_s() -> None:
     assert AdminAgentServer(guides=[host]).check_guides() != []
     server = AdminAgentServer(guides=[host], guide_client_tools=["pick_colour"])
     assert server.check_guides() == []
+
+
+def test_a_package_with_no_guides_refuses_rather_than_shipping_none(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(sys.modules["django_admin_agent.bundled_guides"], "GUIDES_DIR", tmp_path)
+    with pytest.raises(ImproperlyConfigured, match="ships no guides"):
+        bundled_guides()

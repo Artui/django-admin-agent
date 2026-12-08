@@ -124,6 +124,10 @@ async def test_a_host_guide_of_another_name_comes_first_beside_the_bundled(
 
 
 async def test_bundled_guides_off_offers_only_the_host_s(superuser: Any) -> None:
-    instructions, stream = await _run(superuser, _body(_route(".changelist")), bundled_guides=False)
+    host = Guide("ours", "Ours.", "Mind the archive.", routes=("*.*.changelist",), auto_load=True)
+    instructions, stream = await _run(
+        superuser, _body(_route(".changelist")), guides=[host], bundled_guides=False
+    )
+    assert "Mind the archive." in instructions
     assert _CHANGELIST not in instructions
-    assert _offered(stream) == []
+    assert _offered(stream) == ["ours"]

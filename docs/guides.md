@@ -22,12 +22,21 @@ The sidebar sends the page's route id with every run: it sets the component's ro
 from the admin registry (`app.model.changelist`, `app.model.add`, `app.model.change`), and
 the component fills the `place` entry's `route_id` from the route matching the URL. On a
 changelist the changelist guide goes into the instructions; on an add or change form, the
-form guide. Any other admin page (the index, history, a delete confirmation) matches neither,
-and neither loads.
+form guide. Any other admin page (the index, an object's history or delete page) matches
+neither, and neither loads. A bulk action's confirmation page (Django's "Are you sure?" for
+a bulk delete) is served at the changelist's address, so the changelist guide covers it, and
+says nothing is deleted until it is confirmed.
+
+Two cases send no route id, so no guide loads: a model registered on an `AdminSite` other
+than `admin.site` (the route map reads only `admin.site`), and a page whose place the user
+has stopped sharing from the place chip.
 
 A guide is offered only to a run that declares every tool it names. The sidebar registers
 the admin browser tools on every page, so its runs always do; a client of your own that posts
 to the endpoint without them is offered neither guide.
+
+Construct `AdminAgentServer` after the app registry is ready (in `urls.py`, as the
+installation steps do): it reads the bundled guides when it is built.
 
 ## Your own guides
 

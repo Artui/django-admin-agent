@@ -20,7 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `AdminAgentServer` gains `guides=` (yours, first, a guide named as a bundled one replacing
   it), `bundled_guides=` (`False` offers yours only) and `guide_client_tools=` (counted beside
   the browser tools the sidebar registers, which `check_guides()` now sees). `bundled_guides()`
-  is exported for a host that changes one. A guide is withheld from a run that lacks a tool it
+  is exported for a host that changes one; it raises `ImproperlyConfigured` when the package
+  carries none, so a packaging slip fails at startup instead of shipping no guides.
+  `AdminAgentServer` reads them when built, so it is constructed once the app registry is
+  ready, as `urls.py` is. A guide is withheld from a run that lacks a tool it
   names. A host already carrying these rules in `instructions=` can drop them. See
   [Guides](https://artui.github.io/django-admin-agent/guides/).
 
