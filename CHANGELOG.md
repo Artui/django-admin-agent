@@ -28,6 +28,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Floors: django-ag-ui `>=0.100.0` (the `[mcp]` extra too) and django-spec-agents
   `>=0.38.0`**, the releases that offer guides by route.
+- **The vendored web component is 0.28.0, up from 0.26.0.** The host opt-in pass over
+  0.27.0 and 0.28.0, each entry checked; nothing is owed:
+  - 0.27.0 is packaging: a smaller main bundle that reads AG-UI over SSE only (no family
+    server sends the protobuf media type), comment-free stylesheets, a lighter `<ag-ui-answer>`
+    (not vendored here), and no bundle source maps in the tarball, which this package
+    already strips;
+  - a `load_capability` call for a guide the run named in `ag_ui.guides_offered` draws as
+    "Reading the guide" (ui string `readingGuide`, part `run-notice-guide`). The sidebar passes
+    `STRINGS` through and overrides no ui string, and its stylesheet styles no
+    `run-notice-*` part, so a host that translates `usingSkill` through `STRINGS` adds
+    `readingGuide` beside it;
+  - the page map's `alerts` and `pageAlertsFrom()`: the sidebar builds its own page map and
+    reads Django's `.errorlist` in the landed-page result, so it uses neither;
+  - a Connect row on each run that names the connector: no connectors panel here.
 
 ## [0.69.0] — 2026-12-08
 
