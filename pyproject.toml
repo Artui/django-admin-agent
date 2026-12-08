@@ -266,7 +266,10 @@ dependencies = [
     # 0.29.0, whose spec-tool refusal behaviour this package documents.
     # 0.93 is the release on django-spec-agents 0.31.0, the pair the next row
     # names: its tool catalog carries each tool's ``summary_template``.
-    "django-ag-ui>=0.93.0",
+    # 0.100.0 offers guides by route, with ``guide_visible`` and the
+    # ``ag_ui.guides_offered`` event the vendored component reads; the bundled
+    # admin guides ride ``AGUIServer(guides=)``.
+    "django-ag-ui>=0.100.0",
     # The one exception, and so a declared dependency rather than a transitive
     # one: ``AgentDeps`` is imported directly to bind the acting admin request
     # onto the run's deps, and django-ag-ui takes that type and hands it back
@@ -301,8 +304,10 @@ dependencies = [
     # a tool description from a docstring opt-in, so an undescribed spec warns.
     # Raised to 0.31.0 for ``@tool(summary_template=...)``, which the shell and
     # inspect tools pass and ``build_tool_catalog`` serves; the vendored web
-    # component fills it into the tool card's label.
-    "django-spec-agents>=0.31.0",
+    # component fills it into the tool card's label. Raised to 0.38.0 with the
+    # row above, which requires it: the bundled guides load through its
+    # ``django_spec_agents.guides``.
+    "django-spec-agents>=0.38.0",
 ]
 
 [project.optional-dependencies]
@@ -312,10 +317,10 @@ dependencies = [
 # here serves the admin's own tools over MCP. django-ag-ui's ``[mcp]`` extra is
 # what installs the bridge and django-spec-mcp, so this extra names it rather
 # than either package: the transport decides which spec-mcp its bridge reads.
-# Floored at 0.93.0 with the base dependency above, because one lock holds one
+# Floored at 0.100.0 with the base dependency above, because one lock holds one
 # version.
 # 0.73.0 is the first taking ``mcp_server=``.
-mcp = ["django-ag-ui[mcp]>=0.93.0"]
+mcp = ["django-ag-ui[mcp]>=0.100.0"]
 
 [project.urls]
 Homepage = "https://github.com/Artui/django-admin-agent"
