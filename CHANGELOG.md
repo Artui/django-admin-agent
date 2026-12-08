@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The vendored web component is 0.26.0, up from 0.24.0.** The host opt-in pass over
+  0.25.0 and 0.26.0, each entry checked; nothing is owed:
+  - the `place` context entry now carries `route_id`. The sidebar sets `routeMap`
+    (`build_route_map()`) and a `getPlace` that returns no `routeId`, so the component fills
+    it from the route matching `location.pathname`: a changelist or add page now sends its
+    `app.model.changelist` or `app.model.add` id, and any other page sends the entry as
+    before. A server that scopes guides by route (django-spec-agents) can use it; nothing
+    here reads it;
+  - a Connect row for a connector the run left out needs a server that sends
+    `ag_ui.connectors_need_connect` and, for the button, `data-connectors-url`. Admin mounts
+    no connectors by default and the sidebar never renders `data-connectors-url`, so no row
+    draws; a host that passes `connectors=` through `AdminAgentServer` gets the text alone
+    until it renders that attribute. No django-ag-ui floor moves.
+
 ## [0.68.0] — 2026-12-08
 
 ### Changed
