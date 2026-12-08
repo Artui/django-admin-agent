@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.69.0] — 2026-12-08
+
 ### Changed
 
 - **The vendored web component is 0.26.0, up from 0.24.0.** The host opt-in pass over
@@ -3054,7 +3056,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.68.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.69.0...HEAD
+[0.69.0]: https://github.com/Artui/django-admin-agent/compare/v0.68.0...v0.69.0
 [0.68.0]: https://github.com/Artui/django-admin-agent/compare/v0.67.0...v0.68.0
 [0.67.0]: https://github.com/Artui/django-admin-agent/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/Artui/django-admin-agent/compare/v0.65.0...v0.66.0
