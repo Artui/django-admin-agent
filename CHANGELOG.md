@@ -13,9 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   0.25.0 and 0.26.0, each entry checked; nothing is owed:
   - the `place` context entry now carries `route_id`. The sidebar sets `routeMap`
     (`build_route_map()`) and a `getPlace` that returns no `routeId`, so the component fills
-    it from the route matching `location.pathname`: a changelist or add page now sends its
-    `app.model.changelist` or `app.model.add` id, and any other page sends the entry as
-    before. A server that scopes guides by route (django-spec-agents) can use it; nothing
+    it from the route matching `location.pathname`: a changelist, add or change page now
+    sends its `app.model.changelist`, `app.model.add` or `app.model.change` id, and any other
+    page (the index, history, delete) sends the entry as before. A server that scopes guides by route (django-spec-agents) can use it; nothing
     here reads it;
   - a Connect row for a connector the run left out needs a server that sends
     `ag_ui.connectors_need_connect` and, for the button, `data-connectors-url`. Admin mounts
