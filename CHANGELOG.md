@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The sidebar ships guides for the admin's own pages.** Two bundled guides, offered through
+  django-ag-ui's `guides=` and auto-loaded on the page they describe: `admin-changelist` on
+  `*.*.changelist` and `admin-change-form` on `*.*.add` and `*.*.change`, the route ids
+  `build_route_map()` names and the sidebar sends as the `place` entry's `route_id`. Each says
+  to read the page with its state tool first, to prefer the typed admin tools over the generic
+  DOM ones, and that a save, a filter or a bulk action reloads the page, so the landed page
+  (and a save's validation errors) is read before the next step. Before, `AdminAgentServer`
+  added no instructions of its own and each host wrote these into its prompt.
+  `AdminAgentServer` gains `guides=` (yours, first, a guide named as a bundled one replacing
+  it), `bundled_guides=` (`False` offers yours only) and `guide_client_tools=` (counted beside
+  the browser tools the sidebar registers, which `check_guides()` now sees). `bundled_guides()`
+  is exported for a host that changes one. A guide is withheld from a run that lacks a tool it
+  names. A host already carrying these rules in `instructions=` can drop them. See
+  [Guides](https://artui.github.io/django-admin-agent/guides/).
+
+### Changed
+
+- **Floors: django-ag-ui `>=0.100.0` (the `[mcp]` extra too) and django-spec-agents
+  `>=0.38.0`**, the releases that offer guides by route.
+
 ## [0.69.0] — 2026-12-08
 
 ### Changed
