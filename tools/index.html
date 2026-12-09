@@ -1154,7 +1154,10 @@ would orphan the run.</p>
    navigation, a filter link, or a form submit).</li>
 <li>On the page it lands on, the resumer completes that tool's result using the
    <strong>landed page as the payload</strong> — the new URL and title, plus any Django
-   validation errors rendered as <code>.errorlist</code> (e.g. after a failed save). This
+   validation errors on it (e.g. after a failed save; Django's <code>.errorlist</code> and
+   Django Unfold's own error markup), each as
+   <code>{field, message}</code>: <code>field</code> is the name the form tools take as <code>#id_&lt;name&gt;</code> (an inline
+   row's with its prefix, such as <code>books-0-title</code>), or <code>null</code> for a non-field error. This
    package supplies that payload via the element's <code>navigationResult</code> hook in
    <code>admin_tools.js</code>.</li>
 <li>The loop continues from the appended result, so multi-step tasks that
