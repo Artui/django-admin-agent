@@ -1,4 +1,4 @@
-.PHONY: help init test test-e2e lint lint-fix format format-check type-check deps-bump docs-serve docs-build vendor-bundle vendor-bundle-release vendor-bundle-verify release-bump release-publish release-publish-prepare release-publish-finalize
+.PHONY: help init test test-e2e lint lint-fix format format-check type-check deps-bump docs-serve docs-build vendor-bundle vendor-bundle-release vendor-bundle-verify release-bump release-publish release-publish-prepare release-publish-finalize release-check-branch
 
 help:
 	@echo "Available targets:"
@@ -20,6 +20,7 @@ help:
 	@echo "  release-publish  prepare → uv publish → finalize (workstation release)"
 	@echo "  release-publish-prepare   Run by release.yml on push to main (no-op unless bumped)"
 	@echo "  release-publish-finalize  Tag vX.Y.Z + create GitHub Release after PyPI publish"
+	@echo "  release-check-branch      Check a release PR's bump. Usage: RELEASE_BRANCH=release/X.Y.Z[-suffix] make release-check-branch"
 
 init:
 	uv sync --all-groups
@@ -176,3 +177,10 @@ release-publish-finalize:
 	@PACKAGE_NAME='$(RELEASE_PACKAGE_NAME)' \
 	VERSION_FILES="$$(printf '$(RELEASE_VERSION_FILES)')" \
 		bash scripts/release-publish.sh finalize
+
+# The branch reaches the script through RELEASE_BRANCH in the environment, never
+# spliced into this recipe: a ref name may hold quotes, `$` or backticks.
+release-check-branch:
+	@PACKAGE_NAME='$(RELEASE_PACKAGE_NAME)' \
+	VERSION_FILES="$$(printf '$(RELEASE_VERSION_FILES)')" \
+		bash scripts/release-publish.sh check-branch
