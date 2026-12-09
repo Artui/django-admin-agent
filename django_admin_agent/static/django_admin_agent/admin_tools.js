@@ -90,9 +90,14 @@ function errorField(list) {
   return null;
 }
 
-// Django's error lists, and Unfold's: a field's bare list under its red text, and the
-// `div.errornote` of a non-field error. Not `p.errornote`, the "please correct" summary.
-const ERRORS = ".errorlist li, .text-red-600 > ul > li, div.errornote";
+// Django's error lists, and Unfold's: a field's red text (a bare list, or the errors themselves)
+// and the `div.errornote` of a non-field error. Not `p.errornote`, the "please correct" summary.
+const ERRORS = [
+  ".errorlist li",
+  "div.text-red-600 > ul > li",
+  "div.text-red-600:not(:has(ul))",
+  "div.errornote",
+].join(", ");
 
 /**
  * The result a navigating tool resumes with after the reload, read off the
@@ -104,10 +109,15 @@ function landedPage() {
     navigated: true,
     url: window.location.href,
     title: document.title,
-    errors: [...document.querySelectorAll(ERRORS)].map((node) => ({
-      field: node.tagName === "LI" ? errorField(node.closest("ul")) : null,
-      message: (node.textContent ?? "").trim(),
-    })),
+    errors: [...document.querySelectorAll(ERRORS)].flatMap((node) => {
+      if (node.tagName === "LI") {
+        return [{ field: errorField(node.closest("ul")), message: node.textContent.trim() }];
+      }
+      // Unfold runs a box's or a note's errors together, one per line.
+      const field = node.classList.contains("errornote") ? null : errorField(node);
+      const lines = node.textContent.split("\n").map((line) => line.trim());
+      return lines.filter(Boolean).map((message) => ({ field, message }));
+    }),
   };
 }
 

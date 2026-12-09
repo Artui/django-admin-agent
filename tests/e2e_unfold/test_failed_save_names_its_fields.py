@@ -81,3 +81,18 @@ def test_a_formset_error_on_an_unfold_form_has_no_field(admin_page, live_server)
         {"field": None, "message": "Please correct the duplicate data for title."},
         {"field": None, "message": "Please correct the duplicate values below."},
     ]
+
+
+def test_errors_unfold_runs_together_come_back_one_each(admin_page, live_server):  # noqa: ANN001, ANN201
+    author = Author.objects.create(name="Ada Lovelace", email="ada@example.com")
+    Book.objects.create(title="Dune", author=author)
+    admin_page.goto(f"{live_server.url}/admin/testapp/author/{author.pk}/change/")
+    admin_page.fill("#id_name", "Two problems")
+    admin_page.fill("#id_books-0-title", "")
+    _save(admin_page)
+
+    assert _landed_errors(admin_page) == [
+        {"field": None, "message": "First problem."},
+        {"field": None, "message": "Second problem."},
+        {"field": "books-0-title", "message": "This field is required."},
+    ]
