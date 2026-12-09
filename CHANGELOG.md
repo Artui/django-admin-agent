@@ -15,8 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   belonged to. Each error is now `{"field": ..., "message": ...}`, in page order: `field` is
   the name the form tools take as `#id_<name>`, an inline row's with its prefix (such as
   `books-0-title`), and `null` for an error about the whole form, an inline row or the formset.
-  It reads the error list's id where Django gives one (5.2 and later, and so under Unfold
-  too) and the `field-<name>` class of the row or cell holding it before that. This is a
+  It names the first control in the error's field box (its `.fieldBox`, row or cell) whose
+  `#id_<name>` exists, so the name always resolves, on every supported Django and under
+  Unfold. A widget split over several inputs (a date and a time) is named by its first. This is a
   value the model reads: the bundled `admin-change-form` guide says the new shape, and a guide
   or `instructions=` of your own that quoted `errors` as a list of strings should say
   `{field, message}` instead.

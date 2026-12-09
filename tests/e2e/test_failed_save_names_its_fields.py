@@ -18,18 +18,19 @@ EXPECTED = [
 ]
 
 
-def _save_an_invalid_form(page, live_server) -> list[str]:  # noqa: ANN001
-    """Have the agent save two bad fields, an inline one and a duplicate row; the run's bodies."""
+_INVALID = {"name": "", "email": "not-an-email", "books-0-title": "", "books-1-title": "Dune"}
+
+
+def _save_an_invalid_form(page, live_server, values=_INVALID) -> list[str]:  # noqa: ANN001
+    """Have the agent save the Ada Lovelace form with ``values`` typed in; the run's bodies."""
     author = Author.objects.create(name="Ada Lovelace", email="ada@example.com")
-    Book.objects.create(title="Dune", author=author)
-    Book.objects.create(title="Emma", author=author)
+    for title in ("Dune", "Emma", "Moby"):
+        Book.objects.create(title=title, author=author)
     bodies: list[str] = []
     page.on("request", lambda r: bodies.append(r.post_data) if r.method == "POST" else None)
     page.goto(f"{live_server.url}/admin/testapp/author/{author.pk}/change/")
-    page.fill("#id_name", "")
-    page.fill("#id_email", "not-an-email")
-    page.fill("#id_books-0-title", "")
-    page.fill("#id_books-1-title", "Dune")
+    for name, value in values.items():
+        page.fill(f"#id_{name}", value)
 
     send_message(page, "save this form")
     page.get_by_role("group", name="Confirm action").get_by_role("button", name="Confirm").click(
@@ -56,14 +57,55 @@ def test_a_failed_save_names_the_field_of_each_error(admin_page, live_server):  
     assert _landed_result(bodies)["errors"] == EXPECTED
 
 
-def test_errors_are_named_by_their_row_where_django_gives_the_list_no_id(  # noqa: ANN201
+# The name and email rows as one two-field line, in the markup of Django before 5.2 ("beside")
+# or after ("inside"), each box led by a filter_horizontal-style helper control with no #id_.
+_TWO_FIELD_LINE = """(layout) => {
+  const rows = ["name", "email"].map((n) => document.querySelector(`.form-row.field-${n}`));
+  const line = document.createElement("div");
+  line.className = "form-row field-name field-email";
+  ["name", "email"].forEach((name, i) => {
+    const list = rows[i].querySelector(".errorlist");
+    list.removeAttribute("id");
+    const box = document.createElement("div");
+    box.className = `flex-container fieldBox field-${name} errors`;
+    const helper = Object.assign(document.createElement("select"), {
+      name: `${name}_old`,
+      id: `id_${name}_from`,
+    });
+    box.append(rows[i].querySelector("label"), helper, rows[i].querySelector(`#id_${name}`));
+    const wrap = document.createElement("div");
+    if (layout === "beside") {
+      wrap.append(list, box);
+    } else {
+      box.prepend(list);
+      wrap.append(box);
+    }
+    line.append(wrap);
+  });
+  rows[0].before(line);
+  rows.forEach((row) => row.remove());
+}"""
+
+
+def test_a_formset_error_outside_every_row_has_no_field(admin_page, live_server):  # noqa: ANN001, ANN201
+    bodies = _save_an_invalid_form(
+        admin_page, live_server, {"books-1-title": "Zed", "books-2-title": "Zed"}
+    )
+
+    assert _landed_result(bodies)["errors"] == [
+        {"field": None, "message": "Please correct the duplicate data for title."},
+        {"field": None, "message": "Please correct the duplicate values below."},
+    ]
+
+
+@pytest.mark.parametrize("layout", ["beside", "inside"])
+def test_each_field_of_a_two_field_line_is_named_by_its_own_box(  # noqa: ANN201
     admin_page,  # noqa: ANN001
     live_server,  # noqa: ANN001
+    layout,  # noqa: ANN001
 ):
     _save_an_invalid_form(admin_page, live_server)
-    admin_page.evaluate(
-        "() => document.querySelectorAll('.errorlist').forEach((l) => l.removeAttribute('id'))"
-    )
+    admin_page.evaluate(_TWO_FIELD_LINE, layout)
 
     result = admin_page.locator("ag-ui-chat#django-admin-agent").evaluate(
         "(el) => el.navigationResult()"

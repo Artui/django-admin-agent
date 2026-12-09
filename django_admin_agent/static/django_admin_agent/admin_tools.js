@@ -69,23 +69,25 @@ function schema(
 }
 
 /**
- * The field an `.errorlist` belongs to, as the `#id_<name>` name the form tools
- * take (an inline row's prefix included), or null for a form-wide error.
+ * The field an `.errorlist` belongs to: the first control in its field's box
+ * whose `#id_<name>` exists (a widget's helper control has none), the name the
+ * form tools take, an inline row's prefixed; null for a form, row or formset error.
  */
 function errorField(list) {
-  // Django 5.2+ ids a field's list after its input: `id_<name>_error`.
-  const byId = /^id_(.+)_error$/.exec(list.id);
-  if (byId !== null) {
-    return byId[1];
-  }
-  // Older Django: the `field-<name>` class of the cell or row holding the list.
-  const holder = list.closest(".fieldBox, .form-row, td");
-  const named = holder === null ? null : /(?:^|\s)field-(\S+)/.exec(holder.className);
-  if (named === null) {
+  // The box is the list's `.fieldBox`, the one beside it (Django before 5.2), or its row or cell.
+  const holder =
+    list.closest(".fieldBox") ??
+    list.parentElement?.querySelector(":scope > .fieldBox") ??
+    list.closest(".form-row, td");
+  if (holder === null) {
     return null;
   }
-  const row = list.closest("tr.form-row[id], .inline-related[id]");
-  return row === null ? named[1] : `${row.id}-${named[1]}`;
+  for (const control of holder.querySelectorAll("input[name], select[name], textarea[name]")) {
+    if (document.getElementById(`id_${control.name}`) !== null) {
+      return control.name;
+    }
+  }
+  return null;
 }
 
 /**
