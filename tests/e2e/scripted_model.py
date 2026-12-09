@@ -87,6 +87,10 @@ def _decision(messages: Sequence[ModelMessage], info: AgentInfo) -> tuple[str, s
         if "move_chat" not in returned:
             return ("tool", "move_chat", '{"corner": "top-left"}')
         return ("text", f"Moved the chat. {_tool_result(messages, 'move_chat')}", "")
+    if "save" in text and "submit_form" in offered:
+        if "submit_form" not in returned:
+            return ("tool", "submit_form", '{"action": "save_and_continue"}')
+        return ("text", "The save came back with errors.", "")
     if "open" in text and "author" in text:
         if "open_changelist" not in returned:
             return ("tool", "open_changelist", _AUTHOR_ARGS)
