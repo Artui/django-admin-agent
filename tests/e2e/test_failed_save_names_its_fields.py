@@ -112,3 +112,21 @@ def test_each_field_of_a_two_field_line_is_named_by_its_own_box(  # noqa: ANN201
     )
 
     assert result["errors"] == EXPECTED
+
+
+def test_a_widget_split_over_inputs_is_named_by_its_first(admin_page, live_server):  # noqa: ANN001, ANN201
+    """The email input split in two, as SplitDateTimeWidget renders a date and a time."""
+    _save_an_invalid_form(admin_page, live_server)
+    admin_page.evaluate("""() => {
+      const whole = document.getElementById("id_email");
+      const halves = ["0", "1"].map((n) =>
+        Object.assign(document.createElement("input"), { name: `email_${n}`, id: `id_email_${n}` }),
+      );
+      whole.replaceWith(...halves);
+    }""")
+
+    result = admin_page.locator("ag-ui-chat#django-admin-agent").evaluate(
+        "(el) => el.navigationResult()"
+    )
+
+    assert result["errors"][1] == {"field": "email_0", "message": "Enter a valid email address."}
