@@ -375,6 +375,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../guides/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../admin-wiring/" class="md-nav__link">
         
   
@@ -515,6 +542,17 @@
     <span class="md-ellipsis">
       
         staff_required
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#django_admin_agent.bundled_guides.bundled_guides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bundled_guides
       
     </span>
   </a>
@@ -1288,6 +1326,17 @@
     <span class="md-ellipsis">
       
         staff_required
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#django_admin_agent.bundled_guides.bundled_guides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bundled_guides
       
     </span>
   </a>
@@ -2082,8 +2131,11 @@ is for. It binds the acting request for the run and then defers to any
 <code>django_ag_ui.AGUIServer</code> via <code>**kwargs</code> — the model, the stores,
 the toolsets and capabilities, the per-request model and instructions hooks,
 the throttle, and anything added there later. They are deliberately not
-enumerated here; the ones below are re-declared only because this package
-overrides their defaults, and a test asserts the rest keep flowing through.</p>
+enumerated here; the ones below are re-declared because this package
+overrides their defaults, merges them with its own (<code>guides</code>,
+<code>guide_client_tools</code>) or adds them (<code>bundled_guides</code>), and a test
+asserts the rest keep flowing through. Construct it once the app registry
+is ready, as <code>urls.py</code> is: it reads the bundled guides when built.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2222,6 +2274,61 @@ request's user. Requires the <code>django-admin-agent[mcp]</code> extra.</p>
                   <code>None</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>guides</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<span title="typing.Any">Any</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Your own django-spec-agents <code>Guide</code>s, offered beside the
+bundled ones. A guide of yours named as a bundled one replaces it.
+Yours come first, in your order, then the bundled ones you did not
+replace, so yours fill <code>guide_budget</code> first. See
+<a href="../guides/">Guides</a>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>()</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>bundled_guides</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Offer the admin's own guides, <code>admin-changelist</code> on a
+changelist and <code>admin-change-form</code> on an add or change form.
+<code>False</code> offers only yours.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>guide_client_tools</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Collection">Collection</span>[<span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Browser tools a guide may name beyond the ones the
+sidebar registers, which are always counted.</p>
+              </div>
+            </td>
+            <td>
+                  <code>()</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -2271,6 +2378,26 @@ request's user. Requires the <code>django-admin-agent[mcp]</code> extra.</p>
 <p>The mounted routes are JSON / SSE endpoints, so this returns a bool the
 views turn into a <code>403</code> — unlike <code>admin_view()</code>, whose HTML login
 redirect would corrupt an SSE stream or a JSON fetch.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="django_admin_agent.bundled_guides.bundled_guides" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">bundled_guides</span>
+
+
+<a href="#django_admin_agent.bundled_guides.bundled_guides" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">bundled_guides</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The admin's own guides: one for a changelist, one for an add or change form.</p>
 
 
     </div>
