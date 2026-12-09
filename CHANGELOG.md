@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.71.0] — 2026-12-09
+
+### Changed
+
+- **A failed save names the field of each error.** The result a navigating tool resumes with
+  (`submit_form`'s, after the page reloads) listed its `errors` as bare messages, so on a form
+  with two invalid fields the agent read two messages and could not tell which field each
+  belonged to. Each error is now `{"field": ..., "message": ...}`, in page order: `field` is
+  the name the form tools take as `#id_<name>`, an inline row's with its prefix (such as
+  `books-0-title`), and `null` for an error about the whole form, an inline row or the formset.
+  It names the first control in the error's field box (its `.fieldBox`, row or cell) whose
+  `#id_<name>` exists, so the name always resolves, on every supported Django and under
+  Unfold. A widget split over several inputs (a date and a time) is named by its first. This is a
+  value the model reads: the bundled `admin-change-form` guide says the new shape, and a guide
+  or `instructions=` of your own that quoted `errors` as a list of strings should say
+  `{field, message}` instead.
+
+### Fixed
+
+- **Under Django Unfold, errors Unfold renders in its own markup reach the landed result.**
+  Only Django's `.errorlist` was read, and Unfold renders many errors without one: a field
+  error as a bare list through its `form_errors.html` helper (a `list_editable` cell on the
+  changelist, the password change page, an action's dialog) or as bare text in a tabular
+  inline cell, and every non-field error (the form's, an inline row's, an inline formset's)
+  as a `messages/error.html` note. A save that failed only on such an error landed with
+  `errors: []`, which the `admin-change-form` guide reads as saved. All now appear, in page
+  order and by the same rule: a cell's error is named (`form-0-email`, `books-0-title`), an
+  error in Unfold's own field box (the password and dialog forms) and every non-field note
+  have `field: null`, and errors Unfold runs together in one box or note come back one
+  each. Unfold's "Please correct the errors below." summary is still left out, as Django's
+  is, and so is an error-level flash message, which Unfold renders as the same note.
+
 ## [0.70.0] — 2026-12-08
 
 ### Added
@@ -3097,7 +3129,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.70.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.71.0...HEAD
+[0.71.0]: https://github.com/Artui/django-admin-agent/compare/v0.70.0...v0.71.0
 [0.70.0]: https://github.com/Artui/django-admin-agent/compare/v0.69.0...v0.70.0
 [0.69.0]: https://github.com/Artui/django-admin-agent/compare/v0.68.0...v0.69.0
 [0.68.0]: https://github.com/Artui/django-admin-agent/compare/v0.67.0...v0.68.0

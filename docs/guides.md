@@ -14,7 +14,10 @@ ships two of its own, so the agent knows how an admin page behaves without anyth
 Both say the same three things for their page: read the page with its state tool before
 acting, prefer the typed admin tools over the generic DOM ones, and a save, a filter or a
 bulk action reloads the page, so read the page the run lands on (and, after a save, its
-validation errors) before the next step.
+validation errors) before the next step. A failed save's result lists each error as
+`{"field": "email", "message": "Enter a valid email address."}` in page order: `field` is the
+name the form tools take (an inline row's with its prefix, such as `books-0-title`), and `null`
+marks an error about the whole form or an inline row.
 
 ## When they load
 

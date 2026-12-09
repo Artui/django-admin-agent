@@ -184,7 +184,10 @@ Tools that trigger a reload carry an `x-navigates` flag (above, marked
    navigation, a filter link, or a form submit).
 2. On the page it lands on, the resumer completes that tool's result using the
    **landed page as the payload** — the new URL and title, plus any Django
-   validation errors rendered as `.errorlist` (e.g. after a failed save). This
+   validation errors on it (e.g. after a failed save; Django's `.errorlist` and
+   Django Unfold's own error markup), each as
+   `{field, message}`: `field` is the name the form tools take as `#id_<name>` (an inline
+   row's with its prefix, such as `books-0-title`), or `null` for a non-field error. This
    package supplies that payload via the element's `navigationResult` hook in
    `admin_tools.js`.
 3. The loop continues from the appended result, so multi-step tasks that

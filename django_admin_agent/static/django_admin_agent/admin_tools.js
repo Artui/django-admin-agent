@@ -69,18 +69,55 @@ function schema(
 }
 
 /**
+ * The field an `.errorlist` belongs to: the first control in its field's box
+ * whose `#id_<name>` exists (a widget's helper control has none), the name the
+ * form tools take, an inline row's prefixed; null for a form, row or formset error.
+ */
+function errorField(list) {
+  // The box is the list's `.fieldBox`, the one beside it (Django before 5.2), or its row or cell.
+  const holder =
+    list.closest(".fieldBox") ??
+    list.parentElement?.querySelector(":scope > .fieldBox") ??
+    list.closest(".form-row, td");
+  if (holder === null) {
+    return null;
+  }
+  for (const control of holder.querySelectorAll("input[name], select[name], textarea[name]")) {
+    if (document.getElementById(`id_${control.name}`) !== null) {
+      return control.name;
+    }
+  }
+  return null;
+}
+
+// Django's error lists, and Unfold's: a field's red text (a bare list, or the errors themselves)
+// and the `div.errornote` of a non-field error. Not `p.errornote`, the "please correct" summary.
+const ERRORS = [
+  ".errorlist li",
+  "div.text-red-600 > ul > li",
+  "div.text-red-600:not(:has(ul))",
+  "div.errornote",
+].join(", ");
+
+/**
  * The result a navigating tool resumes with after the reload, read off the
  * page we landed on: the URL, title, and any Django validation errors (e.g.
- * after a failed submit_form the change form re-renders with `.errorlist`).
+ * after a failed submit_form), each as `{field, message}` in page order.
  */
 function landedPage() {
   return {
     navigated: true,
     url: window.location.href,
     title: document.title,
-    errors: [...document.querySelectorAll(".errorlist li")].map((li) =>
-      (li.textContent ?? "").trim(),
-    ),
+    errors: [...document.querySelectorAll(ERRORS)].flatMap((node) => {
+      if (node.tagName === "LI") {
+        return [{ field: errorField(node.closest("ul")), message: node.textContent.trim() }];
+      }
+      // Unfold runs a box's or a note's errors together, one per line.
+      const field = node.classList.contains("errornote") ? null : errorField(node);
+      const lines = node.textContent.split("\n").map((line) => line.trim());
+      return lines.filter(Boolean).map((message) => ({ field, message }));
+    }),
   };
 }
 
