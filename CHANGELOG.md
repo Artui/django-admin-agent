@@ -24,6 +24,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or `instructions=` of your own that quoted `errors` as a list of strings should say
   `{field, message}` instead.
 
+### Fixed
+
+- **Under Django Unfold, errors Unfold renders in its own markup reach the landed result.**
+  Only Django's `.errorlist` was read, and Unfold renders some errors without one: a field
+  error through its `form_errors.html` helper (a bare list, as in a `list_editable` cell on
+  the changelist, the password change page or an action's dialog) and every non-field error
+  through its `messages/error.html` note (the form's, an inline row's, an inline formset's).
+  A save that failed only on such an error landed with `errors: []`, which the
+  `admin-change-form` guide reads as saved. Both now appear, in page order, by the same rule:
+  a `list_editable` cell's error is named (`form-0-email`), an error in Unfold's own field
+  box (the password and dialog forms) and every non-field note have `field: null`. Unfold's "Please correct the errors below." summary is still left out, as
+  Django's is.
+
 ## [0.70.0] — 2026-12-08
 
 ### Added

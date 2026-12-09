@@ -5,19 +5,26 @@ from django.urls import path
 from django_spec_agents.contrib.store.default_conversation_store import (
     DefaultConversationStore,
 )
-from unfold.admin import ModelAdmin
+from unfold.admin import ModelAdmin, TabularInline
 
 from django_admin_agent import AdminAgentServer
 from tests.e2e.scripted_model import scripted_model
-from tests.testapp.models import Author
+from tests.testapp.models import Author, Book
 
 if Author in admin.site._registry:
     admin.site.unregister(Author)
 
 
+class BookInline(TabularInline):
+    model = Book
+    extra = 0
+
+
 @admin.register(Author)
 class AuthorAdmin(ModelAdmin):
     list_display = ("name", "email")
+    list_editable = ("email",)
+    inlines = (BookInline,)
     # Few enough per page that the list has a pagination row to stick.
     list_per_page = 50
 

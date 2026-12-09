@@ -90,6 +90,10 @@ function errorField(list) {
   return null;
 }
 
+// Django's error lists, and Unfold's: a field's bare list under its red text, and the
+// `div.errornote` of a non-field error. Not `p.errornote`, the "please correct" summary.
+const ERRORS = ".errorlist li, .text-red-600 > ul > li, div.errornote";
+
 /**
  * The result a navigating tool resumes with after the reload, read off the
  * page we landed on: the URL, title, and any Django validation errors (e.g.
@@ -100,9 +104,9 @@ function landedPage() {
     navigated: true,
     url: window.location.href,
     title: document.title,
-    errors: [...document.querySelectorAll(".errorlist li")].map((li) => ({
-      field: errorField(li.closest(".errorlist")),
-      message: (li.textContent ?? "").trim(),
+    errors: [...document.querySelectorAll(ERRORS)].map((node) => ({
+      field: node.tagName === "LI" ? errorField(node.closest("ul")) : null,
+      message: (node.textContent ?? "").trim(),
     })),
   };
 }
