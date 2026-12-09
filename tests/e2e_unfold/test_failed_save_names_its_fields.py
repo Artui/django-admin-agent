@@ -60,12 +60,33 @@ def test_a_list_editable_cell_error_is_named_by_its_row(admin_page, live_server)
     Author.objects.create(name="Ada Lovelace", email="ada@example.com")
     admin_page.goto(f"{live_server.url}/admin/testapp/author/")
     admin_page.fill("#id_form-0-email", "not-an-email")
-    with admin_page.expect_navigation():
-        admin_page.evaluate("() => document.querySelector('[name=_save]').click()")
+    send_message(admin_page, "save the list")
+    admin_page.get_by_role("group", name="Confirm action").get_by_role(
+        "button", name="Confirm"
+    ).click(timeout=15000)
+    expect(
+        admin_page.locator("ag-ui-chat .message--assistant", has_text="Saved the list."),
+    ).to_be_visible(timeout=15000)
 
     assert _landed_errors(admin_page) == [
         {"field": "form-0-email", "message": "Enter a valid email address."}
     ]
+
+
+def test_a_list_editable_edit_saved_by_the_agent_persists(admin_page, live_server):  # noqa: ANN001, ANN201
+    author = Author.objects.create(name="Ada Lovelace", email="ada@example.com")
+    admin_page.goto(f"{live_server.url}/admin/testapp/author/")
+    admin_page.fill("#id_form-0-email", "ada@lovelace.org")
+    send_message(admin_page, "save the list")
+    admin_page.get_by_role("group", name="Confirm action").get_by_role(
+        "button", name="Confirm"
+    ).click(timeout=15000)
+    expect(
+        admin_page.locator("ag-ui-chat .message--assistant", has_text="Saved the list."),
+    ).to_be_visible(timeout=15000)
+
+    author.refresh_from_db()
+    assert author.email == "ada@lovelace.org"
 
 
 def test_a_formset_error_on_an_unfold_form_has_no_field(admin_page, live_server):  # noqa: ANN001, ANN201
