@@ -82,6 +82,7 @@ of a method a host calls.
 | `make format` | `ruff format .` |
 | `make docs-build` | `mkdocs build --strict` |
 | `make release-bump VERSION=X.Y.Z` | rewrite `version.py` + promote CHANGELOG |
+| `RELEASE_BRANCH=release/X.Y.Z make release-check-branch` | refuse a release branch whose version file, CHANGELOG heading or tag does not name X.Y.Z |
 
 ## Structural rules
 
@@ -200,3 +201,8 @@ are merge-to-main triggered via `.github/workflows/release.yml` →
 `scripts/release-publish.sh` (version source: `django_admin_agent/version.py`).
 OIDC trusted publishing to PyPI; `mkdocs gh-deploy` to gh-pages. Cut a release
 with `make release-bump VERSION=X.Y.Z`, edit CHANGELOG, PR, merge.
+
+A PR from `release/X.Y.Z` (a suffix, `release/X.Y.Z-anything`, is allowed) runs
+`make release-check-branch` in CI (the `release branch version` job): it fails until
+`django_admin_agent/version.py` reads X.Y.Z, CHANGELOG.md has a `## [X.Y.Z]` section and
+`vX.Y.Z` is not yet tagged, since a merge without the bump releases nothing.
