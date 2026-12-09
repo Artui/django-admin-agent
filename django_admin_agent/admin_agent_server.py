@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import functools
-from collections.abc import Callable
+from collections.abc import Callable, Collection, Sequence
 from typing import Any
 
 from django.http import HttpRequest
 from django_ag_ui import AGUIServer, ToolRegistry
 
+from django_admin_agent.admin_client_tools import ADMIN_CLIENT_TOOLS
+from django_admin_agent.bundled_guides import bundled_guides as load_bundled_guides
 from django_admin_agent.staff_required import staff_required
 from django_admin_agent.tools.build_admin_deps import build_admin_deps
 from django_admin_agent.tools.register import build_default_registry
@@ -55,8 +57,11 @@ class AdminAgentServer(AGUIServer):
     ``django_ag_ui.AGUIServer`` via ``**kwargs`` — the model, the stores,
     the toolsets and capabilities, the per-request model and instructions hooks,
     the throttle, and anything added there later. They are deliberately not
-    enumerated here; the ones below are re-declared only because this package
-    overrides their defaults, and a test asserts the rest keep flowing through.
+    enumerated here; the ones below are re-declared because this package
+    overrides their defaults, merges them with its own (``guides``,
+    ``guide_client_tools``) or adds them (``bundled_guides``), and a test
+    asserts the rest keep flowing through. Construct it once the app registry
+    is ready, as ``urls.py`` is: it reads the bundled guides when built.
 
     Args:
         registry: The server-side tool registry. ``None`` uses the built-in admin
@@ -79,6 +84,16 @@ class AdminAgentServer(AGUIServer):
         mcp_server: A django-spec-mcp ``MCPServer`` whose tools the agent is
             offered in process, beside the built-in ones, acting as the
             request's user. Requires the ``django-admin-agent[mcp]`` extra.
+        guides: Your own django-spec-agents ``Guide``s, offered beside the
+            bundled ones. A guide of yours named as a bundled one replaces it.
+            Yours come first, in your order, then the bundled ones you did not
+            replace, so yours fill ``guide_budget`` first. See
+            [Guides](guides.md).
+        bundled_guides: Offer the admin's own guides, ``admin-changelist`` on a
+            changelist and ``admin-change-form`` on an add or change form.
+            ``False`` offers only yours.
+        guide_client_tools: Browser tools a guide may name beyond the ones the
+            sidebar registers, which are always counted.
     """
 
     def __init__(
@@ -91,6 +106,9 @@ class AdminAgentServer(AGUIServer):
         namespace: str = DEFAULT_URL_NAMESPACE,
         deps_factory: Callable[[HttpRequest], Any] | None = None,
         mcp_server: Any = None,
+        guides: Sequence[Any] = (),
+        bundled_guides: bool = True,
+        guide_client_tools: Collection[str] = (),
         **kwargs: Any,
     ) -> None:
         super().__init__(
@@ -101,8 +119,16 @@ class AdminAgentServer(AGUIServer):
             namespace=namespace,
             deps_factory=functools.partial(build_admin_deps, factory=deps_factory),
             mcp_server=mcp_server,
+            guides=_with_bundled(guides) if bundled_guides else tuple(guides),
+            guide_client_tools=ADMIN_CLIENT_TOOLS | frozenset(guide_client_tools),
             **kwargs,
         )
+
+
+def _with_bundled(guides: Sequence[Any]) -> tuple[Any, ...]:
+    """The host's guides, then each bundled guide the host did not name."""
+    names = {guide.name for guide in guides}
+    return (*guides, *(guide for guide in load_bundled_guides() if guide.name not in names))
 
 
 __all__ = ["DEFAULT_URL_NAMESPACE", "AdminAgentServer"]

@@ -7,6 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.70.0] — 2026-12-08
+
+### Added
+
+- **The sidebar ships guides for the admin's own pages.** Two bundled guides, offered through
+  django-ag-ui's `guides=` and auto-loaded on the page they describe: `admin-changelist` on
+  `*.*.changelist` and `admin-change-form` on `*.*.add` and `*.*.change`, the route ids
+  `build_route_map()` names and the sidebar sends as the `place` entry's `route_id`. Each says
+  to read the page with its state tool first, to prefer the typed admin tools over the generic
+  DOM ones, and that a save, a filter or a bulk action reloads the page, so the landed page
+  (and a save's validation errors) is read before the next step. Before, `AdminAgentServer`
+  added no instructions of its own and each host wrote these into its prompt.
+  `AdminAgentServer` gains `guides=` (yours, first, a guide named as a bundled one replacing
+  it), `bundled_guides=` (`False` offers yours only) and `guide_client_tools=` (counted beside
+  the browser tools the sidebar registers, which `check_guides()` now sees). `bundled_guides()`
+  is exported for a host that changes one; it raises `ImproperlyConfigured` when the package
+  carries none, so a packaging slip fails at startup instead of shipping no guides.
+  `AdminAgentServer` reads them when built, so it is constructed once the app registry is
+  ready, as `urls.py` is. A guide is withheld from a run that lacks a tool it
+  names. A host already carrying these rules in `instructions=` can drop them. See
+  [Guides](https://artui.github.io/django-admin-agent/guides/).
+
+### Changed
+
+- **Floors: django-ag-ui `>=0.100.0` (the `[mcp]` extra too) and django-spec-agents
+  `>=0.38.0`**, the releases that offer guides by route.
+- **The vendored web component is 0.28.0, up from 0.26.0.** The host opt-in pass over
+  0.27.0 and 0.28.0, each entry checked; nothing is owed:
+  - 0.27.0 is packaging: a smaller main bundle that reads AG-UI over SSE only (no family
+    server sends the protobuf media type), comment-free stylesheets, a lighter `<ag-ui-answer>`
+    (not vendored here), and no bundle source maps in the tarball, which this package
+    already strips;
+  - a `load_capability` call for a guide the run named in `ag_ui.guides_offered` draws as
+    "Reading the guide" (ui string `readingGuide`, part `run-notice-guide`). The sidebar passes
+    `STRINGS` through and overrides no ui string, and its stylesheet styles no
+    `run-notice-*` part, so a host that translates `usingSkill` through `STRINGS` adds
+    `readingGuide` beside it;
+  - the page map's `alerts` and `pageAlertsFrom()`: the sidebar builds its own page map and
+    reads Django's `.errorlist` in the landed-page result, so it uses neither;
+  - a Connect row on each run that names the connector: no connectors panel here.
+
 ## [0.69.0] — 2026-12-08
 
 ### Changed
@@ -3056,7 +3097,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.69.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.70.0...HEAD
+[0.70.0]: https://github.com/Artui/django-admin-agent/compare/v0.69.0...v0.70.0
 [0.69.0]: https://github.com/Artui/django-admin-agent/compare/v0.68.0...v0.69.0
 [0.68.0]: https://github.com/Artui/django-admin-agent/compare/v0.67.0...v0.68.0
 [0.67.0]: https://github.com/Artui/django-admin-agent/compare/v0.66.0...v0.67.0

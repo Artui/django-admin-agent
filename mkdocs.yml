@@ -76,6 +76,7 @@ nav:
   - Installation & setup: installation.md
   - Configuration: configuration.md
   - Tool surface: tools.md
+  - Guides: guides.md
   - Admin wiring: admin-wiring.md
   - Unfold & vanilla support: unfold.md
   - API reference: reference.md

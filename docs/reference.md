@@ -8,6 +8,8 @@ The public Python surface re-exported from `django_admin_agent`.
 
 ::: django_admin_agent.staff_required.staff_required
 
+::: django_admin_agent.bundled_guides.bundled_guides
+
 ::: django_admin_agent.tools.register.build_default_registry
 
 ::: django_admin_agent.tools.register.register_admin_tools

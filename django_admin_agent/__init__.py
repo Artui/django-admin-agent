@@ -1,4 +1,5 @@
 from django_admin_agent.admin_agent_server import AdminAgentServer
+from django_admin_agent.bundled_guides import bundled_guides
 from django_admin_agent.staff_required import staff_required
 from django_admin_agent.tools.admin_queryset import admin_queryset
 from django_admin_agent.tools.authorized_model_admin import authorized_model_admin
@@ -20,6 +21,7 @@ __all__ = [
     "bind_acting_request",
     "build_admin_deps",
     "build_default_registry",
+    "bundled_guides",
     "register_admin_tools",
     "register_introspect_tools",
     "register_shell_tools",
