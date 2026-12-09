@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **A failed save names the field of each error.** The result a navigating tool resumes with
+  (`submit_form`'s, after the page reloads) listed its `errors` as bare messages, so on a form
+  with two invalid fields the agent read two messages and could not tell which field each
+  belonged to. Each error is now `{"field": ..., "message": ...}`, in page order: `field` is
+  the name the form tools take as `#id_<name>`, an inline row's with its prefix (such as
+  `books-0-title`), and `null` for an error about the whole form, an inline row or the formset.
+  It reads the error list's id where Django gives one (5.2 and later, and so under Unfold
+  too) and the `field-<name>` class of the row or cell holding it before that. This is a
+  value the model reads: the bundled `admin-change-form` guide says the new shape, and a guide
+  or `instructions=` of your own that quoted `errors` as a list of strings should say
+  `{field, message}` instead.
+
 ## [0.70.0] — 2026-12-08
 
 ### Added

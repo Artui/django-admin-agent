@@ -69,18 +69,39 @@ function schema(
 }
 
 /**
+ * The field an `.errorlist` belongs to, as the `#id_<name>` name the form tools
+ * take (an inline row's prefix included), or null for a form-wide error.
+ */
+function errorField(list) {
+  // Django 5.2+ ids a field's list after its input: `id_<name>_error`.
+  const byId = /^id_(.+)_error$/.exec(list.id);
+  if (byId !== null) {
+    return byId[1];
+  }
+  // Older Django: the `field-<name>` class of the cell or row holding the list.
+  const holder = list.closest(".fieldBox, .form-row, td");
+  const named = holder === null ? null : /(?:^|\s)field-(\S+)/.exec(holder.className);
+  if (named === null) {
+    return null;
+  }
+  const row = list.closest("tr.form-row[id], .inline-related[id]");
+  return row === null ? named[1] : `${row.id}-${named[1]}`;
+}
+
+/**
  * The result a navigating tool resumes with after the reload, read off the
  * page we landed on: the URL, title, and any Django validation errors (e.g.
- * after a failed submit_form the change form re-renders with `.errorlist`).
+ * after a failed submit_form), each as `{field, message}` in page order.
  */
 function landedPage() {
   return {
     navigated: true,
     url: window.location.href,
     title: document.title,
-    errors: [...document.querySelectorAll(".errorlist li")].map((li) =>
-      (li.textContent ?? "").trim(),
-    ),
+    errors: [...document.querySelectorAll(".errorlist li")].map((li) => ({
+      field: errorField(li.closest(".errorlist")),
+      message: (li.textContent ?? "").trim(),
+    })),
   };
 }
 

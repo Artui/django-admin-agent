@@ -13,6 +13,8 @@ cannot reach.
 
 Save only with `submit_form`: a generic click on a save button also reloads the page, and
 the run does not continue after it. A save reloads the page. The run continues on the
-page it lands on, and the tool's result describes that page with any validation errors: when
+page it lands on, and the tool's result describes that page with any validation errors, each
+as `{field, message}`: `field` is the name `fill_field` takes (an inline row's carries its
+prefix, such as `books-0-title`), and `null` means an error about the whole form or row. When
 it lists errors, the form came back unsaved, so fix those fields and submit again. Say it
 saved only when the result shows no errors.
