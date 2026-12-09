@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.71.0] — 2026-12-09
+
 ### Changed
 
 - **A failed save names the field of each error.** The result a navigating tool resumes with
@@ -3112,7 +3114,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.70.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.71.0...HEAD
+[0.71.0]: https://github.com/Artui/django-admin-agent/compare/v0.70.0...v0.71.0
 [0.70.0]: https://github.com/Artui/django-admin-agent/compare/v0.69.0...v0.70.0
 [0.69.0]: https://github.com/Artui/django-admin-agent/compare/v0.68.0...v0.69.0
 [0.68.0]: https://github.com/Artui/django-admin-agent/compare/v0.67.0...v0.68.0
