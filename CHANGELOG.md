@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   skill editor and routines panels, the upload tray, the mic, the chart renderer and the skill
   chips now load on first use, so a project script that reads one right after the page loads
   waits for it.
+- **No floor moves.** The re-vendored component asks nothing new of the server on any path
+  the sidebar runs, so django-ag-ui stays at `>=0.100.0`. The development lock now resolves
+  the newest family releases (django-ag-ui 0.105.0, django-spec-agents 0.42.0,
+  django-service-specs 0.43.0), and both ends of the window pass. From django-ag-ui 0.101.0
+  `AdminAgentServer().urls` also mounts django-ag-ui's `capabilities/` route.
 - **The host opt-in pass over 0.29.0 to 0.40.0, each entry checked; nothing is owed:**
   - the capabilities document (`data-capabilities-url`): the sidebar renders each surface's
     attribute only when the server mounts it, which already says what the document would, and

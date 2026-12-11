@@ -33,8 +33,8 @@ def test_urls_is_the_namespaced_triple() -> None:
 
 
 def test_default_mount_is_endpoint_tools_and_the_mcp_apps_relay() -> None:
-    # No stores configured (settings default to Null).
-    patterns = _patterns(AdminAgentServer())
+    # No stores configured; django-ag-ui 0.101.0 and later also mount capabilities/.
+    patterns = [p for p in _patterns(AdminAgentServer()) if p.name != "capabilities"]
     assert [p.name for p in patterns] == ["endpoint", "tools", "mcp_apps"]
     endpoint, tools, mcp_apps = patterns
     assert str(mcp_apps.pattern) == "mcp-apps/"
