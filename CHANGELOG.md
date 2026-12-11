@@ -52,10 +52,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `data-answer-note`, `renderMessageFooter`, `focusComposer()` and `data-autofocus`,
     `MemoryStore` and the activity renderer's `dispose`: presentation and storage hooks the
     sidebar has no use for;
+  - the chat's own methods (`stop()`, `renameThread`, `draft`, `starters`, `scrollToLatest`)
+    and `chat.focus()` now focusing the composer: the sidebar's scripts call none of them;
+  - a server tool's list result drawn as titled rows: drawn from the `data-tools-url`
+    catalog the sidebar already passes, with nothing to set;
   - the ui strings added in these releases (`composerCount`, `composerTooLong`,
     `runErrorStalled`, `sheetHandle` and others) show only behind the opt-ins above. A failed
     run now draws an icon beside its words rather than a leading emoji; the sidebar's
     stylesheet matched neither.
+
+### Fixed
+
+- **With `support_js_module_import_aggregation` on Django 6.1, the sidebar loads one copy of
+  the component.** A comment at the top of `admin_agent.js` started Django's import match, so
+  the bootstrap kept importing the unhashed chat entry while `admin_tools.js` imported hashed
+  files, and the page loaded shared code twice. The comment is reworded, and a test now
+  collects the set in that mode and requires every relative import to name a hashed file.
 
 ## [0.71.0] — 2026-12-09
 

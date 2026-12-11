@@ -1,6 +1,7 @@
 // Bootstrap for the Django-admin chat sidebar. Loaded as an ES module from
 // the same static directory as the vendored web-component bundle, so it can
-// import the component by relative path.
+// load the component by relative path. Comments above the first statement never
+// name the ES keyword: Django's hashed-name rewriting would start a match there.
 //
 // Responsibilities:
 //   - register the <ag-ui-chat> custom element
