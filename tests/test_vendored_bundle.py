@@ -106,13 +106,16 @@ def test_every_chunk_the_entries_import_is_vendored() -> None:
     assert imported <= {chunk.name for chunk in _CHUNKS.glob("*.js")}
 
 
-def test_the_root_file_exports_what_the_host_scripts_import() -> None:
-    exported = set(re.findall(r"\bas (\w+)", _ROOT_BUNDLE.read_text().rsplit("export{", 1)[1]))
+def _exports(entry: Path) -> set[str]:
+    """The names an esbuild entry's trailing ``export{a as B,...}`` exports."""
+    return set(re.findall(r"\bas (\w+)", entry.read_text().rsplit("export{", 1)[1]))
+
+
+@pytest.mark.parametrize("entry", [_BUNDLE, _ROOT_BUNDLE], ids=lambda entry: entry.name)
+def test_each_entry_exports_what_the_host_scripts_import_from_it(entry: Path) -> None:
     scripts = ("admin_agent.js", "admin_tools.js")
-    imports = "".join((_STATIC / script).read_text() for script in scripts)
-    named = re.findall(
-        r"import \{([^}]*)\} from \"\./agents-web-components\.root\.bundle\.js\"", imports
-    )
-    wanted = {name.strip() for block in named for name in block.split(",") if name.strip()}
+    source = "".join((_STATIC / script).read_text() for script in scripts)
+    blocks = re.findall(rf"import \{{([^}}]*)\}} from \"\./{re.escape(entry.name)}\"", source)
+    wanted = {name.strip() for block in blocks for name in block.split(",") if name.strip()}
     assert wanted
-    assert wanted <= exported
+    assert wanted <= _exports(entry)
