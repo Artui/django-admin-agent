@@ -9,6 +9,8 @@ _ROOT = Path(__file__).resolve().parent.parent
 _MAKEFILE = _ROOT / "Makefile"
 _STATIC = _ROOT / "django_admin_agent" / "static" / "django_admin_agent"
 _BUNDLE = _STATIC / "agents-web-components.bundle.js"
+_ROOT_BUNDLE = _STATIC / "agents-web-components.root.bundle.js"
+_CHUNKS = _STATIC / "agents-web-components.chunks"
 _MCP_APPS = _STATIC / "agents-web-components.mcp-apps.bundle.js"
 _PROXY = _STATIC / "sandbox-proxy.html"
 
@@ -21,9 +23,9 @@ def _pinned_version() -> str:
 
 
 def test_vendored_bundle_matches_the_pinned_version() -> None:
-    """The shipped bundle carries the pinned version's own version string."""
+    """The shipped root file carries the pinned version's own version string."""
     version = _pinned_version()
-    bundle = _BUNDLE.read_text()
+    bundle = _ROOT_BUNDLE.read_text()
 
     assert f'"{version}"' in bundle, (
         f"The vendored bundle does not carry version {version}. It is stale, or was "
@@ -87,7 +89,30 @@ def test_the_sandbox_proxy_page_is_vendored() -> None:
     assert "sandbox-proxy-ready" in _PROXY.read_text()
 
 
-@pytest.mark.parametrize("dest", ["MCP_APPS_DEST", "PROXY_DEST"])
+@pytest.mark.parametrize("dest", ["ROOT_DEST", "CHUNKS_DEST", "MCP_APPS_DEST", "PROXY_DEST"])
 def test_every_vendored_file_is_written_and_verified(dest: str) -> None:
     assert f"$({dest})" in _recipe("vendor-bundle-release")
     assert f"$({dest})" in _recipe("vendor-bundle-verify")
+
+
+def test_every_chunk_the_entries_import_is_vendored() -> None:
+    entries = (_BUNDLE, _ROOT_BUNDLE)
+    imported = {
+        name
+        for entry in entries
+        for name in re.findall(r"\./agents-web-components\.chunks/([\w.-]+\.js)", entry.read_text())
+    }
+    assert imported
+    assert imported <= {chunk.name for chunk in _CHUNKS.glob("*.js")}
+
+
+def test_the_root_file_exports_what_the_host_scripts_import() -> None:
+    exported = set(re.findall(r"\bas (\w+)", _ROOT_BUNDLE.read_text().rsplit("export{", 1)[1]))
+    scripts = ("admin_agent.js", "admin_tools.js")
+    imports = "".join((_STATIC / script).read_text() for script in scripts)
+    named = re.findall(
+        r"import \{([^}]*)\} from \"\./agents-web-components\.root\.bundle\.js\"", imports
+    )
+    wanted = {name.strip() for block in named for name in block.split(",") if name.strip()}
+    assert wanted
+    assert wanted <= exported

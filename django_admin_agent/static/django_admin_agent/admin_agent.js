@@ -14,11 +14,11 @@
 //   - frame MCP Apps views, when the project serves a sandbox proxy
 //   - let the agent move its own panel out of the way of the page
 //   - under COLLAPSE_TO="bar", make room for the bar in the page
+import { defineChat } from "./agents-web-components.bundle.js";
 import {
   BAR_HEIGHT_EVENT,
   createChatSurfaceTools,
-  defineChat,
-} from "./agents-web-components.bundle.js";
+} from "./agents-web-components.root.bundle.js";
 import { registerMcpApps } from "./agents-web-components.mcp-apps.bundle.js";
 import { registerAdminTools } from "./admin_tools.js";
 

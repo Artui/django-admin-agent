@@ -7,6 +7,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The vendored web component is 0.40.0, up from 0.28.0, and is now a file set.** Since
+  0.39.0 `agents-web-components.bundle.js` carries the chat element alone and imports its
+  chunks from `agents-web-components.chunks/` beside it; every other export, and the version
+  string, moved to `agents-web-components.root.bundle.js`. The sidebar's scripts import their
+  helpers (`createChatSurfaceTools`, `BAR_HEIGHT_EVENT`, the `X_*_KEY` names and the DOM
+  drivers) from the root file, and `make vendor-bundle-release` and `vendor-bundle-verify`
+  copy and compare the whole set: the entry, the root file, every chunk (a chunk left from an
+  older pin fails the verify) and the MCP Apps entry. The `sourceMappingURL` line is stripped
+  from each file, so `collectstatic` under `ManifestStaticFilesStorage` collects the set with
+  and without `support_js_module_import_aggregation`; a test runs both. `collectstatic` serves
+  the folder, so a project changes nothing; a project script that imported a helper from
+  `agents-web-components.bundle.js` imports it from `agents-web-components.root.bundle.js`. The
+  skill editor and routines panels, the upload tray, the mic, the chart renderer and the skill
+  chips now load on first use, so a project script that reads one right after the page loads
+  waits for it.
+- **The host opt-in pass over 0.29.0 to 0.40.0, each entry checked; nothing is owed:**
+  - the capabilities document (`data-capabilities-url`): the sidebar renders each surface's
+    attribute only when the server mounts it, which already says what the document would, and
+    django-ag-ui serves `capabilities/` from 0.101.0, above this package's `>=0.100.0` floor,
+    where the document would hide every optional surface;
+  - message actions: the sidebar already passes `MESSAGE_ACTIONS` as `data-message-actions`;
+    host buttons in the row (`messageActions`) and `<ag-ui-answer>`'s row need actions a
+    project defines, and the answer element is not vendored here;
+  - the bottom sheet (`data-small-viewport="sheet"`, its detents, `data-sheet-undimmed`,
+    `collapse-to="peek"`) and its dimming recipe, `data-sheet-backdrop` included: the sidebar
+    never sets `data-small-viewport`, so no sheet draws and the backdrop never shows;
+  - `maxlength`: django-ag-ui caps no message length, so there is no limit to mirror;
+  - link routing (`ag-ui-link`): a link in an answer keeps opening in a new tab, because an
+    admin change form left in place would lose its unsaved edits;
+  - `data-stall-seconds`: the limit has to outlast a project's slowest tool, so it is the
+    project's to choose; the attribute is read per run, so a project script may set it on
+    `ag-ui-chat#django-admin-agent`;
+  - a refused run sent once more on `401` (`data-retry-unauthorized-run`): the sidebar
+    authenticates by the admin session, not by headers it could refresh;
+  - `formatRunError`, the `pending`, `subtitle`, avatar and theme-icon slots,
+    `data-answer-note`, `renderMessageFooter`, `focusComposer()` and `data-autofocus`,
+    `MemoryStore` and the activity renderer's `dispose`: presentation and storage hooks the
+    sidebar has no use for;
+  - the ui strings added in these releases (`composerCount`, `composerTooLong`,
+    `runErrorStalled`, `sheetHandle` and others) show only behind the opt-ins above. A failed
+    run now draws an icon beside its words rather than a leading emoji; the sidebar's
+    stylesheet matched neither.
+
 ## [0.71.0] — 2026-12-09
 
 ### Changed
