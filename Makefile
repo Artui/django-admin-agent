@@ -68,9 +68,13 @@ docs-build:
 # published wheel ships exactly the bytes that were reviewed, tested and driven
 # in a browser here.
 WEB_COMPONENT_PKG := @artooi/agents-web-components
-WEB_COMPONENT_VERSION := 0.28.0
+WEB_COMPONENT_VERSION := 0.40.0
 VENDOR_DIR := django_admin_agent/static/django_admin_agent
 BUNDLE_DEST := $(VENDOR_DIR)/agents-web-components.bundle.js
+# The chat entry imports its chunks from the folder beside it; the root file carries
+# the helpers the host scripts import and the version string. All ship as one set.
+ROOT_DEST := $(VENDOR_DIR)/agents-web-components.root.bundle.js
+CHUNKS_DEST := $(VENDOR_DIR)/agents-web-components.chunks
 # The MCP Apps entry and its sandbox proxy page, vendored from the same pin.
 MCP_APPS_DEST := $(VENDOR_DIR)/agents-web-components.mcp-apps.bundle.js
 PROXY_DEST := $(VENDOR_DIR)/sandbox-proxy.html
@@ -84,20 +88,31 @@ define fetch_pinned_bundle
 	tmp="$$(mktemp -d)"; \
 	( cd "$$tmp" && npm pack "$(WEB_COMPONENT_PKG)@$(WEB_COMPONENT_VERSION)" >/dev/null ); \
 	tar -xzf "$$tmp"/*.tgz -C "$$tmp"; \
-	sed -e '/sourceMappingURL/d' "$$tmp/package/dist/agents-web-components.bundle.js" > "$$tmp/pinned.js"; \
-	sed -e '/sourceMappingURL/d' "$$tmp/package/dist/agents-web-components.mcp-apps.bundle.js" > "$$tmp/pinned-mcp-apps.js"; \
-	cp "$$tmp/package/dist/sandbox-proxy.html" "$$tmp/pinned-proxy.html"
+	dist="$$tmp/package/dist"; \
+	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.bundle.js" > "$$tmp/pinned.js"; \
+	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.root.bundle.js" > "$$tmp/pinned-root.js"; \
+	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.mcp-apps.bundle.js" > "$$tmp/pinned-mcp-apps.js"; \
+	mkdir "$$tmp/pinned-chunks"; \
+	for chunk in "$$dist/agents-web-components.chunks"/*.js; do \
+		sed -e '/sourceMappingURL/d' "$$chunk" > "$$tmp/pinned-chunks/$${chunk##*/}"; \
+	done; \
+	cp "$$dist/sandbox-proxy.html" "$$tmp/pinned-proxy.html"
 endef
 
 # Dev: copy the locally-built bundle from the sibling checkout (run
 # `make build` in ../agents-web-components first). Convenient, may drift — the
 # release re-vendor is the authoritative refresh.
 vendor-bundle:
-	cp ../agents-web-components/dist/agents-web-components.bundle.js $(BUNDLE_DEST)
-	sed -e '/sourceMappingURL/d' "$(BUNDLE_DEST)" > "$(BUNDLE_DEST).tmp" && mv "$(BUNDLE_DEST).tmp" "$(BUNDLE_DEST)"
-	sed -e '/sourceMappingURL/d' ../agents-web-components/dist/agents-web-components.mcp-apps.bundle.js > $(MCP_APPS_DEST)
-	cp ../agents-web-components/dist/sandbox-proxy.html $(PROXY_DEST)
-	@echo "Vendored agents-web-components.bundle.js from the sibling checkout (dev)."
+	@set -e; dist=../agents-web-components/dist; \
+	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.bundle.js" > $(BUNDLE_DEST); \
+	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.root.bundle.js" > $(ROOT_DEST); \
+	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.mcp-apps.bundle.js" > $(MCP_APPS_DEST); \
+	mkdir -p "$(CHUNKS_DEST)"; rm -f "$(CHUNKS_DEST)"/*.js; \
+	for chunk in "$$dist/agents-web-components.chunks"/*.js; do \
+		sed -e '/sourceMappingURL/d' "$$chunk" > "$(CHUNKS_DEST)/$${chunk##*/}"; \
+	done; \
+	cp "$$dist/sandbox-proxy.html" $(PROXY_DEST); \
+	echo "Vendored the agents-web-components file set from the sibling checkout (dev)."
 
 # Adoption: fetch the PINNED published version and write it into the tree. Run
 # by a human bumping WEB_COMPONENT_VERSION above, and the result is COMMITTED.
@@ -105,6 +120,9 @@ vendor-bundle:
 vendor-bundle-release:
 	@set -e; $(fetch_pinned_bundle); \
 	cp "$$tmp/pinned.js" "$(BUNDLE_DEST)"; \
+	cp "$$tmp/pinned-root.js" "$(ROOT_DEST)"; \
+	mkdir -p "$(CHUNKS_DEST)"; rm -f "$(CHUNKS_DEST)"/*.js; \
+	cp "$$tmp/pinned-chunks"/*.js "$(CHUNKS_DEST)/"; \
 	cp "$$tmp/pinned-mcp-apps.js" "$(MCP_APPS_DEST)"; \
 	cp "$$tmp/pinned-proxy.html" "$(PROXY_DEST)"; \
 	rm -rf "$$tmp"; \
@@ -112,7 +130,7 @@ vendor-bundle-release:
 	@# Assert the artefact agrees with the pin, so a mis-fetch fails here rather
 	@# than landing. tests/test_vendored_bundle.py enforces the same thing on
 	@# every CI run, which is what catches drift nobody re-vendored for.
-	@grep -q '"$(WEB_COMPONENT_VERSION)"' "$(BUNDLE_DEST)" \
+	@grep -q '"$(WEB_COMPONENT_VERSION)"' "$(ROOT_DEST)" \
 		|| { echo "ERROR: bundle does not carry $(WEB_COMPONENT_VERSION)."; exit 1; }
 
 # Release + per-PR gate: assert the COMMITTED bundle is byte-identical to the
@@ -133,12 +151,12 @@ vendor-bundle-release:
 # a reviewer could read in the diff.
 vendor-bundle-verify:
 	@set -e; $(fetch_pinned_bundle); \
-	for pair in "pinned.js:$(BUNDLE_DEST)" "pinned-mcp-apps.js:$(MCP_APPS_DEST)" "pinned-proxy.html:$(PROXY_DEST)"; do \
+	for pair in "pinned.js:$(BUNDLE_DEST)" "pinned-root.js:$(ROOT_DEST)" "pinned-chunks:$(CHUNKS_DEST)" "pinned-mcp-apps.js:$(MCP_APPS_DEST)" "pinned-proxy.html:$(PROXY_DEST)"; do \
 		src="$$tmp/$${pair%%:*}"; dest="$${pair#*:}"; \
-		if ! diff -q "$$src" "$$dest" >/dev/null 2>&1; then \
+		if ! diff -rq "$$src" "$$dest" >/dev/null 2>&1; then \
 			echo "ERROR: the committed $$dest is NOT $(WEB_COMPONENT_PKG)@$(WEB_COMPONENT_VERSION)."; \
 			echo "Run 'make vendor-bundle-release' and commit the result."; \
-			diff "$$src" "$$dest" | head -5 || true; \
+			diff -rq "$$src" "$$dest" | head -5 || true; \
 			rm -rf "$$tmp"; \
 			exit 1; \
 		fi; \
