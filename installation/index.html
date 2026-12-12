@@ -1045,12 +1045,22 @@ ASGI one that also serves static files:</p>
 which is why this only bites in development — the environment where the first
 person to install this package meets it.</p>
 <h2 id="the-vendored-web-component-bundle">The vendored web-component bundle<a class="headerlink" href="#the-vendored-web-component-bundle" title="Permanent link">&para;</a></h2>
-<p><code>django_admin_agent/static/django_admin_agent/agents-web-components.bundle.js</code> is
-a <strong>build artefact</strong> — esbuild's minified output from
+<p>The web component under <code>django_admin_agent/static/django_admin_agent/</code> is a
+<strong>build artefact</strong> — esbuild's minified output from
 <code>@artooi/agents-web-components</code>, with <code>@ag-ui/*</code> inlined. It is <em>not</em> hand-written
-and should not be edited.</p>
+and should not be edited. It is a file set rather than one file:</p>
+<ul>
+<li><code>agents-web-components.bundle.js</code>, the chat element;</li>
+<li><code>agents-web-components.root.bundle.js</code>, the helpers the sidebar's scripts import
+  (and yours can: <code>showHighlightOverlay</code>, <code>clickElement</code>, the <code>X_*_KEY</code> names);</li>
+<li><code>agents-web-components.chunks/</code>, the chunks both import, some of them only when a
+  panel, the chart renderer or the upload tray is first used;</li>
+<li><code>agents-web-components.mcp-apps.bundle.js</code> and <code>sandbox-proxy.html</code>.</li>
+</ul>
+<p><code>collectstatic</code> serves the whole folder, so nothing changes for a project, but a
+static setup that copies named files by hand must copy the chunk folder too.</p>
 <p>The bundle version is pinned in the <code>Makefile</code> (<code>WEB_COMPONENT_VERSION</code>), and
-the <strong>committed file is the artefact</strong>: CI checks it byte-for-byte against the
+the <strong>committed files are the artefact</strong>: CI checks them byte-for-byte against the
 pinned published component on every pull request, and a release refuses to
 publish if the two disagree. So the bundle in a released wheel is the same one
 that was reviewed in a diff, exercised by the browser suite, and installed by
@@ -1114,7 +1124,7 @@ target is not restyled and nothing in your admin templates has to cooperate. It
 can dim everything else with a scrim, and run a gradient around the ring:</p>
 <div class="language-js highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">import</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span><span class="nx">showHighlightOverlay</span><span class="p">,</span>
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"/static/django_admin_agent/agents-web-components.bundle.js"</span><span class="p">;</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"/static/django_admin_agent/agents-web-components.root.bundle.js"</span><span class="p">;</span>
 </span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
 </span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="kd">const</span><span class="w"> </span><span class="nx">dismiss</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">showHighlightOverlay</span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s2">"#result_list"</span><span class="p">),</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">  </span><span class="nx">scrim</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
