@@ -7,6 +7,70 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.72.0] — 2026-12-11
+
+### Changed
+
+- **The vendored web component is 0.40.0, up from 0.28.0, and is now a file set.** Since
+  0.39.0 `agents-web-components.bundle.js` carries the chat element alone and imports its
+  chunks from `agents-web-components.chunks/` beside it; every other export, and the version
+  string, moved to `agents-web-components.root.bundle.js`. The sidebar's scripts import their
+  helpers (`createChatSurfaceTools`, `BAR_HEIGHT_EVENT`, the `X_*_KEY` names and the DOM
+  drivers) from the root file, and `make vendor-bundle-release` and `vendor-bundle-verify`
+  copy and compare the whole set: the entry, the root file, every chunk (a chunk left from an
+  older pin fails the verify) and the MCP Apps entry. The `sourceMappingURL` line is stripped
+  from each file, so `collectstatic` under `ManifestStaticFilesStorage` collects the set with
+  and without `support_js_module_import_aggregation`; a test runs both. `collectstatic` serves
+  the folder, so a project changes nothing; a project script that imported a helper from
+  `agents-web-components.bundle.js` imports it from `agents-web-components.root.bundle.js`. The
+  skill editor and routines panels, the upload tray, the mic, the chart renderer and the skill
+  chips now load on first use, so a project script that reads one right after the page loads
+  waits for it.
+- **No floor moves.** The re-vendored component asks nothing new of the server on any path
+  the sidebar runs, so django-ag-ui stays at `>=0.100.0`. The development lock now resolves
+  the newest family releases (django-ag-ui 0.105.0, django-spec-agents 0.42.0,
+  django-service-specs 0.43.0), and both ends of the window pass. From django-ag-ui 0.101.0
+  `AdminAgentServer().urls` also mounts django-ag-ui's `capabilities/` route.
+- **The host opt-in pass over 0.29.0 to 0.40.0, each entry checked; nothing is owed:**
+  - the capabilities document (`data-capabilities-url`): the sidebar renders each surface's
+    attribute only when the server mounts it, which already says what the document would, and
+    django-ag-ui serves `capabilities/` from 0.101.0, above this package's `>=0.100.0` floor,
+    where the document would hide every optional surface;
+  - message actions: the sidebar already passes `MESSAGE_ACTIONS` as `data-message-actions`;
+    host buttons in the row (`messageActions`) and `<ag-ui-answer>`'s row need actions a
+    project defines, and the answer element is not vendored here;
+  - the bottom sheet (`data-small-viewport="sheet"`, its detents, `data-sheet-undimmed`,
+    `collapse-to="peek"`) and its dimming recipe, `data-sheet-backdrop` included: the sidebar
+    never sets `data-small-viewport`, so no sheet draws and the backdrop never shows;
+  - `maxlength`: django-ag-ui caps no message length, so there is no limit to mirror;
+  - link routing (`ag-ui-link`): a link in an answer keeps opening in a new tab, because an
+    admin change form left in place would lose its unsaved edits;
+  - `data-stall-seconds`: the limit has to outlast a project's slowest tool, so it is the
+    project's to choose; the attribute is read per run, so a project script may set it on
+    `ag-ui-chat#django-admin-agent`;
+  - a refused run sent once more on `401` (`data-retry-unauthorized-run`): the sidebar
+    authenticates by the admin session, not by headers it could refresh;
+  - `formatRunError`, the `pending`, `subtitle`, avatar and theme-icon slots,
+    `data-answer-note`, `renderMessageFooter`, `focusComposer()` and `data-autofocus`,
+    `MemoryStore` and the activity renderer's `dispose`: presentation and storage hooks the
+    sidebar has no use for;
+  - the chat's own methods (`stop()`, `renameThread`, `draft`, `starters`, `scrollToLatest`)
+    and `chat.focus()` now focusing the composer: the sidebar's scripts call none of them;
+  - a server tool's list result drawn as titled rows: drawn from the `data-tools-url`
+    catalog the sidebar already passes, with nothing to set;
+  - the ui strings added in these releases (`composerCount`, `composerTooLong`,
+    `runErrorStalled`, `sheetHandle` and others) show only behind the opt-ins above. A failed
+    run now draws an icon beside its words rather than a leading emoji; the sidebar's
+    stylesheet matched neither.
+
+### Fixed
+
+- **With `support_js_module_import_aggregation` on Django 6.1, the sidebar loads one copy of
+  the component.** A comment at the top of `admin_agent.js` started Django's import match, so
+  the bootstrap kept importing the unhashed chat entry while `admin_tools.js` imported hashed
+  files, and the page loaded shared code twice. The comment is reworded, and a test now
+  collects the set in that mode and requires every relative import to name a hashed file.
+
 ## [0.71.0] — 2026-12-09
 
 ### Changed
@@ -3129,7 +3193,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.71.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.72.0...HEAD
+[0.72.0]: https://github.com/Artui/django-admin-agent/compare/v0.71.0...v0.72.0
 [0.71.0]: https://github.com/Artui/django-admin-agent/compare/v0.70.0...v0.71.0
 [0.70.0]: https://github.com/Artui/django-admin-agent/compare/v0.69.0...v0.70.0
 [0.69.0]: https://github.com/Artui/django-admin-agent/compare/v0.68.0...v0.69.0

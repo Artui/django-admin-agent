@@ -191,13 +191,23 @@ person to install this package meets it.
 
 ## The vendored web-component bundle
 
-`django_admin_agent/static/django_admin_agent/agents-web-components.bundle.js` is
-a **build artefact** — esbuild's minified output from
+The web component under `django_admin_agent/static/django_admin_agent/` is a
+**build artefact** — esbuild's minified output from
 `@artooi/agents-web-components`, with `@ag-ui/*` inlined. It is *not* hand-written
-and should not be edited.
+and should not be edited. It is a file set rather than one file:
+
+- `agents-web-components.bundle.js`, the chat element;
+- `agents-web-components.root.bundle.js`, the helpers the sidebar's scripts import
+  (and yours can: `showHighlightOverlay`, `clickElement`, the `X_*_KEY` names);
+- `agents-web-components.chunks/`, the chunks both import, some of them only when a
+  panel, the chart renderer or the upload tray is first used;
+- `agents-web-components.mcp-apps.bundle.js` and `sandbox-proxy.html`.
+
+`collectstatic` serves the whole folder, so nothing changes for a project, but a
+static setup that copies named files by hand must copy the chunk folder too.
 
 The bundle version is pinned in the `Makefile` (`WEB_COMPONENT_VERSION`), and
-the **committed file is the artefact**: CI checks it byte-for-byte against the
+the **committed files are the artefact**: CI checks them byte-for-byte against the
 pinned published component on every pull request, and a release refuses to
 publish if the two disagree. So the bundle in a released wheel is the same one
 that was reviewed in a diff, exercised by the browser suite, and installed by
@@ -282,7 +292,7 @@ can dim everything else with a scrim, and run a gradient around the ring:
 ```js
 import {
   showHighlightOverlay,
-} from "/static/django_admin_agent/agents-web-components.bundle.js";
+} from "/static/django_admin_agent/agents-web-components.root.bundle.js";
 
 const dismiss = showHighlightOverlay(document.querySelector("#result_list"), {
   scrim: true,

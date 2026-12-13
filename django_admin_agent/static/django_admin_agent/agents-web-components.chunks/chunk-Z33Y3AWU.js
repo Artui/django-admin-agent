@@ -1,0 +1,1 @@
+function a(e,r,o){let t=document.createElement("button");t.type="button",t.className=`header-btn header-btn--${e}`,t.setAttribute("part",`header-button ${e}-button`),t.title=r,t.setAttribute("aria-label",r);let n=document.createElement("slot");return n.name=`icon-${e}`,n.innerHTML=o,t.append(n),t}export{a};
