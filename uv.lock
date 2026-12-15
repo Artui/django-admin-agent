@@ -421,6 +421,7 @@ dependencies = [
     { name = "django" },
     { name = "django-ag-ui" },
     { name = "django-spec-agents" },
+    { name = "pydantic-ai-slim" },
 ]
 
 [package.optional-dependencies]
@@ -465,6 +466,7 @@ requires-dist = [
     { name = "django-ag-ui", extras = ["a2ui", "harness"], marker = "extra == 'widgets'", specifier = ">=0.111.0" },
     { name = "django-ag-ui", extras = ["mcp"], marker = "extra == 'mcp'", specifier = ">=0.111.0" },
     { name = "django-spec-agents", specifier = ">=0.49.0" },
+    { name = "pydantic-ai-slim", specifier = ">=2.69,<3" },
 ]
 provides-extras = ["mcp", "widgets"]
 
