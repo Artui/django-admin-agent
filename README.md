@@ -9,42 +9,20 @@
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![License](https://img.shields.io/pypi/l/django-admin-agent.svg)](LICENSE)
 
-An always-present chat-agent sidebar embedded in the Django admin. The agent
-reads your data through typed, server-side tools and *drives the admin UI* —
-filling forms, applying filters, navigating between pages — with visible
-animations and a confirmation modal on anything destructive.
+A chat agent inside the Django admin. Ask it a question and it looks the answer up in your
+models. Ask it to do something and it fills the form or applies the filter on the page in
+front of you, and stops to ask before anything destructive.
 
-It builds on [`django-ag-ui`](https://github.com/Artui/django-ag-ui) (the
-Django ↔ [Pydantic-AI](https://ai.pydantic.dev) ↔ [AG-UI](https://docs.ag-ui.com)
-bridge) and ships the [`@artooi/agents-web-components`](https://github.com/Artui/agents-web-components)
-`<ag-ui-chat>` element vendored as a static bundle — there's no separate npm
-install. Works with the vanilla Django admin and with
-[Django Unfold](https://github.com/unfoldadmin/django-unfold).
+![Asked to rename an event, the agent opens its admin form, asks before typing the new title, and asks again before saving](https://raw.githubusercontent.com/Artui/django-admin-agent/main/docs/images/rename-a-record.gif)
 
-- **Server-side admin tools** — a default registry of read-only `shell.*`
-  (query / count / fetch instances) and `introspect.*` (model schema, admin
-  registration) tools, derived from your installed models. Every call is typed
-  and audited through `django-ag-ui`'s `AuditLogger`.
-- **Frontend tool handlers** — `nav.*` and DOM-driving tools (fill a field,
-  click, apply a changelist filter) execute in the browser against the live
-  admin page, with animations so the user sees what the agent is doing.
-- **Destructive-action gating** — tools flagged `x-destructive` in their JSON
-  Schema are intercepted by a confirmation modal before they run.
-- **Drop-in sidebar** — a `{% django_admin_agent_sidebar %}` template tag (no
-  admin-site swap) or a `SidebarAdminSite` for those who prefer to subclass.
-- **Themeable, with skills** — the panel takes the admin's own accent and font;
-  configure the theme (Quiet / Soft / Ledger / Classic; light / dark / auto),
-  density, placement, text animation, and tool-call display mode from
-  `DJANGO_ADMIN_AGENT`, and surface a catalog of one-click skills as composer
-  chips and a `/`-command palette. Built on `django-ag-ui>=0.109.0` and the matching
-  `@artooi/agents-web-components`.
-- **Voice & model thoughts** — set `DJANGO_AG_UI["TRANSCRIPTION_BACKEND"]` to add a
-  mic to the composer (server-side transcription), and a reasoning model's
-  streamed chain-of-thought renders in a collapsible "thoughts" region. Both ride
-  on the re-vendored web component; voice is off until a backend is configured.
-- **Unfold-aware** — a runtime JS shim adapts the sidebar to Unfold's chrome;
-  any Python Unfold introspection is lazy and guarded, so Unfold stays optional.
-- **100% test coverage**, type-checked, Python 3.11–3.14, Django 4.2–6.1.
+- **Adds to your admin, does not replace it.** One app, one URL and one template tag. It also
+  works with [Django Unfold](https://github.com/unfoldadmin/django-unfold).
+- **The server tools only read**, and only models the signed-in staff user may view.
+- **Writes happen through the admin's own pages**, where the user can see them.
+- **Nothing to build.** The chat panel ships in the package.
+
+Your data goes to the model provider you configure. Alpha: the API may change between minor
+releases.
 
 **Full documentation:** <https://artui.github.io/django-admin-agent/>
 
@@ -108,6 +86,38 @@ The model can be set per-mount (`AdminAgentServer(model=...)`) or globally via
 [docs](https://artui.github.io/django-admin-agent/) for the full tool surface,
 configuration reference, the `SidebarAdminSite` path, Unfold support, and an
 MCP server's tools through the `[mcp]` extra.
+
+## Features
+
+- **Server-side admin tools** — a default registry of read-only `shell.*`
+  (query / count / fetch instances) and `introspect.*` (model schema, admin
+  registration) tools, derived from your installed models. Every call is typed
+  and audited through `django-ag-ui`'s `AuditLogger`.
+- **Frontend tool handlers** — `nav.*` and DOM-driving tools (fill a field,
+  click, apply a changelist filter) execute in the browser against the live
+  admin page, with animations so the user sees what the agent is doing.
+- **Destructive-action gating** — tools flagged `x-destructive` in their JSON
+  Schema are intercepted by a confirmation modal before they run.
+- **Drop-in sidebar** — a `{% django_admin_agent_sidebar %}` template tag (no
+  admin-site swap) or a `SidebarAdminSite` for those who prefer to subclass.
+- **Themeable, with skills** — the panel takes the admin's own accent and font;
+  configure the theme (Quiet / Soft / Ledger / Classic; light / dark / auto),
+  density, placement, text animation, and tool-call display mode from
+  `DJANGO_ADMIN_AGENT`, and surface a catalog of one-click skills as composer
+  chips and a `/`-command palette. Built on `django-ag-ui>=0.109.0` and the matching
+  `@artooi/agents-web-components`.
+- **Voice & model thoughts** — set `DJANGO_AG_UI["TRANSCRIPTION_BACKEND"]` to add a
+  mic to the composer (server-side transcription), and a reasoning model's
+  streamed chain-of-thought renders in a collapsible "thoughts" region. Both ride
+  on the re-vendored web component; voice is off until a backend is configured.
+- **Unfold-aware** — a runtime JS shim adapts the sidebar to Unfold's chrome;
+  any Python Unfold introspection is lazy and guarded, so Unfold stays optional.
+- **100% test coverage**, type-checked, Python 3.11–3.14, Django 4.2–6.1.
+
+It builds on [`django-ag-ui`](https://github.com/Artui/django-ag-ui), which serves a
+[Pydantic AI](https://ai.pydantic.dev) agent over [AG-UI](https://docs.ag-ui.com), and on the
+`<ag-ui-chat>` element of
+[`@artooi/agents-web-components`](https://github.com/Artui/agents-web-components).
 
 ## License
 
