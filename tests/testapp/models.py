@@ -81,6 +81,22 @@ class SealedShelf(LockedShelf):
         app_label = "testapp"
 
 
+class Club(models.Model):
+    name = models.CharField(max_length=200)
+    members = models.ManyToManyField(Author, through="Membership", related_name="clubs")
+
+    class Meta:
+        app_label = "testapp"
+
+
+class Membership(models.Model):
+    club = models.ForeignKey(Club, on_delete=models.CASCADE)
+    author = models.ForeignKey(Author, on_delete=models.CASCADE)
+
+    class Meta:
+        app_label = "testapp"
+
+
 class ShownShelf(LockedShelf):
     class Meta:
         app_label = "testapp"

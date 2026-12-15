@@ -13,10 +13,12 @@ from django.db import connection
 from django.db.models import (
     Case,
     Count,
+    ExpressionWrapper,
     F,
     FilteredRelation,
     ForeignKey,
     Manager,
+    OuterRef,
     Q,
     QuerySet,
     Subquery,
@@ -37,7 +39,9 @@ from tests.conftest import acting_as
 from tests.testapp.models import (
     Author,
     Book,
+    Club,
     LockedShelf,
+    Membership,
     Note,
     Profile,
     SealedShelf,
@@ -77,7 +81,7 @@ def show(monkeypatch: pytest.MonkeyPatch) -> Show:
 def book(show: Show, settings: Any) -> Book:
     """One row in every model, all with the same primary key but the user's."""
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
-    for model in (Profile, Note, Shelf, LockedShelf, SealedShelf):
+    for model in (Profile, Note, Shelf, LockedShelf, SealedShelf, Club, Membership):
         show(model)
     author = Author.objects.create(pk=7, name="Zed", email=EMAIL)
     book = Book.objects.create(pk=7, title="Ode", author=author)
@@ -85,6 +89,7 @@ def book(show: Show, settings: Any) -> Book:
     profile = Profile.objects.create(author=author, bio="Poet", joined=joined, exact="Wide")
     shelf = LockedShelf.objects.create(pk=7, name="Top", code="c0de", keeper=profile)
     shelf.books.add(book)
+    Club.objects.create(pk=7, name="Poets").members.add(author)
     Note.objects.create(pk=7, text="Dusty", about=Shelf.objects.get())
     return book
 
@@ -127,6 +132,9 @@ PATHS: dict[str, tuple[type[Any], str, Any, set[type[Any]]]] = {
     "many to many reverse": (Book, "shelves__name", "Top", {Shelf}),
     "many to many reverse as the last step": (Book, "shelves", 7, {Shelf}),
     "many to many, two steps": (Shelf, "books__author__name", "Zed", {Book, Author}),
+    "many to many through a model": (Club, "members__name", "Zed", {Author, Membership}),
+    "through a model, as the last step": (Club, "members", 7, {Author, Membership}),
+    "through a model, reverse": (Author, "clubs__name", "Poets", {Club, Membership}),
     "generic": (Shelf, "notes__text", "Dusty", {Note}),
     "generic as the last step": (Shelf, "notes", 7, {Note}),
     "generic reverse": (Note, "shelf__name", "Top", {Shelf}),
@@ -308,17 +316,13 @@ def test_an_ordering_is_followed_through_every_model(
         assert len(_sorted_by("keeper", "LockedShelf")) == 1
 
 
-@pytest.mark.parametrize("entry", ["author_id", "pk", "bio", F("author"), Lower("bio")])
+@pytest.mark.parametrize("entry", ["author_id", "pk", "-pk", "bio", F("author"), Lower("bio")])
 def test_an_ordering_by_the_models_own_columns_needs_no_other(
     make_staff_user: Staff, sort: Callable[..., None], entry: Any
 ) -> None:
     sort(Profile, entry)
     with acting_as(make_staff_user("ana", perms=_view(LockedShelf, Profile))):
-        if entry == "pk":
-            with pytest.raises(PermissionDenied, match=NOT_READABLE):
-                _sorted_by("keeper", "LockedShelf")
-        else:
-            assert len(_sorted_by("keeper", "LockedShelf")) == 1
+        assert len(_sorted_by("keeper", "LockedShelf")) == 1
 
 
 def test_orderings_that_name_each_other_end_as_django_ends_them(
@@ -474,6 +478,75 @@ def test_a_nested_filtered_relation_reaches_every_model_on_its_way(
     ana = make_staff_user("ana", perms=_view(Book, Profile))
     with acting_as(ana), pytest.raises(PermissionDenied, match=NOT_READABLE):
         query_model("testapp", "Book", fields=["about__bio"])
+
+
+def _holding_a_key(qs: Any, _: Any) -> Any:
+    key = Book._meta.get_field("author")
+    newest = Book.objects.filter(pk=OuterRef("pk")).values("author")[:1]
+    return qs.annotate(
+        newest=Subquery(newest), wrapped=ExpressionWrapper(F("author"), output_field=key)
+    )
+
+
+@pytest.mark.parametrize("name", ["newest", "wrapped"])
+@pytest.mark.parametrize("asked", ["fields", "order_by"])
+def test_a_path_past_an_annotation_that_holds_a_key_is_walked(
+    make_staff_user: Staff, show: Show, name: str, asked: str
+) -> None:
+    show(Book, _holding_a_key)
+    past = f"{name}__email"
+    beyond = (
+        {"fields": [name], "order_by": [past]} if asked == "order_by" else {"fields": [name, past]}
+    )
+
+    ana = make_staff_user("ana", perms=_view(Book))
+    with acting_as(ana):
+        assert query_model("testapp", "Book", fields=[name]) == [{name: 7}]
+        with pytest.raises(PermissionDenied, match=NOT_READABLE):
+            query_model("testapp", "Book", **beyond)
+    show(Author, lambda qs, _: qs.filter(pk=1))
+    bob = make_staff_user("bob", perms=_view(Book, Author))
+    with acting_as(bob), pytest.raises(ToolFailed, match=NARROWED):
+        query_model("testapp", "Book", **beyond)
+
+
+def test_an_annotations_name_counts_at_every_step(make_staff_user: Staff, show: Show) -> None:
+    """Django looks a name up among the annotations wherever it stands on the path."""
+    show(Book, _holding_a_key)
+    ana = make_staff_user("ana", perms=_view(Book, Shelf))
+    with acting_as(ana), pytest.raises(PermissionDenied, match=NOT_READABLE):
+        query_model("testapp", "Book", fields=["newest", "shelves__newest__email"])
+
+
+@pytest.mark.parametrize("read", LOOKUPS)
+@pytest.mark.parametrize("name", ["_connector", "_negated"])
+def test_a_filter_takes_lookups_alone(as_superuser: Any, read: str, name: str) -> None:
+    with pytest.raises(ToolFailed, match="is not a lookup"):
+        READS[read](Book, name, "OR")
+
+
+@pytest.mark.parametrize("name", ["title__a b", 'title__a"b', "title__a'b", "title__a;b"])
+def test_a_field_is_named_in_plain_characters(as_superuser: Any, name: str) -> None:
+    for read in ("query fields", "instance fields"):
+        with pytest.raises(ToolFailed, match="is not the name of a field"):
+            READS[read](Book, name, "x")
+
+
+def test_rows_are_compared_on_the_database_the_join_reads(as_superuser: Any, show: Show) -> None:
+    show(Book, lambda qs, _: qs.using("replica"))
+    show(Author, lambda qs, _: qs.using("default"))
+    with pytest.raises(ToolFailed, match=NARROWED):
+        query_model("testapp", "Book", fields=["author__email"])
+
+
+def test_a_related_models_ordering_matters_only_to_order_by(
+    make_staff_user: Staff, sort: Callable[..., None]
+) -> None:
+    sort(Author, "profile__bio")
+    with acting_as(make_staff_user("ana", perms=_view(Book, Author))):
+        for read in READS:
+            if read != "query order_by":
+                assert READS[read](Book, "author__name", "Zed")
 
 
 def _mine(qs: Any, request: Any) -> Any:

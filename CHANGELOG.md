@@ -9,11 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-- **Two kinds of project will see the agent refused where it was answered before.** One has an admin whose
-  `get_queryset` shows each person their own rows. The other has a default manager that filters, as soft
-  delete does, and there superusers are refused too. In both, the agent no longer reads a related model
-  through a path such as `author__name`. It is told to query that model on its own, which works. To keep the
-  value in one call, annotate it in `get_queryset` of the admin that is asked. See
+- **Three kinds of project will see the agent refused where it was answered before**, when it reads one
+  model through another:
+    - The related model is not registered with the admin site, or is edited only as an inline. The run ends,
+      for superusers too. Register it. If its `ModelAdmin` returns `False` from `has_module_permission`, it
+      stays off the admin's home page.
+    - Its admin's `get_queryset` shows each person their own rows. The agent is told to query that model on
+      its own, which works.
+    - Its default manager filters, as soft delete does. The same holds, and superusers are refused too.
+
+  To keep such a value in one call, annotate it in `get_queryset` of the admin that is asked. See
   [the permission gate](https://artui.github.io/django-admin-agent/configuration/#the-permission-gate-what-the-agent-may-read).
 - **The model tools check every model a path reaches, not only the one the call names.** This holds
   for `query_model`, `get_model_instance` and `count_model`, in `fields`, `filter`, `exclude` and
@@ -24,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A path into a model whose admin hides rows from the user is refused.** A join does not respect
   `ModelAdmin.get_queryset`, so where that queryset filters, slices or is otherwise not the whole table,
   the call fails and the run goes on. The log says which model it was.
+- **`filter` and `exclude` take lookups alone, and `fields` takes names alone.** Newer Django releases refuse
+  the rest themselves. The tools now do so on every supported Django.
 
 ### Added
 
@@ -61,14 +68,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`order_by` a relation's name needs permission on the related model**, because Django sorts by that
   model's own ordering, and on every model that ordering names. Order by the column, `author_id`, to sort
-  by the id. A foreign key as the last step of a path still reads, and so do a parent model's fields and
+  by the id. Where such an ordering holds a subquery, a condition or raw SQL, sorting by it is refused, for
+  superusers too. A foreign key as the last step of a path still reads, and so do a parent model's fields and
   the annotations your `get_queryset` adds.
-- **A many-to-many field needs permission on the related model**, also as the last step of a path, where it
-  gives the related ids.
+- **A many-to-many field needs permission on the related model, and an admin there that shows every row**,
+  also as the last step of a path, where it gives the related ids. One with a `through` model of its own needs
+  the same of that model.
 - **The vendored web component is 0.45.0, up from 0.43.1.** It brings two files for saved widgets, which a
   page loads only when it needs them, and a `NOTICE` for what they embed. The chat's files are built from
   zod 4.6, which closes GHSA-mrhx-c7xc-m3w5: a large array that failed an event check could exhaust the
-  tab's memory. They grow by about 24 KB before compression.
+  tab's memory. They grow by about 31 KB before compression.
 - **The floors are `django-ag-ui>=0.111.0` (the base dependency and the `[mcp]` extra) and
   `django-spec-agents>=0.49.0`.** A save sent twice now makes one widget. `[mcp]` needs django-spec-mcp
   0.20.0 through them.

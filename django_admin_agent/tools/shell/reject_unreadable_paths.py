@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Callable, Iterable, Iterator
 from typing import Any
 
@@ -15,6 +16,11 @@ from django_admin_agent.tools.shell.narrows_rows import narrows_rows
 from django_admin_agent.tools.utils import require_acting_request, visible_model_admin
 
 _logger = logging.getLogger(__name__)
+
+# What ``Q()`` takes beside lookups.
+_NOT_LOOKUPS = {"_connector", "_negated"}
+# What Django refuses in a column alias from 4.2.15 on.
+_NOT_IN_A_NAME = re.compile(r"[\s'\"`;\[\]]|--|/\*|\*/")
 
 # Whether a path stops at this field, given its name there and the names after it.
 _StopsAt = Callable[[Any, str, list[str]], bool]
@@ -44,12 +50,14 @@ def reject_unreadable_paths(
     What the model itself holds reaches no other: a foreign key as the last step
     (``author``, ``author_id``, ``author__in``), and the fields of a concrete
     parent. A many-to-many, reverse or generic relation reaches the other model
-    even as the last step. So does a relation's name in ``order_by``, which sorts
+    even as the last step, and a many-to-many with a ``through=`` model of its own
+    reaches that one as well. So does a relation's name in ``order_by``, which sorts
     by the other model's ``Meta.ordering``, while ``author_id`` does not. That
     ordering is followed in turn, through every model it names. A
     ``FilteredRelation`` the project's admin added reaches its model, and any
-    other annotation is the project's own answer. A name that is no field ends
-    the walk and is left for Django to refuse.
+    other annotation is the project's own answer, while a path that goes on past one
+    that holds a foreign key is walked. A name that is no field ends the walk and is
+    left for Django to refuse.
 
     Args:
         queryset: The rows of the model the call names, from its admin.
@@ -64,9 +72,17 @@ def reject_unreadable_paths(
         ToolFailed: when the user may view every model on the paths, but one
             admin shows only some of its rows. The agent reads the message as it
             is: it names the path and says to query the related model on its own.
-            The log says which model it was.
+            The log says which model it was. Also for a ``filter`` or ``exclude``
+            key that is no lookup, and for a name in ``fields`` that holds a quote,
+            a space or another character no field has.
     """
     meta = queryset.model._meta
+    for key in (*(filter or ()), *(exclude or ())):
+        if key in _NOT_LOOKUPS:
+            raise ToolFailed(f"{key!r} is not a lookup.")
+    for name in fields or ():
+        if _NOT_IN_A_NAME.search(name):
+            raise ToolFailed(f"{name!r} is not the name of a field.")
     reached: dict[type[Model] | None, str] = {}
     for path, names, stops_at in _walks(
         queryset.query, fields or (), (*(filter or ()), *(exclude or ())), order_by or ()
@@ -123,19 +139,29 @@ def _models_on(query: Any, names: list[str], stops_at: _StopsAt) -> Iterator[typ
     if alias is not None:
         last = [] if stops_at is _ordering_stops else ["pk"]
         names = [*alias.relation_name.split(LOOKUP_SEP), *(names[1:] or last)]
-    yield from _models_from(query.get_meta(), names, stops_at, set())
+    yield from _models_from(query.get_meta(), names, stops_at, set(), query.annotations)
 
 
 def _models_from(
-    meta: Any, names: list[str], stops_at: _StopsAt, sorted_by: set[type[Model]]
+    meta: Any,
+    names: list[str],
+    stops_at: _StopsAt,
+    sorted_by: set[type[Model]],
+    annotations: dict[str, Any],
 ) -> Iterator[type[Model] | None]:
     for position, name in enumerate(names, start=1):
         field, rest = _get_field(meta, name), names[position:]
+        if field is None and name in annotations:
+            # Django looks here at every step, not only the first.
+            field = annotations[name].output_field
         related = getattr(field, "related_model", None)
         if related is None or stops_at(field, name, rest):
             return
         if not (rest and _links_to_parent(meta, field)):
             yield related
+        through = getattr(field, "through", None) or getattr(field.remote_field, "through", None)
+        if through is not None and not through._meta.auto_created:
+            yield through
         meta = related._meta
     if stops_at is _ordering_stops and meta.model not in sorted_by:
         sorted_by.add(meta.model)
@@ -143,8 +169,9 @@ def _models_from(
             for path, follow in _named_in(each):
                 if path is None:
                     yield None
-                else:
-                    yield from _models_from(meta, path.split(LOOKUP_SEP), follow, sorted_by)
+                elif path != "pk":
+                    names = path.split(LOOKUP_SEP)
+                    yield from _models_from(meta, names, follow, sorted_by, annotations)
 
 
 def _named_in(value: Any) -> Iterator[tuple[str | None, _StopsAt]]:

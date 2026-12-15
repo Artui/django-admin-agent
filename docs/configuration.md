@@ -418,13 +418,19 @@ default manager. Per-tenant, per-owner and per-region scoping is written as a
 `get_queryset` override, so reading through it is what keeps the agent's answers
 and the changelist's rows the same set.
 
-!!! warning "Two kinds of project will see paths refused"
+!!! warning "Three kinds of project will see paths refused"
+    - **A related model that is not registered with the admin site**, or is edited only as an inline. The agent
+      reads no path into it, for superusers too, and the run ends. Reading `user_permissions__codename` on a
+      user needs `Permission` registered, and a many-to-many with its own `through` model needs that model
+      registered as well.
     - **An admin that scopes rows per person.** If `AuthorAdmin.get_queryset` shows each person their own
       authors, the agent can no longer read `author__name` on a book for them.
     - **A default manager that filters**, as soft delete does. Nobody reads a path into that model, superusers
       included, because `ModelAdmin` builds its rows from that manager.
 
-    The agent can still query the related model on its own, and it is told to. To give it the value in one call,
+    For the first, register the model. To keep it off the admin's home page, let its `ModelAdmin` return `False`
+    from `has_module_permission`. In the other two the agent can still query the related model on its own, and
+    it is told to. To give it the value in one call,
     annotate it in the admin of the model that is asked, for example
     `super().get_queryset(request).annotate(author_name=F("author__name"))` in `BookAdmin`. An annotation
     of yours is always read, for everyone who may view books, so add only what they may all see. The agent
@@ -444,22 +450,26 @@ The second test is there because a join reads the table and not the queryset you
 `ModelAdmin` returns. It looks at how that queryset is built. One that filters,
 slices, or calls `distinct()` or `union()` counts as hiding rows, and so does a
 default manager that filters, for superusers too. One that only adds
-`select_related`, an ordering or an annotation does not.
+`select_related`, an ordering or an annotation does not, unless the annotation reads
+through a foreign key with `db_constraint=False`.
 
 Some paths look as if they leave the model and do not:
 
 - **A foreign key as the last step** is the model's own value, so `author`,
-  `author_id`, `author__in` and `author__isnull` read. A many-to-many field or a
+  `author_id`, `author__in` and `author__isnull` read. Write `author_id`, not
+  `author__id` or `author__pk`, which count as paths into `Author`. A many-to-many field or a
   *reverse* relation (`tags`, `books__isnull`) is the other model's, since the
-  ids it gives are of that model's rows.
+  ids it gives are of that model's rows. One with a `through` model of its own
+  reaches that model too.
 - **In `order_by`, use the column name.** `author` sorts by `Author`'s own
   `Meta.ordering`, so it needs `Author` and every model that ordering names.
   `author_id` does not. A subquery, a condition or raw SQL in such an ordering
-  cannot be followed, so sorting through it is refused.
+  cannot be followed, so sorting through it is refused, for superusers too.
 - **The fields of a parent model** are the child's, with multi-table inheritance.
   The way down, from a parent to a child, is checked.
 - **An annotation your `get_queryset` adds** is yours, and reads, whatever it was
-  computed from. Only a `FilteredRelation` is checked as the relation it names.
+  computed from. A path that goes on past one, where the annotation holds a foreign
+  key, is checked like any other, and so is a `FilteredRelation`.
 
 The net effect is the rule to hold in your head:
 
