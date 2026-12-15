@@ -1,0 +1,49 @@
+{% load static %}
+{% comment %}
+Nothing at all for a signed-out visitor. The decision is the template tag's
+-- an inclusion tag renders against a fresh context carrying only the dict it
+returned, so there is no `user` here to test -- and the flag is written this
+way round on purpose: a context that never sets it (any other caller of this
+template) still renders.
+{% endcomment %}
+{% if not anonymous_visitor %}
+<link rel="stylesheet" href="{% static 'django_admin_agent/admin_agent.css' %}">
+<ag-ui-chat
+  id="django-admin-agent"
+  endpoint="{{ endpoint }}"
+  title-text="{{ title }}"
+  data-auto-confirm="{{ auto_confirm|yesno:'true,false' }}"
+  data-tool-display="{{ tool_display }}"
+  data-tool-group-display="{{ tool_group_display }}"
+  data-message-actions="{{ message_actions }}"
+  data-slash-commands="true"
+  {% if theme %}theme="{{ theme }}"{% endif %}
+  {% if density %}density="{{ density }}"{% endif %}
+  {% if placement %}placement="{{ placement }}"{% endif %}
+  {% if side %}data-side="{{ side }}"{% endif %}
+  {% if text_animation %}data-text-animation="{{ text_animation }}"{% endif %}
+  {% if strings_json %}data-strings="{{ strings_json }}"{% endif %}
+  {% if icon_url %}data-icon-url="{{ icon_url }}"{% endif %}
+  {% if tools_url %}data-tools-url="{{ tools_url }}"{% endif %}
+  {% if skills_url %}data-skills-url="{{ skills_url }}"{% endif %}
+  {% if skill_editor_url %}data-skill-editor-url="{{ skill_editor_url }}" data-skill-editor-button=""{% endif %}
+  {% if threads_url %}data-threads-url="{{ threads_url }}"{% endif %}
+  {% if runs_url %}data-runs-url="{{ runs_url }}"{% endif %}
+  {% if attachments_url %}data-attachments-url="{{ attachments_url }}"{% endif %}
+  {% if attachment_max_bytes %}data-attachment-max-bytes="{{ attachment_max_bytes }}"{% endif %}
+  {% if attachment_accept %}data-attachment-accept="{{ attachment_accept }}"{% endif %}
+  {% if transcribe_url %}data-transcribe-url="{{ transcribe_url }}"{% endif %}
+  {% if start_open %}data-start-open=""{% endif %}
+  {% if not chat_surface_tools %}data-chat-surface-tools="false"{% endif %}
+  {% if collapse_to %}collapse-to="{{ collapse_to }}"{% endif %}
+  {% if not launcher_drag %}data-launcher-drag="false"{% endif %}
+  {% if theme_toggle %}data-theme-toggle=""{% endif %}
+  {% if user_key %}user-key="{{ user_key }}"{% endif %}
+  {% if user_name %}user-name="{{ user_name }}"{% endif %}
+  {% if routines_url %}data-routines-url="{{ routines_url }}"{% endif %}
+  {% if mcp_apps_url and mcp_apps_proxy_url %}data-mcp-apps-url="{{ mcp_apps_url }}" data-mcp-apps-proxy-url="{{ mcp_apps_proxy_url }}"{% endif %}
+  data-admin-base="{{ admin_base_url }}"></ag-ui-chat>
+{{ route_map|json_script:"django-admin-agent-routes" }}
+{{ skills|json_script:"django-admin-agent-skills" }}
+<script type="module" src="{{ bootstrap_url }}"></script>
+{% endif %}

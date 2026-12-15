@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from django.templatetags.static import static
@@ -9,8 +8,10 @@ from django_ag_ui import build_ag_ui_config
 
 from django_admin_agent.admin.build_route_map import build_route_map
 from django_admin_agent.admin.build_skills import build_skills
+from django_admin_agent.admin.utils import strings_json
+from django_admin_agent.admin.widgets_url import widgets_url
 from django_admin_agent.admin_agent_server import DEFAULT_URL_NAMESPACE
-from django_admin_agent.conf import AdminAgentSettings, get_settings
+from django_admin_agent.conf import get_settings
 
 _BUNDLE_PATH = "django_admin_agent/admin_agent.js"
 
@@ -52,6 +53,8 @@ def build_sidebar_context(
         "skills": build_skills(),
         "skills_url": _skills_url(namespace),
         "skill_editor_url": _skill_editor_url(namespace) if config.skill_editor else None,
+        "widgets_url": widgets_url(namespace),
+        "widgets_strings_json": strings_json(config.saved_widgets_strings),
         "tools_url": _tools_url(namespace),
         "threads_url": threads_url,
         "runs_url": _runs_url(namespace) if threads_url else None,
@@ -68,7 +71,7 @@ def build_sidebar_context(
         "density": config.density,
         "placement": config.placement,
         "text_animation": config.text_animation,
-        "strings_json": _strings_json(config),
+        "strings_json": strings_json(config.strings),
         "icon_url": config.icon_url,
         "side": config.side,
         "bootstrap_url": static(_BUNDLE_PATH),
@@ -108,13 +111,6 @@ def _attachment_limits(attachments_url: str | None) -> tuple[int | None, str | N
         return None, None
     ag_ui = build_ag_ui_config()
     return ag_ui.attachment_max_bytes or None, ",".join(ag_ui.attachment_allowed_types) or None
-
-
-def _strings_json(config: AdminAgentSettings) -> str | None:
-    """Serialize the UI-string overrides for ``data-strings``, or ``None`` when unset."""
-    if config.strings is None:
-        return None
-    return json.dumps(config.strings, default=str)
 
 
 def _admin_base_url() -> str:

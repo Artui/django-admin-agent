@@ -84,6 +84,24 @@ class AdminAgentSettings:
     route this renders nothing. Defaults to ``False``: an editor mounted for
     another client stays out of the admin until a project asks for it here."""
 
+    saved_widgets: bool
+    """Whether the sidebar offers to save what the agent draws as a widget.
+
+    ``True`` renders ``data-widgets-url`` when the mount serves saved widgets,
+    which is ``AdminAgentServer(widgets=..., step_store=...)``, and the sidebar's
+    script then loads the renderer of drawn surfaces; without that route this does
+    nothing. The agent draws only with ``DJANGO_AG_UI["A2UI"]`` on, which never
+    turns this on by itself. Defaults to ``False``: every admin page loads the
+    renderer, and every chat request carries its catalog."""
+
+    saved_widgets_strings: dict[str, Any] | None
+    """Words of the saved-widget controls in the user's language, a partial
+    override merged over the component's English (its ``A2uiStrings`` and
+    ``WidgetStrings``, whose keys do not overlap). Wrap values in
+    ``gettext_lazy``. ``None`` leaves the English, and without
+    [`saved_widgets`][django_admin_agent.conf.AdminAgentSettings.saved_widgets]
+    this does nothing."""
+
     theme: str | None
     """Web Component theme: up to two words, in any order, a theme name and a
     scheme. The names are ``"quiet"`` (the default), ``"soft"``, ``"ledger"``
@@ -250,6 +268,8 @@ def get_settings() -> AdminAgentSettings:
         message_actions=raw.get("MESSAGE_ACTIONS", "copy,retry"),
         skills=raw.get("SKILLS"),
         skill_editor=bool(raw.get("SKILL_EDITOR", False)),
+        saved_widgets=bool(raw.get("SAVED_WIDGETS", False)),
+        saved_widgets_strings=raw.get("SAVED_WIDGETS_STRINGS"),
         theme=raw.get("THEME"),
         density=raw.get("DENSITY"),
         placement=raw.get("PLACEMENT"),
