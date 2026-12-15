@@ -3,6 +3,7 @@ from __future__ import annotations
 import html
 import json
 import re
+from pathlib import Path
 
 import pytest
 from django.contrib.auth.models import AnonymousUser, User
@@ -12,6 +13,7 @@ from django.utils.translation import gettext_lazy
 
 pytestmark = pytest.mark.urls("tests.admin.urls_widgets")
 STAFF = User(username="ana", is_staff=True)
+ROOT = Path(__file__).resolve().parent.parent.parent
 ON = {"SAVED_WIDGETS": True}
 
 
@@ -85,3 +87,19 @@ def test_nothing_is_rendered_while_the_setting_is_off() -> None:
 @override_settings(DJANGO_ADMIN_AGENT=ON)
 def test_nothing_is_rendered_for_a_mount_without_widgets(namespace: str) -> None:
     assert _render(f'namespace="{namespace}"') == ""
+
+
+@pytest.mark.parametrize(
+    ("page", "suite", "template", "shown_as"),
+    [
+        ("saved-widgets.md", "e2e", "index.html", "index.html"),
+        ("saved-widgets.md", "e2e", "testapp/app_index.html", "myapp/app_index.html"),
+        ("unfold.md", "e2e_unfold", "index.html", "index.html"),
+    ],
+)
+def test_the_docs_show_the_templates_the_browser_tests_run(
+    page: str, suite: str, template: str, shown_as: str
+) -> None:
+    run = (ROOT / "tests" / suite / "templates" / "admin" / template).read_text()
+    shown = f'```django title="templates/admin/{shown_as}"\n{run}```\n'
+    assert shown in (ROOT / "docs" / page).read_text()

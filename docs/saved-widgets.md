@@ -313,4 +313,80 @@ included. It does not cover an image proxy, since your own server makes that req
 
 ## Showing widgets on an admin page
 
-No admin page shows saved widgets yet.
+`{% django_admin_agent_widgets %}` lists a person's saved widgets on any admin page. Put it on the admin's
+home page with a template of your own, in a folder of `TEMPLATES["DIRS"]`:
+
+```django title="templates/admin/index.html"
+{% extends "admin/index.html" %}
+{% load django_admin_agent %}
+
+{% block content %}
+{% if not app_label %}{% django_admin_agent_widgets %}{% endif %}
+{{ block.super }}
+{% endblock %}
+```
+
+The `if` keeps the list off the page of each app, which in Django's admin extends this same template. Django
+Unfold's does not, so it has [a template of its own](unfold.md#showing-saved-widgets).
+
+The tag lists the widgets **this person pinned**, newest first. On each one they can press Pin again to
+take it off the list, and Refresh to read its data again. A live widget also refreshes when the page opens.
+
+### Where a person pins a widget
+
+Pin is a button on a widget in a list, and the chat has none. So a person also needs a list of all the
+widgets they may see, to pin from. That is `pinned=False`. This puts it on the page of one app:
+
+```django title="templates/admin/myapp/app_index.html"
+{% extends "admin/app_index.html" %}
+{% load django_admin_agent %}
+
+{% block content %}
+{% django_admin_agent_widgets pinned=False %}
+{{ block.super }}
+{% endblock %}
+```
+
+Django shows that page only to someone with a permission on a model of the app. A widget saved in the
+sidebar of a page that has a list appears there once the page is loaded again.
+
+No list has a button that deletes a widget. `DELETE` on the widget's route does, as
+[django-ag-ui's page](https://artui.github.io/django-ag-ui/widgets/) says.
+
+### What the tag takes
+
+| Argument | Default | What it does |
+| --- | --- | --- |
+| `namespace` | `"admin_agent"` | The mount whose widgets to list, as for the sidebar's tag. |
+| `pinned` | `True` | `False` lists every widget the person may see. |
+
+The tag renders nothing, not even a script, when:
+
+- the person is signed out, not staff or not active;
+- `SAVED_WIDGETS` is off;
+- the mount has no `widgets=`.
+
+It needs the request in the template's context, as every admin page has it. It does not need the sidebar on
+the page, and works with `CSRF_USE_SESSIONS`.
+
+[Who sees what](#who-sees-and-may-do-what) is the same here as in the chat. Images from other sites are
+[blocked](#images-from-other-sites) here too. `SAVED_WIDGETS_STRINGS` holds the words of the list as well,
+with the keys of the component's
+[`WidgetStrings`](https://artui.github.io/agents-web-components/widget/#text-and-styling), such as `refresh`
+or `noPinnedWidgets`.
+
+### What a list costs
+
+A page with the tag loads 62 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
+did. Each widget sends its own requests, so a long list is many of them. If the script that draws the
+widgets fails to load, the browser console says so and the rest of the page works.
+
+### How it looks
+
+The list takes the admin's accent and font, and follows its light and dark theme. It has as many columns as
+fit, each at least 320 pixels wide where there is room. That is one on the home page of Django's admin, whose
+content is 600 pixels wide. Any plain rule in your own CSS wins over the package's:
+
+```css
+ag-ui-widgets { --ag-ui-accent: #6d28d9; }
+```

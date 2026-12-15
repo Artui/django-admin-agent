@@ -237,7 +237,9 @@ document.querySelector("ag-ui-chat#django-admin-agent").enableCharts(["tool"]);
 ```
 
 Run it any time after the page loads; it redraws charts already in the restored
-transcript.
+transcript. With [`SAVED_WIDGETS`](saved-widgets.md#a-script-of-yours-that-talks-to-the-sidebar)
+on, the sidebar is ready a little later, so wait for it first with
+`await customElements.whenDefined("ag-ui-chat")`.
 
 ### The place chip
 
