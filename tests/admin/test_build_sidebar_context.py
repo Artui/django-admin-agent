@@ -97,10 +97,20 @@ def test_store_backed_urls_resolve_when_the_sub_views_are_mounted() -> None:
     assert context["transcribe_url"] == "/admin-agent/transcribe/"
 
 
+@override_settings(ROOT_URLCONF="tests.admin.urls_steps_and_threads")
+def test_runs_url_resolves_when_a_step_store_and_a_conversation_store_are_configured() -> None:
+    # A step store mounts resume/fork *and* the run index; the thread index comes with the store.
+    context = build_sidebar_context()
+    assert context["runs_url"] == "/admin-agent/runs/"
+    assert context["threads_url"] == "/admin-agent/threads/"
+
+
 @override_settings(ROOT_URLCONF="tests.admin.urls_steps")
-def test_runs_url_resolves_when_a_step_store_is_configured() -> None:
-    # A step store mounts resume/fork *and* the run index.
-    assert build_sidebar_context()["runs_url"] == "/admin-agent/runs/"
+def test_runs_url_is_none_when_the_threads_url_is_not_mounted() -> None:
+    # The component asks a host that sets data-runs-url to set data-threads-url as well.
+    context = build_sidebar_context()
+    assert context["threads_url"] is None
+    assert context["runs_url"] is None
 
 
 @override_settings(ROOT_URLCONF="tests.admin.urls_endpoint_only")

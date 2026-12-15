@@ -40,6 +40,7 @@ def build_sidebar_context(
     """
     config = get_settings()
     attachments_url = _attachments_url(namespace)
+    threads_url = _threads_url(namespace)
     attachment_max_bytes, attachment_accept = _attachment_limits(attachments_url)
     return {
         "endpoint": reverse(f"{namespace}:endpoint"),
@@ -52,8 +53,8 @@ def build_sidebar_context(
         "skills_url": _skills_url(namespace),
         "skill_editor_url": _skill_editor_url(namespace) if config.skill_editor else None,
         "tools_url": _tools_url(namespace),
-        "threads_url": _threads_url(namespace),
-        "runs_url": _runs_url(namespace),
+        "threads_url": threads_url,
+        "runs_url": _runs_url(namespace) if threads_url else None,
         "attachments_url": attachments_url,
         "attachment_max_bytes": attachment_max_bytes,
         "attachment_accept": attachment_accept,
@@ -157,7 +158,7 @@ def _threads_url(namespace: str) -> str | None:
 
 
 def _runs_url(namespace: str) -> str | None:
-    """Resolve the run-index URL the checkpoint panel fetches, or ``None`` without a store."""
+    """Resolve the run-index URL the checkpoint panel fetches, or ``None`` without a step store."""
     try:
         return reverse(f"{namespace}:runs")
     except NoReverseMatch:
