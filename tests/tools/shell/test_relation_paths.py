@@ -525,7 +525,9 @@ def test_a_filter_takes_lookups_alone(as_superuser: Any, read: str, name: str) -
         READS[read](Book, name, "OR")
 
 
-@pytest.mark.parametrize("name", ["title__a b", 'title__a"b', "title__a'b", "title__a;b"])
+@pytest.mark.parametrize(
+    "name", ["title__a b", 'title__a"b', "title__a'b", "title__a;b", "title__a--b", "title__a/*b"]
+)
 def test_a_field_is_named_in_plain_characters(as_superuser: Any, name: str) -> None:
     for read in ("query fields", "instance fields"):
         with pytest.raises(ToolFailed, match="is not the name of a field"):

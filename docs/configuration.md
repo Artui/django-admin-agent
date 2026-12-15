@@ -451,7 +451,7 @@ The second test is there because a join reads the table and not the queryset you
 slices, or calls `distinct()` or `union()` counts as hiding rows, and so does a
 default manager that filters, for superusers too. One that only adds
 `select_related`, an ordering or an annotation does not, unless the annotation reads
-through a foreign key with `db_constraint=False`.
+through a foreign key with `db_constraint=False` or a `FilteredRelation` that filters.
 
 Some paths look as if they leave the model and do not:
 
