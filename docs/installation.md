@@ -201,7 +201,11 @@ and should not be edited. It is a file set rather than one file:
   (and yours can: `showHighlightOverlay`, `clickElement`, the `X_*_KEY` names);
 - `agents-web-components.chunks/`, the chunks both import, some of them only when a
   panel, the chart renderer or the upload tray is first used;
-- `agents-web-components.mcp-apps.bundle.js` and `sandbox-proxy.html`.
+- `agents-web-components.mcp-apps.bundle.js` and `sandbox-proxy.html`, the MCP Apps
+  view and its sandbox page;
+- `agents-web-components.a2ui.bundle.js` and
+  `agents-web-components.widget.bundle.js`, which draw and show
+  [saved widgets](saved-widgets.md). A page loads them only when it needs them.
 
 `collectstatic` serves the whole folder, so nothing changes for a project, but a
 static setup that copies named files by hand must copy the chunk folder too.

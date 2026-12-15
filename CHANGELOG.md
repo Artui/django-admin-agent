@@ -58,6 +58,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the annotations your `get_queryset` adds.
 - **A many-to-many field needs permission on the related model**, also as the last step of a path, where it
   gives the related ids.
+- **The vendored web component is 0.45.0, up from 0.43.1.** It brings two files for saved widgets, which a
+  page loads only when it needs them, and a `NOTICE` for what they embed. The chat's files are built from
+  zod 4.6, which closes GHSA-mrhx-c7xc-m3w5: a large array that failed an event check could exhaust the
+  tab's memory. They grow by about 24 KB before compression.
 - **The floors are `django-ag-ui>=0.111.0` (the base dependency and the `[mcp]` extra) and
   `django-spec-agents>=0.49.0`.** A save sent twice now makes one widget. `[mcp]` needs django-spec-mcp
   0.20.0 through them.

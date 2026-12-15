@@ -50,8 +50,9 @@ scripts import, and the version string), and the `agents-web-components.chunks/`
 folder both import, whose names change with each release. Three more self-contained
 entries ship beside them: `agents-web-components.mcp-apps.bundle.js` (with
 `sandbox-proxy.html`), which `admin_agent.js` imports, and
-`agents-web-components.a2ui.bundle.js` and `agents-web-components.widget.bundle.js`,
-which are vendored and not loaded until a host script imports them.
+`agents-web-components.a2ui.bundle.js`, which it imports with `SAVED_WIDGETS` on, and
+`agents-web-components.widget.bundle.js`, which `admin_widgets.js` imports on a page
+that has the widgets tag. `NOTICE` names what the last two embed: check it on a re-vendor.
 Every file has its `sourceMappingURL` line stripped, or `ManifestStaticFilesStorage`'s collectstatic
 fails on the missing map; `tests/test_vendored_collectstatic.py` holds that.
 
