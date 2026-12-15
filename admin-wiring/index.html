@@ -865,6 +865,11 @@ navigate, and the two attachment paths.</p>
 <td>URL of the owner-scoped thread index, rendered as <code>data-threads-url</code>; the component's history drawer fetches it. <code>None</code> when no conversation store is configured (the sub-view is unmounted).</td>
 </tr>
 <tr>
+<td><code>runs_url</code></td>
+<td><code>reverse("&lt;namespace&gt;:runs")</code> when <code>threads_url</code> is set (or <code>None</code>)</td>
+<td>URL of the owner-scoped run index, rendered as <code>data-runs-url</code>; the checkpoint panel fetches it. <code>None</code> when no step store is configured, and also when <code>threads_url</code> is <code>None</code>: the component asks a host that sets the runs URL to set the threads URL as well.</td>
+</tr>
+<tr>
 <td><code>attachments_url</code></td>
 <td><code>reverse("&lt;namespace&gt;:attachments")</code> (or <code>None</code>)</td>
 <td>URL of the upload endpoint, rendered as <code>data-attachments-url</code>; the composer posts files to it. <code>None</code> when no attachment store is configured (the sub-view is unmounted).</td>

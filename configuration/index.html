@@ -1873,24 +1873,35 @@ sub-view isn't mounted</strong> and the drawer falls back to the client's per-ta
 <h3 id="continuing-a-run">Continuing a run<a class="headerlink" href="#continuing-a-run" title="Permanent link">&para;</a></h3>
 <p>When a <strong>step store</strong> is configured, <code>AdminAgentServer</code> also mounts an
 owner-scoped run index at <code>&lt;prefix&gt;runs/</code> beside <code>resume/&lt;run_id&gt;/</code> and
-<code>fork/&lt;run_id&gt;/</code>, and the sidebar passes its URL to the Web Component as
-<code>data-runs-url</code> — so the sidebar header gains a ⭯ <em>Continue a run</em> panel.
+<code>fork/&lt;run_id&gt;/</code>. With a <strong>conversation store</strong> configured as well, the sidebar
+passes the index's URL to the Web Component as <code>data-runs-url</code>, and its header
+gains a ⭯ <em>Continue a run</em> panel.
 With <code>THEME_TOGGLE</code> on as well the header holds six controls, and from web
 component 0.11.0 the theme toggle and <em>Continue a run</em> move into its More menu
 (the three dots), even on a wide panel.</p>
 <p>A run that stopped part-way (a crash, a closed tab) can then be picked up from
 its last server-side checkpoint rather than restarted: type the next turn, then
-<strong>Resume</strong> to carry on or <strong>Fork</strong> to branch without touching the original. Only
-runs the server marks continuable are offered — one that never reached a
-provider-valid boundary has no snapshot to seed from.</p>
-<div class="language-python highlight"><span class="filename">urls.py</span><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">django_spec_agents.contrib.store.default_step_store</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefaultStepStore</span>
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>
-</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="n">AdminAgentServer</span><span class="p">(</span><span class="n">step_store</span><span class="o">=</span><span class="n">DefaultStepStore</span><span class="p">)</span>
+<strong>Resume</strong> to carry on or <strong>Fork</strong> to branch without touching the original.
+<strong>Resume</strong> is offered only on the newest run of the conversation on screen, and
+<strong>Fork</strong> opens a conversation of its own. Only runs the server marks continuable
+are offered — one that never reached a provider-valid boundary has no snapshot to
+seed from.</p>
+<div class="language-python highlight"><span class="filename">urls.py</span><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">django_spec_agents</span><span class="w"> </span><span class="kn">import</span> <span class="n">DjangoSessionConversationStore</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">django_spec_agents.contrib.store.default_step_store</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefaultStepStore</span>
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="n">AdminAgentServer</span><span class="p">(</span>
+</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>    <span class="n">step_store</span><span class="o">=</span><span class="n">DefaultStepStore</span><span class="p">,</span>
+</span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>    <span class="n">conversation_store</span><span class="o">=</span><span class="n">DjangoSessionConversationStore</span><span class="p">(),</span>
+</span><span id="__span-16-7"><a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="p">)</span>
 </span></code></pre></div>
 <p><code>DefaultStepStore</code>'s constructor <em>is</em> the <code>request -&gt; StepStore</code> factory the
 capability needs, so pass the class itself. Requires django-ag-ui's <code>[harness]</code>
 extra. <strong>Without a step store the sub-views aren't mounted</strong> and no panel
 appears.</p>
+<p><strong>Without a conversation store no panel appears either</strong>, though <code>resume/</code> and
+<code>fork/</code> stay mounted. The component reads a fork's earlier turns from the thread
+index, which takes a <code>conversation_store</code> (see above): without it, the fork shows,
+and later sends, only what was said since the fork.</p>
 <h3 id="delegated-tasks">Delegated tasks<a class="headerlink" href="#delegated-tasks" title="Permanent link">&para;</a></h3>
 <p>When the agent delegates to a sub-agent through django-ag-ui's task control
 (0.90.0 and later), the sidebar draws the task's life on its row. With the
