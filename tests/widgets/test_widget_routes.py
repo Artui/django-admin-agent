@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 from asgiref.sync import sync_to_async
+from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.core.cache import cache
@@ -12,15 +13,18 @@ from django.test import AsyncClient
 from django_ag_ui import ToolGuardConfig, ToolRegistry, tool
 from django_ag_ui.widgets import WidgetsView
 from django_spec_agents.widgets.actions.types.action_binding import ActionBinding
+from pydantic_ai.messages import ModelMessage, ToolReturnPart
+from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 
-from tests.testapp.models import Author, Widget
-from tests.widgets.utils import NAMES, chat, save, send, serving, signed_in
+from tests.testapp.models import Author, Book, Widget
+from tests.widgets.utils import NAMES, ask, chat, save, send, serving, signed_in
 
 pytestmark = pytest.mark.django_db(transaction=True)
 Person = Callable[..., Any]
 Mounted = Callable[..., None]
 NAME = "Ximena Zwart"
 VIEW, SHARE = "testapp.view_author", "testapp.share_widget"
+VIEW_BOOK = "testapp.view_book"
 REFUSED = {"paths": [{"path": "/names", "status": "refused"}]}
 METHODS = {
     "widgets": ("get", "post"),
@@ -100,6 +104,59 @@ async def test_each_viewer_gets_what_their_own_admin_shows_them(
     assert refused.json() == REFUSED
     assert not [each.content for each in seen if NAME.encode() in each.content]
     assert [row["title"] for row in seen[-1].json()["widgets"]] == ["Authors"]
+
+
+async def _shared_over_a_relation(person: Person, mounted: Mounted) -> str:
+    """The id of a shared widget that reads each book's ``author__name``."""
+    await Book.objects.acreate(title="Ode", author=await Author.objects.aget())
+    query = {"app_label": "testapp", "model": "Book", "fields": ["author__name"]}
+    mounted(serving(NAME, query=query, names='$join([calls.c1.author__name], ", ")'))
+    ana = await _drawn(await signed_in(await person("ana", perms=(VIEW_BOOK, VIEW, SHARE))))
+    response = await save(ana, scope="shared")
+    assert response.json()["paths"] == [{"path": "/names", "binding": "bound"}]
+    return response.json()["id"]
+
+
+async def test_a_viewer_gets_a_related_value_only_with_its_models_permission(
+    person: Person, mounted: Mounted, author: Author
+) -> None:
+    widget = await _shared_over_a_relation(person, mounted)
+    reader = await person("reader", perms=(VIEW_BOOK,))
+    client = await signed_in(reader)
+
+    refused = await send(client, "post", "widget_refresh", widget)
+    seen = [
+        refused,
+        await send(client, "get", "widget", widget),
+        await send(client, "get", "widgets"),
+    ]
+    view_author = await Permission.objects.aget(codename="view_author")
+    await reader.user_permissions.aadd(view_author)
+    cache.clear()
+    read = await send(client, "post", "widget_refresh", widget)
+
+    assert refused.json() == REFUSED
+    assert not [each.content for each in seen if NAME.encode() in each.content]
+    assert read.json()["paths"] == [{"path": "/names", "status": "ok", "value": NAME}]
+
+
+async def test_a_related_value_is_left_empty_where_the_viewers_admin_hides_rows(
+    person: Person, mounted: Mounted, author: Author, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Scoped(admin.ModelAdmin):
+        def get_queryset(self, request: Any) -> Any:
+            rows = super().get_queryset(request)
+            return rows.none() if request.user.username == "reader" else rows
+
+    monkeypatch.setitem(admin.site._registry, Author, Scoped(Author, admin.site))
+    widget = await _shared_over_a_relation(person, mounted)
+    reader = await signed_in(await person("reader", perms=(VIEW_BOOK, VIEW)))
+
+    answer = await send(reader, "post", "widget_refresh", widget)
+    opened = await send(reader, "get", "widget", widget)
+
+    assert answer.json() == {"paths": [{"path": "/names", "status": "failed"}]}
+    assert NAME not in answer.content.decode() + opened.content.decode()
 
 
 async def test_a_saver_who_lost_the_permission_gets_the_saved_values_while_no_refresh_is_kept(
@@ -194,6 +251,29 @@ async def test_a_personal_widget_is_its_savers_alone(
     assert (await send(root, "get", "widget", widget)).status_code == 404
     assert (await send(root, "delete", "widget", widget)).status_code == 404
     assert (await send(ana, "delete", "widget", widget)).status_code == 204
+
+
+async def test_the_agent_reads_the_widget_asked_about_as_the_person_may_see_it(
+    person: Person, mounted: Mounted, author: Author, superuser: Any
+) -> None:
+    mounted(serving(NAME))
+    ana = await _drawn(await signed_in(await person("ana", perms=(VIEW,))))
+    widget = (await save(ana)).json()["id"]
+    told: list[str] = []
+
+    async def stream(messages: list[ModelMessage], info: AgentInfo) -> Any:
+        if returned := [p for p in messages[-1].parts if isinstance(p, ToolReturnPart)]:
+            told.append(str(returned[0].content))
+            yield "Read."
+        else:
+            yield {0: DeltaToolCall("read_widget", "{}", tool_call_id="read-w")}
+
+    mounted(serving(model=FunctionModel(stream_function=stream)))
+    for client in (ana, await signed_in(superuser)):
+        await ask(client, "widget", {"id": str(widget), "include": "data"}, thread="t2")
+
+    assert NAME in told[0]
+    assert told[1] == "This widget is not available to the person you are talking to."
 
 
 async def test_the_list_offers_only_the_modes_a_caller_may_save(

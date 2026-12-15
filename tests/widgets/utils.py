@@ -29,14 +29,14 @@ _CATALOG = {
 }
 
 
-def chatting(value: str) -> FunctionModel:
+def chatting(value: str, query: dict[str, Any]) -> FunctionModel:
     """The chat's model: it calls ``query_model``, then draws a surface that shows ``value``."""
     surface = {
         "surfaceId": "authors",
         "components": [{"id": "root", "component": "Text", "text": {"@path": "/names"}}],
         "data": {"names": value},
     }
-    calls = [("query_model", QUERY, "read-1"), ("render_a2ui", surface, "draw-1")]
+    calls = [("query_model", query, "read-1"), ("render_a2ui", surface, "draw-1")]
 
     async def stream(messages: list[ModelMessage], info: AgentInfo) -> Any:
         made = sum(isinstance(part, ToolReturnPart) for m in messages for part in m.parts)
@@ -68,15 +68,18 @@ def serving(
     *,
     registry: Any = None,
     guard: ToolGuardConfig | None = None,
+    query: dict[str, Any] = QUERY,
+    names: str = NAMES,
+    model: FunctionModel | None = None,
     **mount: Any,
 ) -> AdminAgentServer:
     """The admin's mount with saved widgets on, and ``mount`` passed to its ``WidgetMount``."""
     return AdminAgentServer(
         registry,
-        model=chatting(value),
+        model=model or chatting(value, query),
         config=build_ag_ui_config(
             a2ui_enabled=True,
-            widget_compiler_model=compiling(names=NAMES),
+            widget_compiler_model=compiling(names=names),
             tool_guard=guard,
         ),
         step_store=DefaultStepStore,
@@ -100,21 +103,24 @@ async def send(
     )
 
 
-async def chat(client: AsyncClient) -> None:
-    """One run of the sidebar's chat, read to its end, whose surface can then be saved."""
+async def ask(client: AsyncClient, context: str, value: Any, thread: str = "t1") -> str:
+    """One run of the sidebar's chat with one context entry: its frames, read to the end."""
     body = {
-        "threadId": "t1",
-        "runId": "r1",
+        "threadId": thread,
+        "runId": f"{thread}-r1",
         "state": {},
         "messages": [{"id": "u1", "role": "user", "content": "Who are the authors?"}],
         "tools": [],
-        "context": [
-            {"description": A2UI_SCHEMA_CONTEXT_DESCRIPTION, "value": json.dumps(_CATALOG)}
-        ],
+        "context": [{"description": context, "value": json.dumps(value)}],
         "forwardedProps": {},
     }
     response: Any = await send(client, "post", "endpoint", body=body)
-    frames = "".join([chunk.decode() async for chunk in response.streaming_content])
+    return "".join([chunk.decode() async for chunk in response.streaming_content])
+
+
+async def chat(client: AsyncClient) -> None:
+    """One run whose surface can then be saved."""
+    frames = await ask(client, A2UI_SCHEMA_CONTEXT_DESCRIPTION, _CATALOG)
     assert "a2ui-surface-draw-1" in frames and "RUN_FINISHED" in frames, frames
 
 
