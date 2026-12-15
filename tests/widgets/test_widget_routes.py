@@ -8,6 +8,7 @@ from asgiref.sync import sync_to_async
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.core.cache import cache
+from django.test import AsyncClient
 from django_ag_ui import ToolGuardConfig, ToolRegistry, tool
 from django_ag_ui.widgets import WidgetsView
 from django_spec_agents.widgets.actions.types.action_binding import ActionBinding
@@ -129,19 +130,24 @@ async def test_someone_who_is_not_staff_is_refused_on_every_widget_route(mounted
     server = serving()
     mounted(server)
     visitor = await sync_to_async(get_user_model().objects.create_user)("visitor", password="pw")
-    client = await signed_in(visitor)
+    inactive = await sync_to_async(get_user_model().objects.create_user)(
+        "left", password="pw", is_staff=True
+    )
+    gone = await signed_in(inactive)
+    await get_user_model().objects.filter(pk=inactive.pk).aupdate(is_active=False)
     routes = {p.name for p in server.urls[0] if isinstance(p.callback, WidgetsView)}
     assert routes == METHODS.keys()
 
-    answers = {
-        (name, method): (
-            await send(client, method, name, *([] if name == "widgets" else ["1"]))
-        ).status_code
-        for name, methods in METHODS.items()
-        for method in methods
-    }
+    async def statuses(client: AsyncClient) -> set[int]:
+        return {
+            (await send(client, method, name, *([] if name == "widgets" else ["1"]))).status_code
+            for name, methods in METHODS.items()
+            for method in methods
+        }
 
-    assert set(answers.values()) == {403}, answers
+    assert await statuses(await signed_in(visitor)) == {403}
+    assert await statuses(AsyncClient()) == {401}
+    assert await statuses(gone) == {401}
 
 
 async def test_sharing_takes_the_permission_to_save_and_to_delete(
@@ -223,10 +229,16 @@ async def test_a_tool_the_guard_holds_for_approval_does_not_refresh(
     mounted(serving(NAME, guard=ToolGuardConfig(enabled=True)))
     client = await _drawn(await signed_in(await person("ana", perms=(VIEW,))))
     widget = (await save(client)).json()["id"]
-    held = ToolGuardConfig(enabled=True, require_approval=frozenset({"query_model"}))
-    mounted(serving(NAME, guard=held, read_only_tools=["query_model"]))
 
-    assert (await send(client, "post", "widget_refresh", widget)).json() == REFUSED
+    async def refreshed(guard: ToolGuardConfig) -> Any:
+        cache.clear()
+        mounted(serving(NAME, guard=guard, read_only_tools=["query_model"]))
+        return (await send(client, "post", "widget_refresh", widget)).json()
+
+    held = ToolGuardConfig(enabled=True, require_approval=frozenset({"query_model"}))
+    free = await refreshed(ToolGuardConfig(enabled=True))
+    assert free["paths"] == [{"path": "/names", "status": "ok", "value": NAME}]
+    assert await refreshed(held) == REFUSED
 
 
 async def test_a_button_runs_the_hosts_tool_with_no_permission_asked(

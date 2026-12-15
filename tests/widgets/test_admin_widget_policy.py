@@ -158,5 +158,8 @@ def test_a_registered_widget_model_gives_the_agent_every_column(
 
 
 def test_the_policy_is_importable_while_the_apps_load() -> None:
-    code = "import django_admin_agent.widgets.admin_widget_policy"
+    code = (
+        "from django.conf import settings; settings.configure();"
+        "import django_admin_agent.widgets.admin_widget_policy"
+    )
     subprocess.run([sys.executable, "-c", code], check=True, env={}, timeout=60)

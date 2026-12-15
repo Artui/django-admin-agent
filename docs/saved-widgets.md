@@ -118,8 +118,8 @@ only read, so `AdminAgentServer` names them for you. Name your own in
 
 ## Who sees and may do what
 
-Every widget route asks for an active staff user first, as the chat does, and answers `403` otherwise.
-Then [`AdminWidgetPolicy`][django_admin_agent.widgets.admin_widget_policy.AdminWidgetPolicy] decides:
+Every widget route asks for an active staff user first, as the chat does. Someone who is signed out, or
+whose account is inactive, gets a `401`, and someone who is not staff a `403`. Then [`AdminWidgetPolicy`][django_admin_agent.widgets.admin_widget_policy.AdminWidgetPolicy] decides:
 
 | | Personal widget | Shared widget |
 | --- | --- | --- |
@@ -193,9 +193,13 @@ There is no limit in messages any more, so `max_messages` becomes a number of `t
 of the model's context window. See django-ag-ui's
 [Compaction](https://artui.github.io/django-ag-ui/compaction/) page.
 
+## Turning it on
+
+There is no setting to turn on yet. The routes are served as soon as the mount has `widgets=`.
+
 ## Saving from the sidebar
 
-The mount serves the routes. The sidebar does not offer to save a widget yet.
+The sidebar does not offer to save a widget yet.
 
 ## Showing widgets on an admin page
 

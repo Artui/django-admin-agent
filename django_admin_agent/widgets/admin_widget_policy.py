@@ -51,6 +51,7 @@ class AdminWidgetPolicy(WidgetPolicy[_WidgetT]):
         user = _active_user(request)
         if user is None:
             return widgets.none()
+        # `test_the_caller_sees_their_own_widgets_and_every_shared_one` needs both halves.
         return widgets.filter(Q(scope=WidgetScope.SHARED) | Q(saved_by=user.pk))
 
     def can_write(self, request: HttpRequest, widget: _WidgetT) -> bool:
