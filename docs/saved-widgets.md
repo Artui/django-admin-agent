@@ -114,6 +114,10 @@ only read, so `AdminAgentServer` names them for you. Name your own in
 - **A tool held for approval does not refresh.** With `TOOL_GUARD` on, a tool it holds is never called
   by a refresh, even where `read_only_tools` names it. That includes the admin's own: with
   `query_model` in `REQUIRE_APPROVAL`, a widget that reads through it answers `refused`.
+- **A capability of yours may stop a refresh.** If you pass `capabilities=`, a tool that one of them hides
+  or holds in the chat is refused on a refresh too. From django-spec-agents 0.50.0 that includes a rule a
+  capability adds by wrapping the agent's tools. See
+  [The hooks of a capability](https://artui.github.io/django-spec-agents/widgets/#the-hooks-of-a-capability).
 - **The sidebar's browser tools feed no widget**, as `client_tools` is empty unless you fill it. Leave
   it so: on another page, such a tool would read that page instead.
 

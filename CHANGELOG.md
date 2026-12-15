@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **The model tools check every model a path reaches, not only the one the call names.** This holds
+  for `query_model`, `get_model_instance` and `count_model`, in `fields`, `filter`, `exclude` and
+  `order_by`, and for saved widgets that read through them. A related model must be registered with the
+  admin site, inside `MODEL_SCOPE`, and viewable by the acting user. Otherwise the call is refused as if
+  it had named that model, and the run ends. A path through a model that is unregistered or out of scope
+  is refused for superusers too. Releases from 0.28.0 checked only the model the call names.
+- **A path into a model whose admin hides rows from the user is refused.** A join does not respect
+  `ModelAdmin.get_queryset`, so where that queryset filters, slices or is otherwise not the whole table,
+  the call fails and the run goes on. A default manager that filters counts, for superusers too. The
+  tools' descriptions tell the agent to query that model on its own.
+
 ### Added
 
 - **A live widget can read through the admin's own tools.** `AdminAgentServer(widgets=WidgetMount(...))`
@@ -24,6 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`order_by` a relation's name needs permission on the related model**, because Django sorts by that
+  model's own ordering. Order by the column, `author_id`, to sort by the id. A foreign key or a
+  many-to-many field as the last step of a path still reads, and so do a parent model's fields and the
+  annotations your `get_queryset` adds.
 - **The floors are `django-ag-ui>=0.111.0` (the base dependency and the `[mcp]` extra) and
   `django-spec-agents>=0.49.0`.** A save sent twice now makes one widget. `[mcp]` needs django-spec-mcp
   0.20.0 through them.
