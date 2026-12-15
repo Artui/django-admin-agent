@@ -34,9 +34,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   12,143 characters more. A form of about 100 fields then passes the server's limit of 20,000: see
   [What it costs](https://artui.github.io/django-admin-agent/saved-widgets/#what-it-costs). With a
   `conversation_store=`, a reload does not bring a drawing back, so save it first.
-- **Images from other sites are blocked in a drawn surface**, since the address of an image can carry data
+- **A template tag lists saved widgets on an admin page.** `{% django_admin_agent_widgets %}` shows the
+  widgets a person pinned, and `pinned=False` all they may see. `namespace=` picks the mount, as for the
+  sidebar. It renders nothing for someone who is not active staff, while `SAVED_WIDGETS` is off, or on a
+  mount without `widgets=`. Only a page with the tag loads its files, 62 KB gzipped, and it does not need
+  the sidebar. See
+  [Showing widgets on an admin page](https://artui.github.io/django-admin-agent/saved-widgets/#showing-widgets-on-an-admin-page),
+  with templates for Django's admin and for Unfold.
+- **Images from other sites are blocked in a drawn surface and in the list**, since the address of an image can carry data
   out of the admin with no click.
-- **`SAVED_WIDGETS_STRINGS`** replaces the words of the saved-widget controls.
+- **`SAVED_WIDGETS_STRINGS`** replaces the words of the saved-widget controls, in the chat and in the list.
 - **A live widget can read through the admin's own tools.** `AdminAgentServer(widgets=WidgetMount(...))`
   now adds this package's `shell.*` and `introspect.*` tools to the mount's `read_only_tools`, beside
   the names you give. Before, saving a live widget over `query_model` was a `400` unless you named the
@@ -74,6 +81,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A Saved widgets page** covers what you add, who sees and may do what, and why not to register the
   widget model in the admin.
+- **Installation** says to wait for the sidebar before calling `enableCharts(["tool"])` when `SAVED_WIDGETS`
+  is on, and **Admin wiring** lists the new context values.
 - **The README opens with what the package does and a recording of it.** The feature list follows the quick start.
 
 ## [0.73.0] — 2026-12-15

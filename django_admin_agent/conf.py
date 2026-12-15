@@ -85,7 +85,8 @@ class AdminAgentSettings:
     another client stays out of the admin until a project asks for it here."""
 
     saved_widgets: bool
-    """Whether the sidebar offers to save what the agent draws as a widget.
+    """Whether the sidebar offers to save what the agent draws as a widget, and
+    whether the ``django_admin_agent_widgets`` tag lists what is saved.
 
     ``True`` renders ``data-widgets-url`` when the mount serves saved widgets,
     which is ``AdminAgentServer(widgets=..., step_store=...)``, and the sidebar's
