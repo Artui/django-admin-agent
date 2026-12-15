@@ -657,6 +657,12 @@ capability needs, so pass the class itself. Requires django-ag-ui's `[harness]`
 extra. **Without a step store the sub-views aren't mounted** and no panel
 appears.
 
+The sidebar passes `data-runs-url` only when `data-threads-url` is set too, which
+takes a `conversation_store` (see above). The component asks for both: a fork opens
+a conversation of its own, and without the thread index it shows, and later sends,
+only what was said since the fork. A step store with no conversation store keeps
+`resume/` and `fork/` mounted, and the panel stays off.
+
 ### Delegated tasks
 
 When the agent delegates to a sub-agent through django-ag-ui's task control

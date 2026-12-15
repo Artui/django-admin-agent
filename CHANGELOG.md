@@ -7,6 +7,83 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Fork and Resume on an earlier run no longer remove the later turns from the stored
+  conversation.** The vendored web component is 0.43.1, up from 0.40.0. A fork now opens a
+  conversation of its own, with its own entry in the history drawer, and the one it came from
+  keeps every turn; Resume is offered on the newest run of the conversation on screen and on no
+  other, and the index is asked again when it is pressed. The sidebar's scripts read neither
+  `chat.threadId` nor the `ag-ui-thread` event, so no host script of this package follows the
+  new thread; a project script that did must follow `ag-ui-thread`, whose reason is now also
+  `fork`. A project that translates `DJANGO_ADMIN_AGENT["STRINGS"]` has two more strings to
+  translate, `resumeUnavailable` and `conversationNotLoaded`. A resumed or forked run that calls
+  a page tool or asks for an approval now gets its answer, where it used to fail and lose the
+  turn.
+- **The floors are `django-ag-ui>=0.109.0` (the base dependency and the `[mcp]` extra) and
+  `django-spec-agents>=0.48.0`.** The first is what a resume or a fork needs to leave a stored
+  thread whole: a resume or a fork now writes the client's inline files back to the stored
+  thread (a run recorded before the upgrade has no digest of the files it was sent, so its
+  images are still lost), two replies with the same text no longer cost the thread a turn, and a
+  chat that reconnects mid-run keeps which model wrote each message.
+- **If you use `django_spec_agents.contrib.store`, django-spec-agents 0.46.0 is breaking, and
+  this release is the first to require it.** `StoredConversation.messages` is gone: each message
+  is a `StoredMessage` row, and `DefaultConversationStore` writes only from the first message that
+  changed. Migrations 0012 to 0014 copy every stored thread into rows and then drop the column.
+  **Stop every process on the old version before you run `migrate`**: what an old process saves
+  while the migrations run can be lost. `migrate django_spec_agents_store 0011` goes back. Code
+  that read the column calls the store's `load`, or reads `conversation.message_rows` in
+  `position` order. `DefaultStepStore` now keeps only a run's newest snapshot, which a resume or a
+  fork reads as before; if you read `StoredSnapshot` rows as a history, copy them before you
+  upgrade, and `agent_store_prune_snapshots` (with `--dry-run`) deletes the ones earlier releases
+  left. `jsonata-python` is a new dependency of django-spec-agents, installed with it. A
+  `conversation_store` that is not the default one is unaffected: the `ConversationStore`
+  protocol and `ModelConversationStore` are unchanged.
+- **Every other change in django-ag-ui 0.101.0 to 0.109.0 and django-spec-agents 0.39.0 to
+  0.48.0 asks something of a host only through a feature it opts into, or through one of these.**
+  - Two mounts over one `StoredConversation` table that admit the same user listed each other's
+    threads: give each mount on a default store its own `scope`
+    (`DefaultConversationStore(scope=...)`). Migration `0011_conversation_scope` adds the nullable
+    column; a store with no scope keeps reading and writing the rows it had. One sidebar needs
+    nothing.
+  - A project with `[specs]` or `[mcp]` resolves `django-service-specs>=0.43.0`, which
+    django-spec-agents now floors. The leaf module
+    `django_spec_agents.spec_tools.types.agent_transport` is gone, and `AGENT_TRANSPORT` is
+    `django_spec_agents.types.agent_transport`, still exported from `spec_tools`; nothing here
+    imports it.
+  - Saved widgets (`AGUIServer(widgets=WidgetMount(...))`, `AbstractWidget`) and
+    `AnswersServer` are not mounted by `AdminAgentServer`. A project that passes `widgets=`, with
+    a widget model made on django-spec-agents 0.46 or earlier, runs `makemigrations` and
+    `migrate` for the new `actions` column, and checks a `can_write` that reads what a widget
+    holds against django-ag-ui 0.108.0's note.
+  - The capabilities document gains `maxContextChars`, which the sidebar does not read.
+- **The host opt-in pass over 0.41.0 to 0.43.1, each entry checked; nothing is owed:**
+  - `registerA2ui` and its `catalog` (0.41.0, 0.43.0's save control and `data-widgets-url`): the
+    sidebar never calls `registerA2ui`, so there is no A2UI catalog to post or to save. Saved
+    widgets stay off and offering them is not part of this release;
+  - the `maxContextChars` warning (0.41.0): it needs `data-capabilities-url`, which the sidebar
+    does not set, and a catalog the sidebar does not post;
+  - fork and resume (0.42.0), covered above: `CheckpointMenu.setRuns` is driven by the chat, not
+    by a host script here, and `AgUiClient`'s `followUp` and `notLoadedMessage` are not used. The
+    one thing asked of a host that sets `data-runs-url` is the next entry;
+  - `<ag-ui-widget>`, `<ag-ui-widgets>`, `defineWidget()`, `ClientTool.refreshable` and
+    `SurfaceScope.gate` (0.43.0): none is imported or set. The tools the sidebar registers are not
+    `refreshable`, so none can be called by a saved widget;
+  - the inbox, threads and answer elements drawing at 14px without `--ag-ui-font` (0.43.0): the
+    sidebar's stylesheet sets `--ag-ui-font`, and none of the three is placed by this package;
+  - the demo hosting, the bundle size ceiling, the pin, link, inbox footer and threads row
+    styling, and everything in 0.43.1: nothing for a host.
+
+### Fixed
+
+- **The sidebar sets `data-runs-url` only when it sets `data-threads-url`.** Web component
+  0.42.0 asks a host that sets the runs URL to set the threads URL as well, because a fork opens a
+  conversation of its own and without the thread index shows, and later sends, only what was
+  said since the fork. `AdminAgentServer(step_store=...)` without a `conversation_store` mounts the
+  run index and not the thread index, so the sidebar used to set one without the other. It now
+  leaves `data-runs-url` out then, and the checkpoint panel stays off; `resume/` and `fork/` are
+  still mounted. Add a `conversation_store` to get the panel back.
+
 ## [0.72.0] — 2026-12-11
 
 ### Changed
