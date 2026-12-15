@@ -542,11 +542,11 @@ def test_rows_are_compared_on_the_database_the_join_reads(as_superuser: Any, sho
 def test_a_related_models_ordering_matters_only_to_order_by(
     make_staff_user: Staff, sort: Callable[..., None]
 ) -> None:
-    sort(Author, "profile__bio")
+    sort(Book, "shelves__name")
     with acting_as(make_staff_user("ana", perms=_view(Book, Author))):
         for read in READS:
             if read != "query order_by":
-                assert READS[read](Book, "author__name", "Zed")
+                assert READS[read](Author, "books", 7)
 
 
 def _mine(qs: Any, request: Any) -> Any:
