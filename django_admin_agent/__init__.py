@@ -12,9 +12,11 @@ from django_admin_agent.tools.register import (
 )
 from django_admin_agent.tools.shell.register import register_shell_tools
 from django_admin_agent.version import __version__
+from django_admin_agent.widgets.admin_widget_policy import AdminWidgetPolicy
 
 __all__ = [
     "AdminAgentServer",
+    "AdminWidgetPolicy",
     "__version__",
     "admin_queryset",
     "authorized_model_admin",

@@ -7,8 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A live widget can read through the admin's own tools.** `AdminAgentServer(widgets=WidgetMount(...))`
+  now adds this package's `shell.*` and `introspect.*` tools to the mount's `read_only_tools`, beside
+  the names you give. Before, saving a live widget over `query_model` was a `400` unless you named the
+  tool yourself. A tool is added because it is this package's own function, so a tool of yours that is
+  called `query_model` is not. With `TOOL_GUARD` on, a tool it holds for approval still does not refresh.
+- **`AdminWidgetPolicy` says who sees and writes saved widgets.** Return `AdminWidgetPolicy(cls)` from
+  your widget model's `widget_policy()`. A personal widget belongs to the person who saved it. All staff
+  see a shared one, and saving or deleting it takes the `share_<model name>` permission, which you declare
+  in the model's `Meta.permissions`. Until you grant it, only superusers share. Nobody shares a snapshot,
+  since it shows the saver's own data past every admin permission.
+- **A `[widgets]` extra** installs what saved widgets need: what draws a surface, and the step store a
+  widget is saved from.
+
+### Changed
+
+- **The floors are `django-ag-ui>=0.111.0` (the base dependency and the `[mcp]` extra) and
+  `django-spec-agents>=0.49.0`.** A save sent twice now makes one widget. `[mcp]` needs django-spec-mcp
+  0.20.0 through them.
+- **A project that compacts must change its settings before it installs `[widgets]`.** The extra brings
+  pydantic-ai-harness 0.81, where `max_messages`, `max_tokens` and `max_fraction` on a compaction strategy
+  raise a `TypeError` while the server is built. Move the limit to pydantic-ai's `CompactionThreshold`. See
+  [Upgrading a project that compacts](https://artui.github.io/django-admin-agent/saved-widgets/#upgrading-a-project-that-compacts).
+
 ### Documentation
 
+- **A Saved widgets page** covers what you add, who sees and may do what, and why not to register the
+  widget model in the admin.
 - **The README opens with what the package does and a recording of it.** The feature list follows the quick start.
 
 ## [0.73.0] — 2026-12-15
