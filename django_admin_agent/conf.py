@@ -106,7 +106,7 @@ class AdminAgentSettings:
     theme: str | None
     """Web Component theme: up to two words, in any order, a theme name and a
     scheme. The names are ``"quiet"`` (the default), ``"soft"``, ``"ledger"``
-    and ``"classic"`` (the look before web component 0.45.0); the schemes are
+    and ``"classic"`` (the look before this package's 0.60.0); the schemes are
     ``"light"``, ``"dark"`` and ``"auto"``. So ``"soft dark"``, or ``"dark"``
     alone for Quiet in the dark scheme. ``None`` leaves the component default
     (Quiet).
