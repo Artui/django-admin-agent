@@ -106,4 +106,5 @@ async def test_a_chat_goes_on_past_hidden_rows_and_ends_at_a_missing_permission(
 
     assert ("Another way" in frames, "RUN_FINISHED" in frames) == (may_view, may_view)
     assert ("RUN_ERROR" in frames) is not may_view
+    assert ("Query the related model on its own instead" in frames) is may_view
     assert "testapp.Author" not in frames

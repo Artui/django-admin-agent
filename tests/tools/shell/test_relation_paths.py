@@ -10,10 +10,24 @@ from django.contrib import admin
 from django.contrib.auth.models import User
 from django.core.exceptions import FieldError, PermissionDenied
 from django.db import connection
-from django.db.models import Count, F, FilteredRelation, ForeignKey, Manager, Q, QuerySet
-from django.db.models.functions import Abs
+from django.db.models import (
+    Case,
+    Count,
+    F,
+    FilteredRelation,
+    ForeignKey,
+    Manager,
+    Q,
+    QuerySet,
+    Subquery,
+    Value,
+    When,
+)
+from django.db.models.expressions import RawSQL
+from django.db.models.functions import Abs, Lower
 from django.db.models.sql import Query
 from django.test.utils import CaptureQueriesContext, register_lookup
+from pydantic_ai import ToolFailed
 
 from django_admin_agent.tools.shell.count_model import count_model
 from django_admin_agent.tools.shell.get_model_instance import get_model_instance
@@ -38,7 +52,7 @@ Staff = Callable[..., Any]
 Show = Callable[..., None]
 EMAIL = "zed@example.com"
 NOT_READABLE = "not readable by this user"
-NARROWED = "shows only some"
+NARROWED = "cannot be used on testapp"
 
 
 def _view(*models: type[Any]) -> tuple[str, ...]:
@@ -109,6 +123,7 @@ PATHS: dict[str, tuple[type[Any], str, Any, set[type[Any]]]] = {
     "reverse one to one": (Author, "profile", 7, {Profile}),
     "two steps": (Book, "author__profile__bio", "Poet", {Author, Profile}),
     "many to many": (Shelf, "books__title", "Ode", {Book}),
+    "many to many as the last step": (Shelf, "books", 7, {Book}),
     "many to many reverse": (Book, "shelves__name", "Top", {Shelf}),
     "many to many reverse as the last step": (Book, "shelves", 7, {Shelf}),
     "many to many, two steps": (Shelf, "books__author__name", "Zed", {Book, Author}),
@@ -200,14 +215,12 @@ def test_a_plus_is_part_of_the_name_to_order_by(make_staff_user: Staff) -> None:
     [
         *[(read, Book, "author", 7) for read in READS if read != "query order_by"],
         *[(read, Book, "author_id", 7) for read in READS],
-        *[(read, Shelf, "books", 7) for read in READS if read != "query order_by"],
         *[(read, Profile, "pk", 7) for read in READS],
         *[(read, LockedShelf, "shelf_ptr__name", "Top") for read in READS],
         *[(read, LockedShelf, "name", "Top") for read in READS],
         *[(read, Book, "author__in", [7]) for read in LOOKUPS],
         *[(read, Book, "author__isnull", False) for read in LOOKUPS],
         *[(read, Book, "author_id__gt", 6) for read in LOOKUPS],
-        *[(read, Shelf, "books__isnull", False) for read in LOOKUPS],
         *[(read, Book, "title__startswith", "O") for read in LOOKUPS],
         ("query order_by", LockedShelf, "shelf_ptr_id", None),
     ],
@@ -225,7 +238,6 @@ def test_a_models_own_columns_need_no_other_permission(
         (Book, "author", Author),
         (Book, "-author", Author),
         (Profile, "author", Author),
-        (Shelf, "books", Book),
         (LockedShelf, "shelf_ptr", Shelf),
         (LockedShelf, "keeper__pk", Author),
     ],
@@ -242,6 +254,116 @@ def test_ordering_by_a_relations_name_reads_the_other_model(
         query_model(label, name, order_by=[path])
     with acting_as(make_staff_user("bob", perms=(*held, *_view(reached)))):
         assert len(query_model(label, name, order_by=[path])) == 1
+
+
+@pytest.fixture
+def sort(monkeypatch: pytest.MonkeyPatch) -> Callable[..., None]:
+    return lambda model, *ordering: monkeypatch.setattr(model._meta, "ordering", ordering)
+
+
+def _sorted_by(path: str, model: str = "Book") -> Any:
+    """Without the relation among ``fields``, where Django would sort by that column."""
+    return query_model("testapp", model, fields=["pk"], order_by=[path])
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        "profile__bio",
+        "-profile__bio",
+        "profile",
+        F("profile"),
+        F("profile__bio").desc(),
+        Lower("profile__bio"),
+    ],
+    ids=repr,
+)
+@pytest.mark.parametrize("path", ["author", "-author", "writer"])
+def test_the_ordering_of_a_related_model_needs_every_model_it_names(
+    make_staff_user: Staff, show: Show, sort: Callable[..., None], entry: Any, path: str
+) -> None:
+    show(Book, lambda qs, _: qs.annotate(writer=FilteredRelation("author")))
+    sort(Author, entry)
+
+    ana = make_staff_user("ana", perms=_view(Book, Author))
+    with acting_as(ana), pytest.raises(PermissionDenied, match=NOT_READABLE):
+        _sorted_by(path)
+    with acting_as(make_staff_user("bob", perms=_view(Book, Author, Profile))):
+        assert len(_sorted_by(path)) == 1
+
+
+@pytest.mark.parametrize("missing", [Author, Book, Shelf])
+def test_an_ordering_is_followed_through_every_model(
+    make_staff_user: Staff, sort: Callable[..., None], missing: type[Any]
+) -> None:
+    sort(Profile, "bio", "author")
+    sort(Author, "name", "books")
+    sort(Book, "shelves__name")
+    every = {LockedShelf, Profile, Author, Book, Shelf}
+
+    ana = make_staff_user("ana", perms=_view(*(every - {missing})))
+    with acting_as(ana), pytest.raises(PermissionDenied, match=NOT_READABLE):
+        _sorted_by("keeper", "LockedShelf")
+    with acting_as(make_staff_user("bob", perms=_view(*every))):
+        assert len(_sorted_by("keeper", "LockedShelf")) == 1
+
+
+@pytest.mark.parametrize("entry", ["author_id", "pk", "bio", F("author"), Lower("bio")])
+def test_an_ordering_by_the_models_own_columns_needs_no_other(
+    make_staff_user: Staff, sort: Callable[..., None], entry: Any
+) -> None:
+    sort(Profile, entry)
+    with acting_as(make_staff_user("ana", perms=_view(LockedShelf, Profile))):
+        if entry == "pk":
+            with pytest.raises(PermissionDenied, match=NOT_READABLE):
+                _sorted_by("keeper", "LockedShelf")
+        else:
+            assert len(_sorted_by("keeper", "LockedShelf")) == 1
+
+
+def test_orderings_that_name_each_other_end_as_django_ends_them(
+    as_superuser: Any, sort: Callable[..., None]
+) -> None:
+    sort(Author, "profile")
+    sort(Profile, "author")
+    with pytest.raises(FieldError, match="Infinite loop"):
+        _sorted_by("author")
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        lambda: Subquery(Note.objects.values("text")[:1]),
+        lambda: RawSQL("(select text from testapp_note)", ()),
+        lambda: Case(When(profile__bio="Poet", then=Value(1)), default=Value(0)),
+    ],
+    ids=["subquery", "raw sql", "condition"],
+)
+def test_an_ordering_that_cannot_be_followed_is_refused(
+    as_superuser: Any, sort: Callable[..., None], entry: Callable[[], Any]
+) -> None:
+    sort(Author, entry())
+    assert len(_sorted_by("author_id")) == 1
+    with pytest.raises(ToolFailed, match=NARROWED):
+        _sorted_by("author")
+
+
+def test_rows_hidden_behind_an_ordering_are_refused_and_only_the_log_says_why(
+    make_staff_user: Staff, show: Show, sort: Callable[..., None], caplog: Any
+) -> None:
+    sort(Author, "profile__bio")
+    show(Profile, _mine)
+    caplog.set_level("INFO", logger="django_admin_agent")
+
+    ana = make_staff_user("ana", perms=_view(Book, Author, Profile))
+    with acting_as(ana), pytest.raises(ToolFailed) as refused:
+        _sorted_by("-author")
+
+    assert refused.value.message == (
+        "'-author' cannot be used on testapp.Book. Query the related model on its own "
+        "instead, without this path."
+    )
+    assert "the admin of testapp.Profile may hide rows" in caplog.text
 
 
 @pytest.mark.parametrize("read", LOOKUPS)
@@ -366,7 +488,7 @@ def test_a_path_into_rows_the_users_admin_hides_is_refused(
 
     with acting_as(make_staff_user("ana", perms=_view(Book, Author))):
         assert READS[read](Book, "author_id", 7)
-        with pytest.raises(ValueError, match=NARROWED):
+        with pytest.raises(ToolFailed, match=NARROWED):
             READS[read](Book, "author__email", EMAIL)
     with acting_as(superuser):
         assert READS[read](Book, "author__email", EMAIL)
@@ -380,7 +502,7 @@ def test_a_path_that_comes_back_to_the_root_model_is_held_to_its_rows(
 
     with acting_as(make_staff_user("ana", perms=_view(Book, Author))):
         assert READS[read](Book, "author__email", EMAIL)
-        with pytest.raises(ValueError, match=NARROWED):
+        with pytest.raises(ToolFailed, match=NARROWED):
             READS[read](Book, "author__books__title", "Ode")
 
 
@@ -406,7 +528,7 @@ def test_a_default_manager_that_filters_hides_rows_from_everyone(
     manager.model = Author
     monkeypatch.setattr(Author._meta, "default_manager", manager)
 
-    with pytest.raises(ValueError, match=NARROWED):
+    with pytest.raises(ToolFailed, match=NARROWED):
         query_model("testapp", "Book", fields=["author__email"])
 
 
@@ -484,7 +606,7 @@ def test_rows_that_are_not_the_whole_table_count_as_hidden(
 ) -> None:
     show(Book, lambda qs, _: rows(qs))
 
-    with pytest.raises(ValueError, match=NARROWED):
+    with pytest.raises(ToolFailed, match=NARROWED):
         query_model("testapp", "Author", fields=["books__title"])
 
 
@@ -514,7 +636,7 @@ def test_a_join_no_constraint_holds_may_drop_rows(
     monkeypatch.setattr(Book._meta.get_field("author"), "db_constraint", False)
     show(Book, lambda qs, _: qs.annotate(n=F("author__name")))
 
-    with pytest.raises(ValueError, match=NARROWED):
+    with pytest.raises(ToolFailed, match=NARROWED):
         query_model("testapp", "Author", fields=["books__title"])
 
 

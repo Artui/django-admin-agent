@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **Two kinds of project will see the agent refused where it was answered before.** One has an admin whose
+  `get_queryset` shows each person their own rows. The other has a default manager that filters, as soft
+  delete does, and there superusers are refused too. In both, the agent no longer reads a related model
+  through a path such as `author__name`. It is told to query that model on its own, which works. To keep the
+  value in one call, annotate it in `get_queryset` of the admin that is asked. See
+  [the permission gate](https://artui.github.io/django-admin-agent/configuration/#the-permission-gate-what-the-agent-may-read).
 - **The model tools check every model a path reaches, not only the one the call names.** This holds
   for `query_model`, `get_model_instance` and `count_model`, in `fields`, `filter`, `exclude` and
   `order_by`, and for saved widgets that read through them. A related model must be registered with the
@@ -17,8 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is refused for superusers too. Releases from 0.28.0 checked only the model the call names.
 - **A path into a model whose admin hides rows from the user is refused.** A join does not respect
   `ModelAdmin.get_queryset`, so where that queryset filters, slices or is otherwise not the whole table,
-  the call fails and the run goes on. A default manager that filters counts, for superusers too. The
-  tools' descriptions tell the agent to query that model on its own.
+  the call fails and the run goes on. The log says which model it was.
 
 ### Added
 
@@ -38,9 +43,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **`order_by` a relation's name needs permission on the related model**, because Django sorts by that
-  model's own ordering. Order by the column, `author_id`, to sort by the id. A foreign key or a
-  many-to-many field as the last step of a path still reads, and so do a parent model's fields and the
-  annotations your `get_queryset` adds.
+  model's own ordering, and on every model that ordering names. Order by the column, `author_id`, to sort
+  by the id. A foreign key as the last step of a path still reads, and so do a parent model's fields and
+  the annotations your `get_queryset` adds.
+- **A many-to-many field needs permission on the related model**, also as the last step of a path, where it
+  gives the related ids.
 - **The floors are `django-ag-ui>=0.111.0` (the base dependency and the `[mcp]` extra) and
   `django-spec-agents>=0.49.0`.** A save sent twice now makes one widget. `[mcp]` needs django-spec-mcp
   0.20.0 through them.

@@ -38,7 +38,7 @@ def query_model(
     A path into a related model (``author__name``) reads only when this user may
     view that model too, and every row of it. Otherwise it is refused, so query
     that model on its own. A foreign key's own id (``author``) always reads;
-    order by it as ``author_id``.
+    order by it as ``author_id``. A many-to-many field is a path too.
     """
     reject_redacted_lookups(filter, exclude, order_by)
     qs = admin_queryset(app_label, model)

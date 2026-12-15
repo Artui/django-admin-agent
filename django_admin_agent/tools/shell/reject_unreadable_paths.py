@@ -1,18 +1,21 @@
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Iterable, Iterator
 from typing import Any
 
 from django.core.exceptions import FieldDoesNotExist, PermissionDenied
-from django.db.models import ForeignKey, ManyToManyField, Model, QuerySet
+from django.db.models import F, ForeignKey, Model, QuerySet, Subquery
 from django.db.models.constants import LOOKUP_SEP
+from django.db.models.expressions import RawSQL
 from django.db.models.query_utils import refs_expression
+from pydantic_ai import ToolFailed
 
 from django_admin_agent.tools.shell.narrows_rows import narrows_rows
 from django_admin_agent.tools.utils import require_acting_request, visible_model_admin
 
-# The relations whose value the model itself holds.
-_OWN = (ForeignKey, ManyToManyField)
+_logger = logging.getLogger(__name__)
+
 # Whether a path stops at this field, given its name there and the names after it.
 _StopsAt = Callable[[Any, str, list[str]], bool]
 
@@ -38,12 +41,13 @@ def reject_unreadable_paths(
       ([`narrows_rows`][django_admin_agent.tools.shell.narrows_rows.narrows_rows]).
       A join reads the whole table, rows that admin hides included.
 
-    What the model itself holds reaches no other: a foreign key or a many-to-many
-    field as the last step (``author``, ``author_id``, ``author__in``), and the
-    fields of a concrete parent. A reverse or generic relation reaches the other
-    model even as the last step. So does a relation's name in ``order_by``, which
-    sorts by the other model's ``Meta.ordering``, while ``author_id`` does not.
-    A ``FilteredRelation`` the project's admin added reaches its model, and any
+    What the model itself holds reaches no other: a foreign key as the last step
+    (``author``, ``author_id``, ``author__in``), and the fields of a concrete
+    parent. A many-to-many, reverse or generic relation reaches the other model
+    even as the last step. So does a relation's name in ``order_by``, which sorts
+    by the other model's ``Meta.ordering``, while ``author_id`` does not. That
+    ordering is followed in turn, through every model it names. A
+    ``FilteredRelation`` the project's admin added reaches its model, and any
     other annotation is the project's own answer. A name that is no field ends
     the walk and is left for Django to refuse.
 
@@ -57,34 +61,43 @@ def reject_unreadable_paths(
     Raises:
         PermissionDenied: when a model on a path is not readable by this user.
             The message does not say which model, or why.
-        ValueError: when the user may view every model on the paths, but one
-            admin shows only some of its rows. The message names that model, so
-            the agent can query it on its own.
+        ToolFailed: when the user may view every model on the paths, but one
+            admin shows only some of its rows. The agent reads the message as it
+            is: it names the path and says to query the related model on its own.
+            The log says which model it was.
     """
     meta = queryset.model._meta
-    reached: dict[type[Model], str] = {}
+    reached: dict[type[Model] | None, str] = {}
     for path, names, stops_at in _walks(
         queryset.query, fields or (), (*(filter or ()), *(exclude or ())), order_by or ()
     ):
         for model in _models_on(queryset.query, names, stops_at):
             reached.setdefault(model, path)
-    admins: dict[type[Model], Any] = {model: visible_model_admin(model) for model in reached}
+    admins: dict[Any, Any] = {model: visible_model_admin(model) for model in reached if model}
     for model, path in reached.items():
-        if admins[model] is None:
+        if model is not None and admins[model] is None:
             raise PermissionDenied(
                 f"{path!r} on {meta.label} is not readable by this user: it reaches a "
                 f"model that is either not registered with the admin site, outside the "
                 f"sidebar's MODEL_SCOPE, or one this user has no view permission for."
             )
     for model, path in reached.items():
-        rows = admins[model].get_queryset(require_acting_request())
-        if narrows_rows(rows, model, queryset.db):
-            raise ValueError(
-                f"{path!r} on {meta.label} reads {model._meta.label} through a join. "
-                f"This user's admin shows only some rows of {model._meta.label}, and a "
-                f"join would read the others too. Query {model._meta.label} on its own "
-                f"instead."
-            )
+        if model is not None:
+            rows = admins[model].get_queryset(require_acting_request())
+            if not narrows_rows(rows, model, queryset.db):
+                continue
+        _logger.info(
+            "Refused %r on %s: %s",
+            path,
+            meta.label,
+            f"the admin of {model._meta.label} may hide rows that a join reads"
+            if model
+            else "a Meta.ordering on it holds a subquery or raw SQL",
+        )
+        raise ToolFailed(
+            f"{path!r} cannot be used on {meta.label}. Query the related model on its "
+            f"own instead, without this path."
+        )
 
 
 def _walks(
@@ -104,11 +117,18 @@ def _walks(
             yield path, name.split(LOOKUP_SEP), _ordering_stops
 
 
-def _models_on(query: Any, names: list[str], stops_at: _StopsAt) -> Iterator[type[Model]]:
+def _models_on(query: Any, names: list[str], stops_at: _StopsAt) -> Iterator[type[Model] | None]:
+    """Every model the names reach, and ``None`` for what cannot be followed."""
     alias = query._filtered_relations.get(names[0])
     if alias is not None:
-        names = [*alias.relation_name.split(LOOKUP_SEP), *(names[1:] or ["pk"])]
-    meta = query.get_meta()
+        last = [] if stops_at is _ordering_stops else ["pk"]
+        names = [*alias.relation_name.split(LOOKUP_SEP), *(names[1:] or last)]
+    yield from _models_from(query.get_meta(), names, stops_at, set())
+
+
+def _models_from(
+    meta: Any, names: list[str], stops_at: _StopsAt, sorted_by: set[type[Model]]
+) -> Iterator[type[Model] | None]:
     for position, name in enumerate(names, start=1):
         field, rest = _get_field(meta, name), names[position:]
         related = getattr(field, "related_model", None)
@@ -117,6 +137,29 @@ def _models_on(query: Any, names: list[str], stops_at: _StopsAt) -> Iterator[typ
         if not (rest and _links_to_parent(meta, field)):
             yield related
         meta = related._meta
+    if stops_at is _ordering_stops and meta.model not in sorted_by:
+        sorted_by.add(meta.model)
+        for each in meta.ordering:
+            for path, follow in _named_in(each):
+                if path is None:
+                    yield None
+                else:
+                    yield from _models_from(meta, path.split(LOOKUP_SEP), follow, sorted_by)
+
+
+def _named_in(value: Any) -> Iterator[tuple[str | None, _StopsAt]]:
+    """The paths in one entry of a ``Meta.ordering``, and ``None`` for one that cannot be read."""
+    if isinstance(value, str):
+        yield value.removeprefix("-"), _ordering_stops
+    elif isinstance(value, (Subquery, RawSQL)):
+        yield None, _ordering_stops
+    elif isinstance(value, F):
+        yield value.name, _lookup_stops
+    elif hasattr(value, "get_source_expressions"):
+        for source in value.get_source_expressions():
+            yield from _named_in(source)
+    else:
+        yield None, _ordering_stops
 
 
 def _links_to_parent(meta: Any, field: Any) -> bool:
@@ -133,13 +176,13 @@ def _get_field(meta: Any, name: str) -> Any:
 
 
 def _field_stops(field: Any, name: str, rest: list[str]) -> bool:
-    return isinstance(field, _OWN) and not rest
+    return isinstance(field, ForeignKey) and not rest
 
 
 def _lookup_stops(field: Any, name: str, rest: list[str]) -> bool:
     """A field of the other model wins over a lookup of the same name, as in Django."""
-    if not isinstance(field, _OWN) or not rest:
-        return isinstance(field, _OWN)
+    if not isinstance(field, ForeignKey) or not rest:
+        return isinstance(field, ForeignKey)
     if _get_field(field.related_model._meta, rest[0]) is not None:
         return False
     return bool(field.get_lookup(rest[0]) or field.get_transform(rest[0]))
