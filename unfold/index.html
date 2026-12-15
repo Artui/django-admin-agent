@@ -404,6 +404,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../saved-widgets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saved widgets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../admin-wiring/" class="md-nav__link">
         
   
@@ -495,6 +522,17 @@
     <span class="md-ellipsis">
       
         Mounting the sidebar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#showing-saved-widgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Showing saved widgets
       
     </span>
   </a>
@@ -646,6 +684,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#showing-saved-widgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Showing saved widgets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#why-one-driver-covers-both" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -771,6 +820,20 @@ in the <code>base</code> block instead:</p>
 list and change form override the <code>footer</code> block, so that block does not reach
 them either. Measured on Unfold 0.110.1. The include's path is that version's;
 0.40.0 has no such template.</p>
+<h2 id="showing-saved-widgets">Showing saved widgets<a class="headerlink" href="#showing-saved-widgets" title="Permanent link">&para;</a></h2>
+<p>The <a href="../saved-widgets/#showing-widgets-on-an-admin-page">list of saved widgets</a> goes on Unfold's home page
+with this template:</p>
+<div class="language-django highlight"><span class="filename">templates/admin/index.html</span><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="cp">{%</span> <span class="k">extends</span> <span class="s2">"admin/index.html"</span> <span class="cp">%}</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="cp">{%</span> <span class="k">load</span> <span class="nv">django_admin_agent</span> <span class="cp">%}</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="cp">{%</span> <span class="k">block</span> <span class="nv">content</span> <span class="cp">%}</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="cp">{%</span> <span class="k">django_admin_agent_widgets</span> <span class="cp">%}</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="cp">{{</span> <span class="nb">block</span><span class="nv">.super</span> <span class="cp">}}</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="cp">{%</span> <span class="k">endblock</span> <span class="cp">%}</span>
+</span></code></pre></div>
+<p>It renders on Unfold 0.40.0, 0.81.0 and 0.110.1. The home page has no sidebar with the mount above, and the
+list does not need one. The template that lists every widget on
+<a href="../saved-widgets/#where-a-person-pins-a-widget">the page of one app</a> is the same under Unfold.</p>
 <h2 id="why-one-driver-covers-both">Why one driver covers both<a class="headerlink" href="#why-one-driver-covers-both" title="Permanent link">&para;</a></h2>
 <p>Unfold preserves Django's structural DOM contracts, which is exactly what the
 frontend tool handlers target:</p>
@@ -805,6 +868,9 @@ admin's <code>--primary</code>, <code>--link-fg</code> and <code>--font-family-p
 of the three, so under Unfold the panel keeps the component's own Quiet colours
 and font. To give it Unfold's, set the tokens on the element in your own CSS; see
 <a href="../configuration/#colours">Configuration → Colours</a>.</p>
+<p>The list of saved widgets keeps the component's own accent too. It takes the page's font, and follows
+Unfold's light and dark theme, as measured on 0.110.1. Its dark cards have the page's background there. On
+0.40.0 to 0.60.0, which write their colours another way, they have the component's own dark one.</p>
 <h2 id="the-bottom-bar-under-unfold">The bottom bar under Unfold<a class="headerlink" href="#the-bottom-bar-under-unfold" title="Permanent link">&para;</a></h2>
 <p><code>COLLAPSE_TO = "bar"</code> works under Unfold, and the sidebar makes room for the bar as
 it does on Django's admin (<a href="../configuration/#the-bottom-bar">Configuration → The bottom bar</a>).
@@ -913,7 +979,7 @@ the unit suite (which <code>make test</code> runs with the 100% coverage gate) a
 part of the default test run: they exercise the JS bundle and the server over
 HTTP, so they have their own settings and no coverage gate.</p>
 <p>Run both with:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>make<span class="w"> </span>test-e2e
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>make<span class="w"> </span>test-e2e
 </span></code></pre></div>
 <p><code>tests/e2e/</code> logs into the live admin as a superuser, then asserts, among other
 things, that:</p>
@@ -931,7 +997,7 @@ things, that:</p>
 </ul>
 <p><code>tests/e2e_unfold/</code> runs the Unfold version <code>uv.lock</code> resolves from the <code>e2e</code>
 dependency group, which is 0.110.1 from Python 3.12 and 0.91.0 on Python 3.11, and
-covers the bottom bar only. No browser test exercises the shim's tab
+covers the bottom bar, the errors of a failed save and the list of saved widgets. No browser test exercises the shim's tab
 activation or its Go button. <code>make test-e2e</code> requires a browser (Playwright) and is
 excluded from the default <code>make test</code>.</p>
 

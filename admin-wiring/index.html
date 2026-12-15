@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://artui.github.io/django-admin-agent/admin-wiring/">
       
       
-        <link rel="prev" href="../guides/">
+        <link rel="prev" href="../saved-widgets/">
       
       
         <link rel="next" href="../unfold/">
@@ -401,6 +401,33 @@
       
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../saved-widgets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saved widgets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -543,6 +570,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-list-of-saved-widgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The list of saved widgets
+      
+    </span>
+  </a>
   
 </li>
       
@@ -729,6 +767,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-list-of-saved-widgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The list of saved widgets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unfold-compatibility-shim" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -853,6 +902,16 @@ navigate, and the two attachment paths.</p>
 <td><code>skill_editor_url</code></td>
 <td><code>reverse("&lt;namespace&gt;:skill_editor")</code> with <code>DJANGO_ADMIN_AGENT["SKILL_EDITOR"]</code> (or <code>None</code>)</td>
 <td>URL of the stored-skill editor, rendered as <code>data-skill-editor-url</code> with <code>data-skill-editor-button</code>. <code>None</code> unless the setting is on and the mount serves the editor.</td>
+</tr>
+<tr>
+<td><code>widgets_url</code></td>
+<td><code>reverse("&lt;namespace&gt;:widgets")</code> with <code>DJANGO_ADMIN_AGENT["SAVED_WIDGETS"]</code> (or <code>None</code>)</td>
+<td>URL of the saved widgets, rendered as <code>data-widgets-url</code>; each surface the agent draws then gets its save button. <code>None</code> unless the setting is on and the mount has <code>widgets=</code>. See <a href="../saved-widgets/#turning-it-on">Saved widgets</a>.</td>
+</tr>
+<tr>
+<td><code>widgets_strings_json</code></td>
+<td><code>DJANGO_ADMIN_AGENT["SAVED_WIDGETS_STRINGS"]</code> (or <code>None</code>)</td>
+<td>Words of the saved-widget controls serialized to JSON for the <code>data-widgets-strings</code> attribute, rendered only when set and <code>widgets_url</code> is.</td>
 </tr>
 <tr>
 <td><code>tools_url</code></td>
@@ -1017,6 +1076,19 @@ carries the route manifest, and <code>build_route_map()</code> walks the admin r
 without filtering by permission — so it names every registered model and its
 admin URL. A host rendering unconditionally used to publish that on its login
 page.</p>
+<h2 id="the-list-of-saved-widgets">The list of saved widgets<a class="headerlink" href="#the-list-of-saved-widgets" title="Permanent link">&para;</a></h2>
+<p><code>{% django_admin_agent_widgets %}</code> is a tag of its own, for any admin page. It renders
+<code>templates/django_admin_agent/widgets.html</code>: an <code>&lt;ag-ui-widgets&gt;</code> element, its stylesheet
+(<code>admin_widgets.css</code>) and its bootstrap (<code>admin_widgets.js</code>). None of them is on a page
+without the tag, and the sidebar's files are not needed on a page with it.</p>
+<p><code>build_widgets_context()</code> decides whether there is anything to render. It asks the
+question the mount's own gate asks, an active staff user, and then for the same
+<code>widgets_url</code> as the sidebar. Unlike the sidebar's tag, this one renders nothing when the
+context has no <code>request</code>.</p>
+<p>The element gets <code>data-widgets-url</code>, <code>pinned</code>, <code>block-remote-images</code>, <code>data-csrf-token</code>
+and, when set, <code>data-widgets-strings</code>. The bootstrap defines the element from the vendored
+widget entry and hands it the words. See
+<a href="../saved-widgets/#showing-widgets-on-an-admin-page">Showing widgets on an admin page</a>.</p>
 <h2 id="unfold-compatibility-shim">Unfold compatibility shim<a class="headerlink" href="#unfold-compatibility-shim" title="Permanent link">&para;</a></h2>
 <p>The frontend tool handlers work against Django Unfold unchanged because Unfold
 preserves Django's structural DOM contracts. Two Unfold-only quirks are smoothed

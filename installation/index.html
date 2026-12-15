@@ -612,6 +612,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../saved-widgets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saved widgets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../admin-wiring/" class="md-nav__link">
         
   
@@ -915,7 +942,7 @@ is gone from 0.59, with the <code>drf_mcp_server=</code> keyword it served.</p>
 <div class="admonition info">
 <p class="admonition-title">Compatibility floor</p>
 <p>Python 3.11+ (tested 3.11–3.14), Django 4.2 LTS+ (tested 4.2, 5.0, 5.1,
-5.2, 6.0, 6.1), <code>django-ag-ui&gt;=0.109.0</code> and <code>django-spec-agents&gt;=0.48.0</code>.
+5.2, 6.0, 6.1), <code>django-ag-ui&gt;=0.111.0</code> and <code>django-spec-agents&gt;=0.49.0</code>.
 Django Unfold 0.40+ is optional, and what <code>COLLAPSE_TO = "bar"</code> clears under it
 <a href="../unfold/#what-each-version-did">depends on the version</a>. Browsers: Chrome 123+, Firefox 120+ and
 Safari 17.5+, the first versions with <code>light-dark()</code>, which the sidebar's
@@ -1055,7 +1082,11 @@ and should not be edited. It is a file set rather than one file:</p>
   (and yours can: <code>showHighlightOverlay</code>, <code>clickElement</code>, the <code>X_*_KEY</code> names);</li>
 <li><code>agents-web-components.chunks/</code>, the chunks both import, some of them only when a
   panel, the chart renderer or the upload tray is first used;</li>
-<li><code>agents-web-components.mcp-apps.bundle.js</code> and <code>sandbox-proxy.html</code>.</li>
+<li><code>agents-web-components.mcp-apps.bundle.js</code> and <code>sandbox-proxy.html</code>, the MCP Apps
+  view and its sandbox page;</li>
+<li><code>agents-web-components.a2ui.bundle.js</code> and
+  <code>agents-web-components.widget.bundle.js</code>, which draw and show
+  <a href="../saved-widgets/">saved widgets</a>. A page loads them only when it needs them.</li>
 </ul>
 <p><code>collectstatic</code> serves the whole folder, so nothing changes for a project, but a
 static setup that copies named files by hand must copy the chunk folder too.</p>
@@ -1083,7 +1114,9 @@ the numbers it drew — is left to you, because it widens what the agent can do:
 <div class="language-js highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s2">"ag-ui-chat#django-admin-agent"</span><span class="p">).</span><span class="nx">enableCharts</span><span class="p">([</span><span class="s2">"tool"</span><span class="p">]);</span>
 </span></code></pre></div>
 <p>Run it any time after the page loads; it redraws charts already in the restored
-transcript.</p>
+transcript. With <a href="../saved-widgets/#a-script-of-yours-that-talks-to-the-sidebar"><code>SAVED_WIDGETS</code></a>
+on, the sidebar is ready a little later, so wait for it first with
+<code>await customElements.whenDefined("ag-ui-chat")</code>.</p>
 <h3 id="the-place-chip">The place chip<a class="headerlink" href="#the-place-chip" title="Permanent link">&para;</a></h3>
 <p>The composer shows where the user is in the admin, and each run tells the agent
 the same, as the component's <code>place</code> context entry. The sidebar reads it from the

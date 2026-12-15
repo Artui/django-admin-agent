@@ -573,6 +573,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../saved-widgets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saved widgets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../admin-wiring/" class="md-nav__link">
         
   
@@ -885,7 +912,9 @@ is refused. When <code>fields</code> is omitted, every concrete field is project
 <p class="admonition-title">Every model read goes through the acting user's admin</p>
 <p>A model has to be registered with the admin site, in <code>MODEL_SCOPE</code> if you
 set one, and one the acting staff user has view permission for; the rows
-come from that <code>ModelAdmin.get_queryset(request)</code>. Applies to all four
+come from that <code>ModelAdmin.get_queryset(request)</code>. A path into a related
+model (<code>author__name</code>) needs the same of that model, and an admin there that
+shows the user every row. Applies to all four
 tools here and to <code>inspect_modeladmin</code>, <code>list_models</code> and
 <code>list_admin_models</code> below. See
 <a href="../configuration/#access-control">Access control</a>.</p>

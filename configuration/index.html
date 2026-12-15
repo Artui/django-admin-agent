@@ -728,6 +728,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../saved-widgets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saved widgets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../admin-wiring/" class="md-nav__link">
         
   
@@ -1244,6 +1271,16 @@ access, so test overrides and runtime changes take effect immediately.</p>
 <td>Offer the editor for the caller's stored skills: <code>True</code> renders <code>data-skill-editor-url</code> and <code>data-skill-editor-button</code> when the mount serves the editor (<code>AdminAgentServer(skill_policy=..., skill_editor=True)</code>), and nothing without it. See <a href="#stored-skills">Stored skills</a>.</td>
 </tr>
 <tr>
+<td><code>SAVED_WIDGETS</code></td>
+<td><code>False</code></td>
+<td>Saved widgets in the admin. The sidebar offers to save what the agent draws, and <code>{% django_admin_agent_widgets %}</code> <a href="../saved-widgets/#showing-widgets-on-an-admin-page">lists them</a>. <code>True</code> renders <code>data-widgets-url</code> when the mount serves saved widgets (<code>AdminAgentServer(widgets=..., step_store=...)</code>), and nothing without it. The agent draws only with <code>DJANGO_AG_UI["A2UI"]</code> on, which never turns this on by itself. See <a href="../saved-widgets/#turning-it-on">Saved widgets</a> for what it costs.</td>
+</tr>
+<tr>
+<td><code>SAVED_WIDGETS_STRINGS</code></td>
+<td><em>unset</em></td>
+<td>Words for the saved-widget controls (a partial dict merged over the component's English). Rendered as the <code>data-widgets-strings</code> attribute (serialized JSON), only while <code>SAVED_WIDGETS</code> offers saving, and on the list. Wrap values in <code>gettext_lazy</code>, as in <code>STRINGS</code>. See <a href="../saved-widgets/#saving-from-the-sidebar">Saved widgets</a>.</td>
+</tr>
+<tr>
 <td><code>SHELL_FIELD_REDACTION</code></td>
 <td><code>True</code></td>
 <td>Mask sensitive-<em>named</em> fields in <code>shell.*</code> output, and refuse to filter or order on them. <code>True</code> uses the built-in denylist; <code>False</code> disables both halves; a regex <code>str</code> replaces the pattern. See <a href="#sensitive-field-redaction">Sensitive-field redaction</a>.</td>
@@ -1662,6 +1699,72 @@ only when all three hold:</p>
 default manager. Per-tenant, per-owner and per-region scoping is written as a
 <code>get_queryset</code> override, so reading through it is what keeps the agent's answers
 and the changelist's rows the same set.</p>
+<div class="admonition warning">
+<p class="admonition-title">Three kinds of project will see paths refused</p>
+<ul>
+<li><strong>A related model that is not registered with the admin site</strong>, or is edited only as an inline. The agent
+  reads no path into it, for superusers too, and the run ends. Reading <code>user_permissions__codename</code> on a
+  user needs <code>Permission</code> registered, and a many-to-many with its own <code>through</code> model needs that model
+  registered as well.</li>
+<li><strong>An admin that scopes rows per person.</strong> If <code>AuthorAdmin.get_queryset</code> shows each person their own
+  authors, the agent can no longer read <code>author__name</code> on a book for them.</li>
+<li><strong>A default manager that filters</strong>, as soft delete does. Nobody reads a path into that model, superusers
+  included, because <code>ModelAdmin</code> builds its rows from that manager.</li>
+</ul>
+<p>For the first, register the model. To keep it off the admin's home page, let its <code>ModelAdmin</code> return <code>False</code>
+from <code>has_module_permission</code>. In the other two the agent can still query the related model on its own, and
+it is told to. To give it the value in one call,
+annotate it in the admin of the model that is asked, for example
+<code>super().get_queryset(request).annotate(author_name=F("author__name"))</code> in <code>BookAdmin</code>. An annotation
+of yours is always read, for everyone who may view books, so add only what they may all see. The agent
+has to be told its name, for example in <code>AdminAgentServer(instructions=...)</code>.</p>
+</div>
+<p>The same holds for every model a path reaches. A path in <code>fields</code>, <code>filter</code>,
+<code>exclude</code> or <code>order_by</code> can lead from the model a call names into a related one, as
+<code>author__name</code> does on a book. Each path is checked before the query runs, and each
+related model has to pass two tests:</p>
+<table>
+<thead>
+<tr>
+<th>The related model</th>
+<th>If not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>is readable by the three rules above</td>
+<td>the call is refused like one that names the model itself, and the refusal does not say why</td>
+</tr>
+<tr>
+<td>has a <code>ModelAdmin.get_queryset(request)</code> that shows this user <strong>every row</strong></td>
+<td>the call fails and the run goes on. The agent is told to query that model on its own, and your log says which model it was</td>
+</tr>
+</tbody>
+</table>
+<p>The second test is there because a join reads the table and not the queryset your
+<code>ModelAdmin</code> returns. It looks at how that queryset is built. One that filters,
+slices, or calls <code>distinct()</code> or <code>union()</code> counts as hiding rows, and so does a
+default manager that filters, for superusers too. One that only adds
+<code>select_related</code>, an ordering or an annotation does not, unless the annotation reads
+through a foreign key with <code>db_constraint=False</code> or a <code>FilteredRelation</code> that filters.</p>
+<p>Some paths look as if they leave the model and do not:</p>
+<ul>
+<li><strong>A foreign key as the last step</strong> is the model's own value, so <code>author</code>,
+  <code>author_id</code>, <code>author__in</code> and <code>author__isnull</code> read. Write <code>author_id</code>, not
+  <code>author__id</code> or <code>author__pk</code>, which count as paths into <code>Author</code>. A many-to-many field or a
+  <em>reverse</em> relation (<code>tags</code>, <code>books__isnull</code>) is the other model's, since the
+  ids it gives are of that model's rows. One with a <code>through</code> model of its own
+  reaches that model too.</li>
+<li><strong>In <code>order_by</code>, use the column name.</strong> <code>author</code> sorts by <code>Author</code>'s own
+  <code>Meta.ordering</code>, so it needs <code>Author</code> and every model that ordering names.
+  <code>author_id</code> does not. A subquery, a condition or raw SQL in such an ordering
+  cannot be followed, so sorting through it is refused, for superusers too.</li>
+<li><strong>The fields of a parent model</strong> are the child's, with multi-table inheritance.
+  The way down, from a parent to a child, is checked.</li>
+<li><strong>An annotation your <code>get_queryset</code> adds</strong> is yours, and reads, whatever it was
+  computed from. A path that goes on past one, where the annotation holds a foreign
+  key, is checked like any other, and so is a <code>FilteredRelation</code>.</li>
+</ul>
 <p>The net effect is the rule to hold in your head:</p>
 <blockquote>
 <p><strong>The agent is exactly as capable as the staff user it is acting for.</strong> Not
