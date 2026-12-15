@@ -19,6 +19,7 @@ def admin_page(live_server, page, django_user_model):  # noqa: ANN001, ANN201
 def open_sidebar(page):  # noqa: ANN001, ANN201
     """Open the sidebar the way a user does, if it is resting at its launcher."""
     chat = page.locator("ag-ui-chat#django-admin-agent")
+    chat.locator(".input").wait_for(state="attached")
     if chat.get_attribute("collapsed") is not None:
         chat.locator(".launcher").click()
     expect(chat.locator(".input")).to_be_visible()

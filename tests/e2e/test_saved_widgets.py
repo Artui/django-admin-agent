@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -68,6 +69,17 @@ def test_the_page_is_as_it_was_while_the_setting_is_off(
     assert before in admin_page.request.get(f"{live_server.url}/admin/").text()
     assert any(url.endswith("agents-web-components.bundle.js") for url in requested)
     assert not [url for url in requested if "a2ui" in url]
+
+
+@override_settings(DJANGO_ADMIN_AGENT=OFFERED)
+def test_the_chat_waits_for_a_slow_drawing_file(admin_page, live_server) -> None:  # noqa: ANN001
+    def late(route) -> None:  # noqa: ANN001
+        time.sleep(0.5)
+        route.continue_()
+
+    admin_page.route(f"**/{ENTRY}", late)
+    admin_page.goto(f"{live_server.url}/admin/", wait_until="commit")
+    open_sidebar(admin_page)
 
 
 @pytest.mark.parametrize(
