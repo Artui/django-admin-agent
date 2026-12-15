@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.73.0] — 2026-12-15
+
 ### Changed
 
 - **Fork and Resume on an earlier run no longer remove the later turns from the stored
@@ -3270,7 +3272,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.72.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.73.0...HEAD
+[0.73.0]: https://github.com/Artui/django-admin-agent/compare/v0.72.0...v0.73.0
 [0.72.0]: https://github.com/Artui/django-admin-agent/compare/v0.71.0...v0.72.0
 [0.71.0]: https://github.com/Artui/django-admin-agent/compare/v0.70.0...v0.71.0
 [0.70.0]: https://github.com/Artui/django-admin-agent/compare/v0.69.0...v0.70.0
