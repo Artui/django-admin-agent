@@ -84,6 +84,10 @@ See [Saved widgets](saved-widgets.md) for the models and the mount it goes with.
 
 ::: django_admin_agent.tools.shell.redaction_pattern.redaction_pattern
 
+::: django_admin_agent.tools.shell.reject_unreadable_paths.reject_unreadable_paths
+
+::: django_admin_agent.tools.shell.narrows_rows.narrows_rows
+
 ### `introspect.*`
 
 ::: django_admin_agent.tools.introspect.list_installed_apps.list_installed_apps

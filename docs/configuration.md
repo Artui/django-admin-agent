@@ -416,6 +416,34 @@ default manager. Per-tenant, per-owner and per-region scoping is written as a
 `get_queryset` override, so reading through it is what keeps the agent's answers
 and the changelist's rows the same set.
 
+The same holds for every model a path reaches. A path in `fields`, `filter`,
+`exclude` or `order_by` can lead from the model a call names into a related one, as
+`author__name` does on a book. Each path is checked before the query runs, and each
+related model has to pass two tests:
+
+| The related model | If not |
+| --- | --- |
+| is readable by the three rules above | the call is refused like one that names the model itself, and the refusal does not say why |
+| has a `ModelAdmin.get_queryset(request)` that shows this user **every row** | the call fails and the run goes on. The tools' descriptions tell the agent to query that model on its own |
+
+The second test is there because a join reads the table and not the queryset your
+`ModelAdmin` returns. It looks at how that queryset is built. One that filters,
+slices, or calls `distinct()` or `union()` counts as hiding rows, and so does a
+default manager that filters, for superusers too. One that only adds
+`select_related`, an ordering or an annotation does not.
+
+Some paths look as if they leave the model and do not:
+
+- **A foreign key or a many-to-many field as the last step** is the model's own
+  value, so `author`, `author_id`, `author__in` and `author__isnull` read. A
+  *reverse* relation (`books`, `books__isnull`) is the other model's.
+- **In `order_by`, use the column name.** `author` sorts by `Author`'s own
+  `Meta.ordering`, so it needs `Author`. `author_id` does not.
+- **The fields of a parent model** are the child's, with multi-table inheritance.
+  The way down, from a parent to a child, is checked.
+- **An annotation your `get_queryset` adds** is yours, and reads, whatever it was
+  computed from. Only a `FilteredRelation` is checked as the relation it names.
+
 The net effect is the rule to hold in your head:
 
 > **The agent is exactly as capable as the staff user it is acting for.** Not
@@ -544,7 +572,8 @@ just read. Three things follow:
     it as `PermissionDenied`, so it ends the run like a built-in tool's.) A
     redacted-field lookup is the one you are most likely to meet: it raises
     `ValueError`, so the full explanation goes to your log and audit trail and
-    the user sees only that the tool failed. If you would rather the agent could
+    the user sees only that the tool failed. A path into a model whose admin hides
+    rows from this user is refused the same way. If you would rather the agent could
     say *"that filter reads a redacted field"*, turn it on:
 
     ```python title="settings.py"
