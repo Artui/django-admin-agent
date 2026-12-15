@@ -5,6 +5,7 @@ from typing import Any
 from django_admin_agent.tools.admin_queryset import admin_queryset
 from django_admin_agent.tools.shell.redact_sensitive_fields import redact_sensitive_fields
 from django_admin_agent.tools.shell.reject_redacted_lookups import reject_redacted_lookups
+from django_admin_agent.tools.shell.reject_unreadable_paths import reject_unreadable_paths
 from django_admin_agent.tools.utils import to_json_safe
 
 
@@ -33,9 +34,16 @@ def query_model(
     projects via ``.values()``; if omitted, every concrete field is returned.
     ``limit`` is hard-capped at 1000 to keep responses bounded. Sensitive fields
     (name matching the ``SHELL_FIELD_REDACTION`` denylist) are redacted.
+
+    A path into a related model (``author__name``) reads only when this user may
+    view that model too, and every row of it. Otherwise it is refused, so query
+    that model on its own. A foreign key's own id (``author``) always reads;
+    order by it as ``author_id``. ``author__id`` is a path, and so is a many-to-many
+    field.
     """
     reject_redacted_lookups(filter, exclude, order_by)
     qs = admin_queryset(app_label, model)
+    reject_unreadable_paths(qs, fields=fields, filter=filter, exclude=exclude, order_by=order_by)
     if select_related:
         qs = qs.select_related(*select_related)
     if prefetch_related:

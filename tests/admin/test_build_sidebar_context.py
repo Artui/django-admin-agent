@@ -217,6 +217,19 @@ def test_the_setting_offers_nothing_when_the_editor_is_not_mounted() -> None:
     assert build_sidebar_context()["skill_editor_url"] is None
 
 
+@override_settings(ROOT_URLCONF="tests.admin.urls_widgets")
+def test_mounted_widgets_stay_out_of_the_sidebar_without_the_setting() -> None:
+    assert build_sidebar_context()["widgets_url"] is None
+
+
+@override_settings(
+    ROOT_URLCONF="tests.admin.urls_widgets", DJANGO_ADMIN_AGENT={"SAVED_WIDGETS": True}
+)
+def test_the_setting_offers_saving_on_the_mount_that_serves_widgets() -> None:
+    assert build_sidebar_context()["widgets_url"] == "/admin-agent/widgets/"
+    assert build_sidebar_context("plain-agent")["widgets_url"] is None
+
+
 def test_routines_url_is_none_without_a_routine_model() -> None:
     assert build_sidebar_context()["routines_url"] is None
 

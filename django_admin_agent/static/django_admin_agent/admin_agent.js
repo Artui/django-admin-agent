@@ -12,6 +12,7 @@
 //     ./admin_tools.js
 //   - name the page, object or changelist the user is on (the place chip)
 //   - opt the surface in to server-pushed charts
+//   - draw the agent's surfaces, when the sidebar offers to save them as widgets
 //   - frame MCP Apps views, when the project serves a sandbox proxy
 //   - let the agent move its own panel out of the way of the page
 //   - under COLLAPSE_TO="bar", make room for the bar in the page
@@ -157,13 +158,40 @@ function frameMcpAppsViews(el) {
   }
 }
 
-function bootstrap() {
+// What draws the agent's surfaces, or null when it did not load: the chat then
+// works without them.
+async function loadSurfaces() {
+  try {
+    const entry = await import("./agents-web-components.a2ui.bundle.js");
+    return entry.registerA2ui;
+  } catch (error) {
+    console.warn("django-admin-agent: drawn surfaces stay off:", error);
+    return null;
+  }
+}
+
+// Images from other sites are blocked because their address is the agent's to
+// write: text planted in a record could have it carry the admin's data away.
+function drawSurfaces(el, registerA2ui) {
+  const strings = el.getAttribute("data-widgets-strings");
+  registerA2ui(el, {
+    blockRemoteImages: true,
+    strings: strings === null ? {} : JSON.parse(strings),
+  });
+}
+
+// Synchronous from defineChat on: the element starts to restore the conversation
+// there, and a surface restored before its renderer is registered stays undrawn.
+function bootstrap(registerA2ui) {
   defineChat();
   const el = document.querySelector("ag-ui-chat#django-admin-agent");
   if (el === null) {
     return;
   }
   el.headers = { "X-CSRFToken": readCsrfToken() };
+  if (registerA2ui !== null) {
+    drawSurfaces(el, registerA2ui);
+  }
   el.autoConfirm = el.getAttribute("data-auto-confirm") === "true";
   el.routeMap = readRouteMap();
   el.getPlace = placeSource();
@@ -230,8 +258,18 @@ function bootstrap() {
   }
 }
 
+// Only a sidebar that offers saving waits for the renderer of its surfaces.
+function start() {
+  const el = document.querySelector("ag-ui-chat#django-admin-agent");
+  if (el !== null && el.hasAttribute("data-widgets-url")) {
+    void loadSurfaces().then(bootstrap);
+  } else {
+    bootstrap(null);
+  }
+}
+
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", bootstrap);
+  document.addEventListener("DOMContentLoaded", start);
 } else {
-  bootstrap();
+  start();
 }

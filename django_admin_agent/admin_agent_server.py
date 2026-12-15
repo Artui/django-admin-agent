@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import dataclasses
 import functools
 from collections.abc import Callable, Collection, Sequence
 from typing import Any
@@ -59,7 +60,7 @@ class AdminAgentServer(AGUIServer):
     the throttle, and anything added there later. They are deliberately not
     enumerated here; the ones below are re-declared because this package
     overrides their defaults, merges them with its own (``guides``,
-    ``guide_client_tools``) or adds them (``bundled_guides``), and a test
+    ``guide_client_tools``, ``widgets``) or adds them (``bundled_guides``), and a test
     asserts the rest keep flowing through. Construct it once the app registry
     is ready, as ``urls.py`` is: it reads the bundled guides when built.
 
@@ -94,6 +95,15 @@ class AdminAgentServer(AGUIServer):
             ``False`` offers only yours.
         guide_client_tools: Browser tools a guide may name beyond the ones the
             sidebar registers, which are always counted.
+        widgets: A django-ag-ui ``WidgetMount``, which serves the widgets people
+            save from the chat. A live widget reads its data again only through
+            tools known to read, so this package's own ORM and introspection
+            tools are added to the mount's ``read_only_tools``, beside the names
+            you gave. A tool is added when ``registry`` holds this package's own
+            function, whatever its name there: one of yours that is called
+            ``query_model`` is not. Needs ``step_store=`` and the
+            ``django-admin-agent[widgets]`` extra. See
+            [Saved widgets](saved-widgets.md).
     """
 
     def __init__(
@@ -109,10 +119,12 @@ class AdminAgentServer(AGUIServer):
         guides: Sequence[Any] = (),
         bundled_guides: bool = True,
         guide_client_tools: Collection[str] = (),
+        widgets: Any = None,
         **kwargs: Any,
     ) -> None:
+        tools = registry if registry is not None else build_default_registry()
         super().__init__(
-            registry if registry is not None else build_default_registry(),
+            tools,
             require_authenticated=require_authenticated,
             authorize=authorize,
             csrf_exempt=csrf_exempt,
@@ -121,6 +133,7 @@ class AdminAgentServer(AGUIServer):
             mcp_server=mcp_server,
             guides=_with_bundled(guides) if bundled_guides else tuple(guides),
             guide_client_tools=ADMIN_CLIENT_TOOLS | frozenset(guide_client_tools),
+            widgets=None if widgets is None else _reading_through(widgets, tools),
             **kwargs,
         )
 
@@ -129,6 +142,13 @@ def _with_bundled(guides: Sequence[Any]) -> tuple[Any, ...]:
     """The host's guides, then each bundled guide the host did not name."""
     names = {guide.name for guide in guides}
     return (*guides, *(guide for guide in load_bundled_guides() if guide.name not in names))
+
+
+def _reading_through(mount: Any, registry: ToolRegistry) -> Any:
+    """``mount``, with the tools of ``registry`` that are this package's own named read-only."""
+    own = [binding.spec.fn for binding in build_default_registry()]
+    names = {b.spec.name for b in registry if any(b.spec.fn is fn for fn in own)}
+    return dataclasses.replace(mount, read_only_tools={*mount.read_only_tools, *names})
 
 
 __all__ = ["DEFAULT_URL_NAMESPACE", "AdminAgentServer"]

@@ -32,6 +32,8 @@ Read by `django_admin_agent.conf.get_settings()` into a frozen
 | `STRINGS` | _unset_ | Localized UI-string overrides for the Web Component (a partial dict merged over its English defaults). Rendered as the `data-strings` attribute (serialized JSON). Wrap values in `gettext_lazy` so the sidebar follows the admin's active language; left off when unset. |
 | `SKILLS` | _unset_ | Override for the slash-command / chip catalog (a list of `Skill` dicts). Leave unset to use the built-in admin catalog. See [Skills](#skills). |
 | `SKILL_EDITOR` | `False` | Offer the editor for the caller's stored skills: `True` renders `data-skill-editor-url` and `data-skill-editor-button` when the mount serves the editor (`AdminAgentServer(skill_policy=..., skill_editor=True)`), and nothing without it. See [Stored skills](#stored-skills). |
+| `SAVED_WIDGETS` | `False` | Saved widgets in the admin. The sidebar offers to save what the agent draws, and `{% django_admin_agent_widgets %}` [lists them](saved-widgets.md#showing-widgets-on-an-admin-page). `True` renders `data-widgets-url` when the mount serves saved widgets (`AdminAgentServer(widgets=..., step_store=...)`), and nothing without it. The agent draws only with `DJANGO_AG_UI["A2UI"]` on, which never turns this on by itself. See [Saved widgets](saved-widgets.md#turning-it-on) for what it costs. |
+| `SAVED_WIDGETS_STRINGS` | _unset_ | Words for the saved-widget controls (a partial dict merged over the component's English). Rendered as the `data-widgets-strings` attribute (serialized JSON), only while `SAVED_WIDGETS` offers saving, and on the list. Wrap values in `gettext_lazy`, as in `STRINGS`. See [Saved widgets](saved-widgets.md#saving-from-the-sidebar). |
 | `SHELL_FIELD_REDACTION` | `True` | Mask sensitive-*named* fields in `shell.*` output, and refuse to filter or order on them. `True` uses the built-in denylist; `False` disables both halves; a regex `str` replaces the pattern. See [Sensitive-field redaction](#sensitive-field-redaction). |
 | `MCP_APPS_SANDBOX_PROXY_URL` | _unset_ | URL of the MCP Apps sandbox proxy page, on an origin other than the admin's. Set, the sidebar frames the view a bridged `mcp_server=` tool links, inside that proxy; unset, the component draws a notice in its place. See [MCP Apps views](#mcp-apps-views). |
 | `MODEL_SCOPE` | _unset_ | Narrow which models the tools may touch, below what the admin already allows. A list of `"app_label"` / `"app_label.ModelName"` entries. Unset means the admin registry is the scope. See [Access control](#access-control). |
@@ -415,6 +417,59 @@ Rows then come from that **`ModelAdmin.get_queryset(request)`**, not the model's
 default manager. Per-tenant, per-owner and per-region scoping is written as a
 `get_queryset` override, so reading through it is what keeps the agent's answers
 and the changelist's rows the same set.
+
+!!! warning "Three kinds of project will see paths refused"
+    - **A related model that is not registered with the admin site**, or is edited only as an inline. The agent
+      reads no path into it, for superusers too, and the run ends. Reading `user_permissions__codename` on a
+      user needs `Permission` registered, and a many-to-many with its own `through` model needs that model
+      registered as well.
+    - **An admin that scopes rows per person.** If `AuthorAdmin.get_queryset` shows each person their own
+      authors, the agent can no longer read `author__name` on a book for them.
+    - **A default manager that filters**, as soft delete does. Nobody reads a path into that model, superusers
+      included, because `ModelAdmin` builds its rows from that manager.
+
+    For the first, register the model. To keep it off the admin's home page, let its `ModelAdmin` return `False`
+    from `has_module_permission`. In the other two the agent can still query the related model on its own, and
+    it is told to. To give it the value in one call,
+    annotate it in the admin of the model that is asked, for example
+    `super().get_queryset(request).annotate(author_name=F("author__name"))` in `BookAdmin`. An annotation
+    of yours is always read, for everyone who may view books, so add only what they may all see. The agent
+    has to be told its name, for example in `AdminAgentServer(instructions=...)`.
+
+The same holds for every model a path reaches. A path in `fields`, `filter`,
+`exclude` or `order_by` can lead from the model a call names into a related one, as
+`author__name` does on a book. Each path is checked before the query runs, and each
+related model has to pass two tests:
+
+| The related model | If not |
+| --- | --- |
+| is readable by the three rules above | the call is refused like one that names the model itself, and the refusal does not say why |
+| has a `ModelAdmin.get_queryset(request)` that shows this user **every row** | the call fails and the run goes on. The agent is told to query that model on its own, and your log says which model it was |
+
+The second test is there because a join reads the table and not the queryset your
+`ModelAdmin` returns. It looks at how that queryset is built. One that filters,
+slices, or calls `distinct()` or `union()` counts as hiding rows, and so does a
+default manager that filters, for superusers too. One that only adds
+`select_related`, an ordering or an annotation does not, unless the annotation reads
+through a foreign key with `db_constraint=False` or a `FilteredRelation` that filters.
+
+Some paths look as if they leave the model and do not:
+
+- **A foreign key as the last step** is the model's own value, so `author`,
+  `author_id`, `author__in` and `author__isnull` read. Write `author_id`, not
+  `author__id` or `author__pk`, which count as paths into `Author`. A many-to-many field or a
+  *reverse* relation (`tags`, `books__isnull`) is the other model's, since the
+  ids it gives are of that model's rows. One with a `through` model of its own
+  reaches that model too.
+- **In `order_by`, use the column name.** `author` sorts by `Author`'s own
+  `Meta.ordering`, so it needs `Author` and every model that ordering names.
+  `author_id` does not. A subquery, a condition or raw SQL in such an ordering
+  cannot be followed, so sorting through it is refused, for superusers too.
+- **The fields of a parent model** are the child's, with multi-table inheritance.
+  The way down, from a parent to a child, is checked.
+- **An annotation your `get_queryset` adds** is yours, and reads, whatever it was
+  computed from. A path that goes on past one, where the annotation holds a foreign
+  key, is checked like any other, and so is a `FilteredRelation`.
 
 The net effect is the rule to hold in your head:
 

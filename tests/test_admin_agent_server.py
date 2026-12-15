@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import dataclasses
 import warnings
+from typing import Any
 
 import pytest
+from django.core.exceptions import ImproperlyConfigured
 from django.urls import URLPattern
 from django_ag_ui import (
     AttachmentsView,
@@ -11,10 +14,16 @@ from django_ag_ui import (
     ToolRegistry,
     ToolsView,
     TranscribeView,
+    tool,
 )
+from django_ag_ui.widgets import WidgetMount
+from django_spec_agents.contrib.store.default_step_store import DefaultStepStore
 
 from django_admin_agent import AdminAgentServer, staff_required
 from django_admin_agent.admin_agent_server import DEFAULT_URL_NAMESPACE
+from django_admin_agent.tools.register import build_default_registry
+from django_admin_agent.tools.shell.count_model import count_model
+from tests.testapp.models import Widget, WidgetPin
 
 
 def _patterns(server: AdminAgentServer) -> list[URLPattern]:
@@ -128,6 +137,47 @@ def test_the_removed_drf_mcp_server_keyword_is_refused() -> None:
     # Removed rather than kept as an alias.
     with pytest.raises(TypeError, match="drf_mcp_server"):
         AdminAgentServer(drf_mcp_server=_ServerStub())
+
+
+def _mounted(registry: ToolRegistry | None, mount: WidgetMount) -> Any:
+    """The mount the widget routes read, as the server hands it on."""
+    server = AdminAgentServer(registry, step_store=DefaultStepStore, widgets=mount)
+    return next(p for p in _patterns(server) if p.name == "widgets").callback._mount
+
+
+def test_no_widget_route_is_mounted_unless_asked_for() -> None:
+    for server in (AdminAgentServer(), AdminAgentServer(widgets=None)):
+        assert not [name for name in _names(server) if name.startswith("widget")]
+
+
+def test_a_widget_mount_without_a_step_store_is_refused() -> None:
+    with pytest.raises(ImproperlyConfigured, match="step_store"):
+        AdminAgentServer(widgets=WidgetMount(model=Widget, pins=WidgetPin))
+
+
+def test_a_widget_may_read_through_every_built_in_tool_and_the_hosts_own_names() -> None:
+    mount = WidgetMount(model=Widget, pins=WidgetPin, read_only_tools=["list_orders"], call_limit=3)
+
+    served = _mounted(None, mount)
+
+    built_in = {binding.spec.name for binding in build_default_registry()}
+    assert set(served.read_only_tools) == {"list_orders"} | built_in
+    assert dataclasses.replace(served, read_only_tools=["list_orders"]) == mount
+    assert mount.read_only_tools == ["list_orders"]
+
+
+def test_only_this_packages_own_functions_are_taken_to_read() -> None:
+    registry = ToolRegistry()
+
+    @tool(registry)
+    def query_model() -> None:
+        """A host's own tool under one of our names."""
+
+    tool(registry, name="how_many")(count_model)
+
+    served = _mounted(registry, WidgetMount(model=Widget, pins=WidgetPin))
+
+    assert set(served.read_only_tools) == {"how_many"}
 
 
 class _ServerStub:

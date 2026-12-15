@@ -1,0 +1,7 @@
+{% extends "admin/index.html" %}
+{% load django_admin_agent %}
+
+{% block content %}
+{% if not app_label %}{% django_admin_agent_widgets %}{% endif %}
+{{ block.super }}
+{% endblock %}

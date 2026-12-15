@@ -1,0 +1,64 @@
+/*
+ * Saved widgets in the admin's own colours and type, as admin_agent.css has the sidebar.
+ *
+ * :where() takes the specificity away, so a project's plain `ag-ui-widgets { ... }` wins
+ * over every line here. Django Unfold defines neither variable, so there the component
+ * keeps its own accent and takes the page's font.
+ */
+:where(.django-admin-agent-widgets) {
+  display: block;
+  margin-bottom: 30px;
+  --ag-ui-accent: var(--primary);
+  --ag-ui-font: var(--font-family-primary);
+}
+
+/*
+ * Black or white on the accent, whichever reads better, as the chat picks it for itself.
+ * The widgets would put white on the admin's light primary, at 2.41:1.
+ */
+@supports (color: color(from red srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) 0 0)) {
+  :where(.django-admin-agent-widgets) {
+    --ag-ui-on-accent: color(
+      from var(--ag-ui-accent) srgb-linear
+      clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)
+      clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)
+      clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)
+    );
+  }
+}
+
+/*
+ * The component picks light or dark from color-scheme, which it takes from the page.
+ * Django declares it on html only from 5.1, so before that its data-theme says which.
+ */
+:where(html[data-theme] .django-admin-agent-widgets) {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(html[data-theme="auto"] .django-admin-agent-widgets) {
+    color-scheme: dark;
+  }
+}
+
+/* Unfold declares no color-scheme: its dark theme is a class on html. */
+:where(html[data-theme="dark"] .django-admin-agent-widgets),
+:where(html.dark .django-admin-agent-widgets) {
+  color-scheme: dark;
+}
+
+/*
+ * Unfold's own dark background, or the cards are a neutral black on its tinted page.
+ * Typed as a colour, since some Unfold releases write theirs as bare channels and 0.40.0
+ * has none: both then give the component's own dark background.
+ */
+@property --django-admin-agent-dark-page {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #161618;
+}
+
+:where(html.dark .django-admin-agent-widgets) {
+  --django-admin-agent-dark-page: var(--color-base-900);
+  --ag-ui-bg: var(--django-admin-agent-dark-page);
+}

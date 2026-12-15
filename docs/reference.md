@@ -40,6 +40,12 @@ that establish who that is and what they may read — see
 
 ::: django_admin_agent.tools.utils.resolve_model
 
+## Saved widgets
+
+See [Saved widgets](saved-widgets.md) for the models and the mount it goes with.
+
+::: django_admin_agent.widgets.admin_widget_policy.AdminWidgetPolicy
+
 ## Settings
 
 ::: django_admin_agent.conf.AdminAgentSettings
@@ -77,6 +83,10 @@ that establish who that is and what they may read — see
 ::: django_admin_agent.tools.shell.reject_redacted_lookups.reject_redacted_lookups
 
 ::: django_admin_agent.tools.shell.redaction_pattern.redaction_pattern
+
+::: django_admin_agent.tools.shell.reject_unreadable_paths.reject_unreadable_paths
+
+::: django_admin_agent.tools.shell.narrows_rows.narrows_rows
 
 ### `introspect.*`
 

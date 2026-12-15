@@ -42,7 +42,9 @@ is refused. When `fields` is omitted, every concrete field is projected.
 !!! warning "Every model read goes through the acting user's admin"
     A model has to be registered with the admin site, in `MODEL_SCOPE` if you
     set one, and one the acting staff user has view permission for; the rows
-    come from that `ModelAdmin.get_queryset(request)`. Applies to all four
+    come from that `ModelAdmin.get_queryset(request)`. A path into a related
+    model (`author__name`) needs the same of that model, and an admin there that
+    shows the user every row. Applies to all four
     tools here and to `inspect_modeladmin`, `list_models` and
     `list_admin_models` below. See
     [Access control](configuration.md#access-control).

@@ -7,8 +7,93 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.74.0] — 2026-12-15
+
+### Security
+
+- **Three kinds of project will see the agent refused where it was answered before**, when it reads one
+  model through another:
+    - The related model is not registered with the admin site, or is edited only as an inline. The run ends,
+      for superusers too. Register it. If its `ModelAdmin` returns `False` from `has_module_permission`, it
+      stays off the admin's home page.
+    - Its admin's `get_queryset` shows each person their own rows. The agent is told to query that model on
+      its own, which works.
+    - Its default manager filters, as soft delete does. The same holds, and superusers are refused too.
+
+  To keep such a value in one call, annotate it in `get_queryset` of the admin that is asked. See
+  [the permission gate](https://artui.github.io/django-admin-agent/configuration/#the-permission-gate-what-the-agent-may-read).
+- **The model tools check every model a path reaches, not only the one the call names.** This holds
+  for `query_model`, `get_model_instance` and `count_model`, in `fields`, `filter`, `exclude` and
+  `order_by`, and for saved widgets that read through them. A related model must be registered with the
+  admin site, inside `MODEL_SCOPE`, and viewable by the acting user. Otherwise the call is refused as if
+  it had named that model, and the run ends. A path through a model that is unregistered or out of scope
+  is refused for superusers too. Releases from 0.28.0 checked only the model the call names.
+- **A path into a model whose admin hides rows from the user is refused.** A join does not respect
+  `ModelAdmin.get_queryset`, so where that queryset filters, slices or is otherwise not the whole table,
+  the call fails and the run goes on. The log says which model it was.
+- **`filter` and `exclude` take lookups alone, and `fields` takes names alone.** Newer Django releases refuse
+  the rest themselves. The tools now do so on every supported Django.
+
+### Added
+
+- **The sidebar can offer to save what the agent draws.** Set `DJANGO_ADMIN_AGENT["SAVED_WIDGETS"] = True`
+  on a mount that has `widgets=`, and each drawn surface gets a "Save as a widget" button. It is off by
+  default, and the sidebar's HTML is then unchanged. `DJANGO_AG_UI["A2UI"]` must be on as well, and does
+  not turn this on. When on, each admin page loads 57 KB more, gzipped, and each chat request carries
+  12,143 characters more. A form of about 100 fields then passes the server's limit of 20,000: see
+  [What it costs](https://artui.github.io/django-admin-agent/saved-widgets/#what-it-costs). With a
+  `conversation_store=`, a reload does not bring a drawing back, so save it first.
+- **A template tag lists saved widgets on an admin page.** `{% django_admin_agent_widgets %}` shows the
+  widgets a person pinned, and `pinned=False` all they may see. `namespace=` picks the mount, as for the
+  sidebar. It renders nothing for someone who is not active staff, while `SAVED_WIDGETS` is off, or on a
+  mount without `widgets=`. Only a page with the tag loads its files, 62 KB gzipped, and it does not need
+  the sidebar. See
+  [Showing widgets on an admin page](https://artui.github.io/django-admin-agent/saved-widgets/#showing-widgets-on-an-admin-page),
+  with templates for Django's admin and for Unfold.
+- **Images from other sites are blocked in a drawn surface and in the list**, since the address of an image can carry data
+  out of the admin with no click.
+- **`SAVED_WIDGETS_STRINGS`** replaces the words of the saved-widget controls, in the chat and in the list.
+- **A live widget can read through the admin's own tools.** `AdminAgentServer(widgets=WidgetMount(...))`
+  now adds this package's `shell.*` and `introspect.*` tools to the mount's `read_only_tools`, beside
+  the names you give. Before, saving a live widget over `query_model` was a `400` unless you named the
+  tool yourself. A tool is added because it is this package's own function, so a tool of yours that is
+  called `query_model` is not. With `TOOL_GUARD` on, a tool it holds for approval still does not refresh.
+- **`AdminWidgetPolicy` says who sees and writes saved widgets.** Return `AdminWidgetPolicy(cls)` from
+  your widget model's `widget_policy()`. A personal widget belongs to the person who saved it. All staff
+  see a shared one, and saving or deleting it takes the `share_<model name>` permission, which you declare
+  in the model's `Meta.permissions`. Until you grant it, only superusers share. Nobody shares a snapshot,
+  since it shows the saver's own data past every admin permission.
+- **A `[widgets]` extra** installs what saved widgets need: what draws a surface, and the step store a
+  widget is saved from.
+
+### Changed
+
+- **`order_by` a relation's name needs permission on the related model**, because Django sorts by that
+  model's own ordering, and on every model that ordering names. Order by the column, `author_id`, to sort
+  by the id. Where such an ordering holds a subquery, a condition or raw SQL, sorting by it is refused, for
+  superusers too. A foreign key as the last step of a path still reads, and so do a parent model's fields and
+  the annotations your `get_queryset` adds.
+- **A many-to-many field needs permission on the related model, and an admin there that shows every row**,
+  also as the last step of a path, where it gives the related ids. One with a `through` model of its own needs
+  the same of that model.
+- **The vendored web component is 0.45.0, up from 0.43.1.** It brings two files for saved widgets, which a
+  page loads only when it needs them, and a `NOTICE` for what they embed. The chat's files are built from
+  zod 4.6, which closes GHSA-mrhx-c7xc-m3w5: a large array that failed an event check could exhaust the
+  tab's memory. They grow by about 31 KB before compression.
+- **The floors are `django-ag-ui>=0.111.0` (the base dependency and the `[mcp]` extra) and
+  `django-spec-agents>=0.49.0`.** A save sent twice now makes one widget. `[mcp]` needs django-spec-mcp
+  0.20.0 through them.
+- **A project that compacts must change its settings before it installs `[widgets]`.** The extra brings
+  pydantic-ai-harness 0.81, where `max_messages`, `max_tokens` and `max_fraction` on a compaction strategy
+  raise a `TypeError` while the server is built. Move the limit to pydantic-ai's `CompactionThreshold`. See
+  [Upgrading a project that compacts](https://artui.github.io/django-admin-agent/saved-widgets/#upgrading-a-project-that-compacts).
+
 ### Documentation
 
+- **A Saved widgets page** covers what you add, who sees and may do what, and why not to register the
+  widget model in the admin.
+- **Installation** says to wait for the sidebar before calling `enableCharts(["tool"])` when `SAVED_WIDGETS`
+  is on, and **Admin wiring** lists the new context values.
 - **The README opens with what the package does and a recording of it.** The feature list follows the quick start.
 
 ## [0.73.0] — 2026-12-15
@@ -3278,7 +3363,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.73.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.74.0...HEAD
+[0.74.0]: https://github.com/Artui/django-admin-agent/compare/v0.73.0...v0.74.0
 [0.73.0]: https://github.com/Artui/django-admin-agent/compare/v0.72.0...v0.73.0
 [0.72.0]: https://github.com/Artui/django-admin-agent/compare/v0.71.0...v0.72.0
 [0.71.0]: https://github.com/Artui/django-admin-agent/compare/v0.70.0...v0.71.0

@@ -20,6 +20,8 @@ def test_defaults_when_setting_absent() -> None:
     assert "feedback" not in config.message_actions
     assert config.skills is None
     assert config.skill_editor is False
+    assert config.saved_widgets is False
+    assert config.saved_widgets_strings is None
     assert config.theme is None
     assert config.density is None
     assert config.placement is None
@@ -45,6 +47,8 @@ def test_defaults_when_setting_absent() -> None:
         "COLLAPSE_TO": "bar",
         "SKILLS": [{"name": "x", "title": "X", "prompt": "p"}],
         "SKILL_EDITOR": True,
+        "SAVED_WIDGETS": True,
+        "SAVED_WIDGETS_STRINGS": {"saveOpen": "Merken"},
         "THEME": "dark",
         "DENSITY": "compact",
         "PLACEMENT": "sidebar",
@@ -70,6 +74,8 @@ def test_reads_overrides() -> None:
     assert config.collapse_to == "bar"
     assert config.skills == [{"name": "x", "title": "X", "prompt": "p"}]
     assert config.skill_editor is True
+    assert config.saved_widgets is True
+    assert config.saved_widgets_strings == {"saveOpen": "Merken"}
     assert config.theme == "dark"
     assert config.density == "compact"
     assert config.placement == "sidebar"

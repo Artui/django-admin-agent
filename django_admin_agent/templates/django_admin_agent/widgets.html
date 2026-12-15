@@ -1,0 +1,12 @@
+{% load static %}
+{% if widgets_url %}
+<link rel="stylesheet" href="{% static 'django_admin_agent/admin_widgets.css' %}">
+<ag-ui-widgets
+  class="django-admin-agent-widgets"
+  data-widgets-url="{{ widgets_url }}"
+  {% if pinned %}pinned{% endif %}
+  {% if strings_json %}data-widgets-strings="{{ strings_json }}"{% endif %}
+  block-remote-images
+  data-csrf-token="{{ csrf_token }}"></ag-ui-widgets>
+<script type="module" src="{% static 'django_admin_agent/admin_widgets.js' %}"></script>
+{% endif %}

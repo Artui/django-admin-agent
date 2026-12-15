@@ -23,7 +23,7 @@ is gone from 0.59, with the `drf_mcp_server=` keyword it served.
 
 !!! info "Compatibility floor"
     Python 3.11+ (tested 3.11–3.14), Django 4.2 LTS+ (tested 4.2, 5.0, 5.1,
-    5.2, 6.0, 6.1), `django-ag-ui>=0.109.0` and `django-spec-agents>=0.48.0`.
+    5.2, 6.0, 6.1), `django-ag-ui>=0.111.0` and `django-spec-agents>=0.49.0`.
     Django Unfold 0.40+ is optional, and what `COLLAPSE_TO = "bar"` clears under it
     [depends on the version](unfold.md#what-each-version-did). Browsers: Chrome 123+, Firefox 120+ and
     Safari 17.5+, the first versions with `light-dark()`, which the sidebar's
@@ -201,7 +201,11 @@ and should not be edited. It is a file set rather than one file:
   (and yours can: `showHighlightOverlay`, `clickElement`, the `X_*_KEY` names);
 - `agents-web-components.chunks/`, the chunks both import, some of them only when a
   panel, the chart renderer or the upload tray is first used;
-- `agents-web-components.mcp-apps.bundle.js` and `sandbox-proxy.html`.
+- `agents-web-components.mcp-apps.bundle.js` and `sandbox-proxy.html`, the MCP Apps
+  view and its sandbox page;
+- `agents-web-components.a2ui.bundle.js` and
+  `agents-web-components.widget.bundle.js`, which draw and show
+  [saved widgets](saved-widgets.md). A page loads them only when it needs them.
 
 `collectstatic` serves the whole folder, so nothing changes for a project, but a
 static setup that copies named files by hand must copy the chunk folder too.
@@ -237,7 +241,9 @@ document.querySelector("ag-ui-chat#django-admin-agent").enableCharts(["tool"]);
 ```
 
 Run it any time after the page loads; it redraws charts already in the restored
-transcript.
+transcript. With [`SAVED_WIDGETS`](saved-widgets.md#a-script-of-yours-that-talks-to-the-sidebar)
+on, the sidebar is ready a little later, so wait for it first with
+`await customElements.whenDefined("ag-ui-chat")`.
 
 ### The place chip
 
