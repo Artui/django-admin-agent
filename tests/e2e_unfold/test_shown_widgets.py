@@ -1,0 +1,33 @@
+from __future__ import annotations
+
+import pytest
+from django.test import override_settings
+
+from tests.e2e.test_shown_widgets import (  # noqa: F401
+    LIST,
+    ON,
+    _no_refresh_is_held_back,
+    pytestmark,
+    test_a_listed_widget_is_refreshed_then_gone_with_the_token_in_the_session,
+    test_a_listed_widget_says_what_the_strings_setting_says,
+    test_a_viewer_who_lost_the_permission_never_gets_the_savers_value,
+    test_a_widget_saved_in_the_chat_is_listed_pinned_and_unpinned,
+    test_an_image_on_another_site_is_never_requested_by_a_widget,
+    test_only_a_page_with_the_list_fetches_its_files,
+    test_the_page_still_works_when_the_widget_entry_does_not_load,
+)
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@override_settings(DJANGO_ADMIN_AGENT=ON)
+def test_the_list_follows_unfolds_theme_on_a_page_without_the_sidebar(
+    scheme,  # noqa: ANN001
+    admin_page,  # noqa: ANN001
+    live_server,  # noqa: ANN001
+) -> None:
+    admin_page.emulate_media(color_scheme=scheme)
+    admin_page.goto(f"{live_server.url}/admin/")
+
+    drawn = admin_page.locator(LIST).evaluate("(list) => getComputedStyle(list).colorScheme")
+    assert (drawn == "dark") is (scheme == "dark")
+    assert admin_page.locator("ag-ui-chat").count() == 0
