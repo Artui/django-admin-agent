@@ -1,13 +1,17 @@
 from __future__ import annotations
 
+import html
+import json
+import re
 from pathlib import Path
 from typing import Any
 
 import pytest
 from django.conf import settings
 from django.contrib.auth.models import AnonymousUser, User
-from django.template import Context, Template
+from django.template import Context, Template, engines
 from django.test import Client, RequestFactory, override_settings
+from django.utils.translation import gettext_lazy
 
 from django_admin_agent.admin.build_sidebar_context import build_sidebar_context
 from django_admin_agent.templatetags.django_admin_agent import (
@@ -77,6 +81,48 @@ def test_tag_emits_customization_attributes() -> None:
     # data-strings carries the JSON table.
     assert "data-strings=" in rendered
     assert "Senden" in rendered
+
+
+@pytest.mark.parametrize(
+    ("urlconf", "options"),
+    [
+        ("tests.testapp.urls", {}),
+        ("tests.testapp.urls", {"SAVED_WIDGETS": True, "SAVED_WIDGETS_STRINGS": {"pin": "Merken"}}),
+        ("tests.admin.urls_widgets", {"SAVED_WIDGETS_STRINGS": {"pin": "Merken"}}),
+    ],
+)
+@override_settings(DJANGO_AG_UI={"A2UI": {"ENABLED": True}})
+def test_the_html_is_as_it_was_while_saving_is_not_offered(
+    urlconf: str, options: dict[str, Any]
+) -> None:
+    before = Path(__file__).resolve().parent.parent / "admin" / "sidebar_before_widgets.html"
+    with override_settings(ROOT_URLCONF=urlconf, DJANGO_ADMIN_AGENT=options):
+        expected = engines["django"].from_string(before.read_text()).render(build_sidebar_context())
+        assert _render() == expected
+
+
+@override_settings(
+    ROOT_URLCONF="tests.admin.urls_widgets",
+    DJANGO_ADMIN_AGENT={
+        "SAVED_WIDGETS": True,
+        "SAVED_WIDGETS_STRINGS": {"saveOpen": gettext_lazy('Keep "this"')},
+    },
+)
+def test_the_tag_offers_saving_with_its_words() -> None:
+    rendered = _render()
+    assert 'data-widgets-url="/admin-agent/widgets/"' in rendered
+    words = re.search(r' data-widgets-strings="([^"]*)"', rendered)
+    assert words is not None
+    assert json.loads(html.unescape(words[1])) == {"saveOpen": 'Keep "this"'}
+
+
+@override_settings(
+    ROOT_URLCONF="tests.admin.urls_widgets", DJANGO_ADMIN_AGENT={"SAVED_WIDGETS": True}
+)
+def test_the_tag_names_no_words_when_none_are_set() -> None:
+    rendered = _render()
+    assert "data-widgets-url=" in rendered
+    assert "data-widgets-strings" not in rendered
 
 
 @override_settings(ROOT_URLCONF="tests.testapp.two_sidebars_urls")

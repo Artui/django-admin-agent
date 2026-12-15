@@ -195,11 +195,92 @@ of the model's context window. See django-ag-ui's
 
 ## Turning it on
 
-There is no setting to turn on yet. The routes are served as soon as the mount has `widgets=`.
+The mount serves the routes as soon as it has `widgets=`. The sidebar offers to save only when you ask for
+it as well:
+
+```python title="settings.py"
+DJANGO_ADMIN_AGENT = {"SAVED_WIDGETS": True}
+```
+
+Both are needed. With the setting on and no `widgets=` on the mount, nothing changes. With `widgets=` and
+no setting, the sidebar's HTML is what it was, and the browser fetches nothing more.
+
+`DJANGO_AG_UI["A2UI"]` does not turn this on, and this does not turn on `A2UI`. With `SAVED_WIDGETS` on and
+`A2UI` off, you pay the cost below and the agent draws nothing.
+
+### What it costs
+
+- **Each admin page with the sidebar** loads one more script, 57 KB gzipped. The sidebar appears once it has
+  loaded. If it fails to load, the browser console says so and the chat works without drawings.
+- **Each chat request** carries the list of components the agent may draw with: 12,143 characters. The
+  agent reads at most 20,000 characters of what the page sends, the fields of the open form included.
+- **Each live save** asks a model. See [What you add](#what-you-add) to choose and limit it.
+
+A list page and a form of ordinary size fit. The whole came to 12,637 characters on the list of users and
+14,465 on the form of one user. A form of about 100 fields does not fit, and a form with many inline rows
+gets there soon. The agent then reads a list of components that is cut short, so it may draw badly or not
+at all on that page, and it is not told the name of the page. If you have such forms, raise the limit:
+
+```python title="settings.py"
+DJANGO_AG_UI = {"RUN_CONTEXT": {"MAX_CHARS": 40_000}}
+```
+
+### A script of yours that talks to the sidebar
+
+With the setting on, the sidebar is ready a little later. If your script calls it as the page loads, wait
+for it first:
+
+```js
+await customElements.whenDefined("ag-ui-chat");
+document.querySelector("ag-ui-chat#django-admin-agent").enableCharts(["tool"]);
+```
 
 ## Saving from the sidebar
 
-The sidebar does not offer to save a widget yet.
+Each surface the agent draws has a **Save as a widget** button under it. It asks for a title, who can see
+the widget, and whether it keeps up to date or stays as it is now. It offers only what the
+[policy](#who-sees-and-may-do-what) allows that person.
+
+`SAVED_WIDGETS_STRINGS` changes the words. Name only those you want to replace:
+
+```python title="settings.py"
+from django.utils.translation import gettext_lazy as _
+
+DJANGO_ADMIN_AGENT = {
+    "SAVED_WIDGETS": True,
+    "SAVED_WIDGETS_STRINGS": {"saveOpen": _("Keep this"), "savePersonal": _("Just me")},
+}
+```
+
+The keys are those of the component's
+[`A2uiStrings`](https://artui.github.io/agents-web-components/server-pushed-ui/#saving-a-surface-as-a-widget).
+A key it does not know is ignored.
+
+### After a reload
+
+Without a `conversation_store=`, the browser tab keeps the conversation. A reload shows the drawing again,
+and it can still be saved.
+
+With a `conversation_store=`, a reload brings back the messages and **not the drawings**, so save a drawing
+before you leave the page. The store keeps what the model said and read, and a drawing is neither. To bring
+drawings back, pass a `thread_activity_source=` to the mount, as django-ag-ui does for
+[charts](https://artui.github.io/django-ag-ui/charts/#putting-a-pushed-chart-back-on-reload). A drawing
+brought back that way can be saved too.
+
+### Images from other sites
+
+A drawn image from another site is not loaded. The address of an image can carry data, and text that
+someone planted in a record can tell the agent to draw one. Loading it would send that data away with no
+click. Images from the admin's own address still load, and you cannot turn this off.
+
+It does not cover:
+
+- **A redirect or an image proxy on your own site.** The address is yours, so the browser asks for it.
+  If it fetches whatever it is given, the data still leaves.
+- **Links.** They go where the agent says, but only when a person clicks.
+
+A `Content-Security-Policy` with an `img-src` of the sites you trust covers the whole page, redirects
+included. It does not cover an image proxy, since your own server makes that request.
 
 ## Showing widgets on an admin page
 
