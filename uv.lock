@@ -8,6 +8,15 @@ resolution-markers = [
 ]
 
 [[package]]
+name = "ag-ui-a2ui-toolkit"
+version = "0.0.6"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/7b/fd/31d73e2b31dd82c3c8104a3699023b9be06af580cffcc8ce7ae28bb56362/ag_ui_a2ui_toolkit-0.0.6.tar.gz", hash = "sha256:063576165d92149957e1b9cf17626b6feff0b9d758d4cf9fdebc81fa3f5be746", size = 19329, upload-time = "2026-11-02T19:58:59.686Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6e/22/5ee5d58ae73bd25963c28e59e577186ae0be5dc540451d1280ecce6016ab/ag_ui_a2ui_toolkit-0.0.6-py3-none-any.whl", hash = "sha256:c4730b485f322b50cae40861cb2cf2ed617258917ffcb1c0d2a1d5f434c8d371", size = 21670, upload-time = "2026-11-02T19:58:58.829Z" },
+]
+
+[[package]]
 name = "ag-ui-protocol"
 version = "1.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -418,10 +427,13 @@ dependencies = [
 mcp = [
     { name = "django-ag-ui", extra = ["mcp"] },
 ]
+widgets = [
+    { name = "django-ag-ui", extra = ["a2ui", "harness"] },
+]
 
 [package.dev-dependencies]
 dev = [
-    { name = "django-ag-ui", extra = ["mcp", "specs"] },
+    { name = "django-ag-ui", extra = ["a2ui", "harness", "mcp", "specs"] },
     { name = "django-stubs" },
     { name = "flake8-tidy-imports" },
     { name = "httpx" },
@@ -449,15 +461,16 @@ e2e = [
 [package.metadata]
 requires-dist = [
     { name = "django", specifier = ">=4.2" },
-    { name = "django-ag-ui", specifier = ">=0.109.0" },
-    { name = "django-ag-ui", extras = ["mcp"], marker = "extra == 'mcp'", specifier = ">=0.109.0" },
-    { name = "django-spec-agents", specifier = ">=0.48.0" },
+    { name = "django-ag-ui", specifier = ">=0.111.0" },
+    { name = "django-ag-ui", extras = ["a2ui", "harness"], marker = "extra == 'widgets'", specifier = ">=0.111.0" },
+    { name = "django-ag-ui", extras = ["mcp"], marker = "extra == 'mcp'", specifier = ">=0.111.0" },
+    { name = "django-spec-agents", specifier = ">=0.49.0" },
 ]
-provides-extras = ["mcp"]
+provides-extras = ["mcp", "widgets"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "django-ag-ui", extras = ["specs", "mcp"] },
+    { name = "django-ag-ui", extras = ["specs", "mcp", "a2ui", "harness"] },
     { name = "django-stubs", specifier = ">=5.0" },
     { name = "flake8-tidy-imports", specifier = ">=4.12.0" },
     { name = "httpx", specifier = ">=0.27" },
@@ -483,7 +496,7 @@ e2e = [
 
 [[package]]
 name = "django-ag-ui"
-version = "0.109.0"
+version = "0.111.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "ag-ui-protocol" },
@@ -492,12 +505,18 @@ dependencies = [
     { name = "django-spec-agents" },
     { name = "pydantic-ai-slim", extra = ["ag-ui"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/30/a1/9ed98f6be3bea9b83f31d2e8ee16414481847baf99d293e0691a9873dbab/django_ag_ui-0.109.0.tar.gz", hash = "sha256:7e919d5b3bc5aabd23616ae03f41abbccbb99c2af624430d914910d3734cc482", size = 1048121, upload-time = "2026-12-14T15:20:38.042Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/30/ae/cf7b9cb1c14963b629732e6a4550cf10686e2768d77c80116187b4431032/django_ag_ui-0.111.0.tar.gz", hash = "sha256:0dcd9ac74c99554574173f32459cae9ccd7ae0da04151ce025f566b7e308ebea", size = 1180641, upload-time = "2026-12-15T14:24:14.219Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3d/0d/3bc447d88949e34c085e672770a2bd121401414822a3ac89e415955a2497/django_ag_ui-0.109.0-py3-none-any.whl", hash = "sha256:a653fe09aea04403ac9dac9cea4bd6bfe5206bb4ab6d4fc075dfb4892c731725", size = 277927, upload-time = "2026-12-14T15:20:36.656Z" },
+    { url = "https://files.pythonhosted.org/packages/87/63/6cdccfaa126f0831e6f5e1a6b63edc4517680be42e672c2622e55316f980/django_ag_ui-0.111.0-py3-none-any.whl", hash = "sha256:04fc1f655e69734a0b858e54f6203dca5b7f3088c7931ade9b9586a503ca5ffc", size = 289118, upload-time = "2026-12-15T14:24:12.804Z" },
 ]
 
 [package.optional-dependencies]
+a2ui = [
+    { name = "ag-ui-a2ui-toolkit" },
+]
+harness = [
+    { name = "pydantic-ai-harness" },
+]
 mcp = [
     { name = "django-spec-agents", extra = ["mcp"] },
 ]
@@ -521,7 +540,7 @@ wheels = [
 
 [[package]]
 name = "django-spec-agents"
-version = "0.48.0"
+version = "0.49.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -531,9 +550,9 @@ dependencies = [
     { name = "pydantic-ai-slim" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c5/ee/f22b696ba87040eb486b9379d8894da9674fef9325f8f110f807fbe37f47/django_spec_agents-0.48.0.tar.gz", hash = "sha256:111d1f203d2c1a543f963aa77e5f1ec3e7984b9b8c2cd00c21bf293304b80cb9", size = 1115790, upload-time = "2026-12-14T12:23:39.66Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/bf/36/4eeeb71a2acc8d08fb6fa58bfca7817b5c0909583f8f242a0493653011dd/django_spec_agents-0.49.0.tar.gz", hash = "sha256:4e4d78a4e0d0af24cf0284bf8859cc86e4b47c4492e134fb2582e90bbef0e93c", size = 1139879, upload-time = "2026-12-15T10:21:08.236Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f6/ce/829067c371371b40849d90131e4cd69ad18a77c1e9eef5c9f3ae41fe13b6/django_spec_agents-0.48.0-py3-none-any.whl", hash = "sha256:566ba0dff30a5c369b297b85de578625d7101ccb39a0d0381fdd15bcf5abedfe", size = 429560, upload-time = "2026-12-14T12:23:38.034Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/0f/f540e670e67adef2a7b7001adbd20d753190dd9b204ee0767fdaf578189d/django_spec_agents-0.49.0-py3-none-any.whl", hash = "sha256:6bef6fb7e8001dff51193c64c9d37421272bc1adbfc30b6a6ad38330b27c8b66", size = 435410, upload-time = "2026-12-15T10:21:06.786Z" },
 ]
 
 [package.optional-dependencies]
@@ -547,15 +566,15 @@ specs = [
 
 [[package]]
 name = "django-spec-mcp"
-version = "0.19.0"
+version = "0.21.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
     { name = "django-service-specs" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/23/93/7d1f41886e66e406105408a96ee2f142996360cf0d4d295ef5d3aaafdb07/django_spec_mcp-0.19.0.tar.gz", hash = "sha256:1b559336364a6a18ad4b238765407e6bcf8ab8bcf1aa330cd3884061b8c5b7e8", size = 856794, upload-time = "2026-12-02T05:41:39.839Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/47/08/809f508ffb8512a7b7933ec9af406a74018184eadb274b2802cc05ee42c4/django_spec_mcp-0.21.0.tar.gz", hash = "sha256:c5eee2d9f69a68093cbc0f7eab7b6055d0e83d1ec119fabaead3d64b29f2ae68", size = 919640, upload-time = "2026-12-15T09:10:28.925Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d4/d2/b43d06701fc2bd04ac2415d02e956fd691ef1cba33773450fa2ae9735f6e/django_spec_mcp-0.19.0-py3-none-any.whl", hash = "sha256:7c3f6b475819e0aaf6233e716b091ad87eb3d37df14988e54310802b291b484b", size = 314638, upload-time = "2026-12-02T05:41:38.323Z" },
+    { url = "https://files.pythonhosted.org/packages/53/58/790ca24d5e78c16518f7a0f868dc317c0e4a1522879ca8d4265afa866e0e/django_spec_mcp-0.21.0-py3-none-any.whl", hash = "sha256:7c42e71193a4dced82bd064efd8edc92c2a19bfa7eaab0f920267c250ace6e45", size = 325694, upload-time = "2026-12-15T09:10:27.533Z" },
 ]
 
 [[package]]
@@ -654,15 +673,15 @@ wheels = [
 
 [[package]]
 name = "genai-prices"
-version = "0.2.5"
+version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx2" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c9/57/d35f58ac166442f4dd63cf6ace63445fd5bd46eb170241cebd5437b719e6/genai_prices-0.2.5.tar.gz", hash = "sha256:7e3ee897a16a39a1ac1cff328a3f9d839412f6f619028821dcb45b84338f5d3a", size = 166210, upload-time = "2026-11-19T17:55:07.367Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7f/ff/cb9d1191d6e24e854cc61e752f53f30613895c6d5a312712808694331fce/genai_prices-0.3.0.tar.gz", hash = "sha256:3ddd90d9bbccc0afd190eccc95056a872005d3b3544ecd2f4f278ee0859867f6", size = 178475, upload-time = "2026-12-04T11:34:09.822Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ef/b7/b72d69ed599146e2a7ca1f484cda17878810205b9ce28fbf5c7a30138fee/genai_prices-0.2.5-py3-none-any.whl", hash = "sha256:864883e3b52031840b8240283c0a3b4ba22315b588e7fe2876025e38194179fc", size = 175874, upload-time = "2026-11-19T17:55:06.117Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/54/a879a39549ff9a835110bd5ee8d8b4efa89f62be22ecde652c63ee2019ff/genai_prices-0.3.0-py3-none-any.whl", hash = "sha256:f0a70d1116f6ec0df62986daa6f0323ba72e0f7cd6fb6877d9f08855df39475e", size = 188420, upload-time = "2026-12-04T11:34:08.404Z" },
 ]
 
 [[package]]
@@ -1296,8 +1315,22 @@ wheels = [
 ]
 
 [[package]]
+name = "pydantic-ai-harness"
+version = "0.81.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "genai-prices" },
+    { name = "httpx2" },
+    { name = "pydantic-ai-slim" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7a/59/b0dcc0bff0579ad9c6a709f4e77c99e9070ac56fce56ec31e7e878c8c86e/pydantic_ai_harness-0.81.0.tar.gz", hash = "sha256:900302acceb5e540fd045470c004449c0597df86546d9c25e456461fb3ec3abc", size = 2341610, upload-time = "2026-12-11T20:50:54.936Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ed/46/5d08e8b8cb4cce6d19d24b0cad18059336fa2a8f2b2dee9d44afe12ca709/pydantic_ai_harness-0.81.0-py3-none-any.whl", hash = "sha256:00e5a1fff445a175524c8e6983e7ffd4813ea7b6e17c0953d5775f7c6a57565a", size = 2791398, upload-time = "2026-12-11T20:50:40.124Z" },
+]
+
+[[package]]
 name = "pydantic-ai-slim"
-version = "2.73.0"
+version = "2.81.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -1307,11 +1340,12 @@ dependencies = [
     { name = "opentelemetry-api" },
     { name = "pydantic" },
     { name = "pydantic-graph" },
+    { name = "truststore", marker = "sys_platform != 'emscripten'" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bc/14/1fe215f99c27d0387344ab1acb03f628f2537d1295d3e8bd8bc91806b0e6/pydantic_ai_slim-2.73.0.tar.gz", hash = "sha256:9b57cde8b7f4245a6eb3fd28276ce0dd5ec0edee04f802a7efcdf23f2919d89e", size = 2727623, upload-time = "2026-11-24T07:07:43.82Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8c/3a/5440ef765812e34703e7d0fbd857bf1a36a584e492ff14456f7209c10a3d/pydantic_ai_slim-2.81.0.tar.gz", hash = "sha256:da82c6cf9692ca26893df0e2ac34bf6d78817a8c2c0c4d7ae8986d9acd94732e", size = 3255095, upload-time = "2026-12-11T20:50:58.247Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ec/81/5dd76aa7574bd332cbac4cad4499b5ecab98b66a200b83a646a572246559/pydantic_ai_slim-2.73.0-py3-none-any.whl", hash = "sha256:8b0b362648130b4a607fcc2b0ef994ac12a9a9311dd025c3cca686db4325bc39", size = 3129357, upload-time = "2026-11-24T07:07:33.497Z" },
+    { url = "https://files.pythonhosted.org/packages/30/66/2e006e8f384d9f81498b57ff3a209d46d664a98ae43ff7e774212b850189/pydantic_ai_slim-2.81.0-py3-none-any.whl", hash = "sha256:986c1049df24ea0a7719c7f8bd3c8c63b8e2e4fc9cfe4dfa1258e5c8e71b7a73", size = 3715449, upload-time = "2026-12-11T20:50:45.022Z" },
 ]
 
 [package.optional-dependencies]
@@ -1458,7 +1492,7 @@ wheels = [
 
 [[package]]
 name = "pydantic-graph"
-version = "2.73.0"
+version = "2.81.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -1466,9 +1500,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a7/85/671d9e63386149df1f844e20d96d1a9199db9c267e048b485cbbc9e97330/pydantic_graph-2.73.0.tar.gz", hash = "sha256:aec93898bd52090f44f7a5ed814a4b970f9ba58dfb7ff7559da09617d3d339e1", size = 47716, upload-time = "2026-11-24T07:07:46.935Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cd/60/c3617df3946a4fc553b08bb7e68162113ac42793658068e4f00c1bfcb8fa/pydantic_graph-2.81.0.tar.gz", hash = "sha256:2e4381ff90de47d046d1796ff1a9affa596661a46358abf194f5227b928f38cd", size = 49021, upload-time = "2026-12-11T20:51:02.351Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b7/55/eb583d1c8e41aee1d0a491ed91fb3381c7a5fc8350cef4fd513bee478cc2/pydantic_graph-2.73.0-py3-none-any.whl", hash = "sha256:e7639ed9be7d3865d04bacee53fc6d530c8587772b1dc0692ca36df337b4f77b", size = 54879, upload-time = "2026-11-24T07:07:37.476Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/ba/cdf1d790a246b2eaeb196b355224029a16359ac2971f153b647d8f723ee4/pydantic_graph-2.81.0-py3-none-any.whl", hash = "sha256:97c0ef8675180819065420d54cf9902788774da7da446f1652f615e43933e3e0", size = 56146, upload-time = "2026-12-11T20:50:50.16Z" },
 ]
 
 [[package]]

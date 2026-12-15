@@ -10,6 +10,7 @@ _PYPROJECT = _ROOT / "pyproject.toml"
 _PACKAGES = [
     "django-ag-ui",
     "django-ag-ui[mcp]",
+    "django-ag-ui[a2ui,harness]",
     "django-spec-agents",
 ]
 
