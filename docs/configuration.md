@@ -634,22 +634,29 @@ sub-view isn't mounted** and the drawer falls back to the client's per-tab
 
 When a **step store** is configured, `AdminAgentServer` also mounts an
 owner-scoped run index at `<prefix>runs/` beside `resume/<run_id>/` and
-`fork/<run_id>/`, and the sidebar passes its URL to the Web Component as
-`data-runs-url` — so the sidebar header gains a ⭯ *Continue a run* panel.
+`fork/<run_id>/`. With a **conversation store** configured as well, the sidebar
+passes the index's URL to the Web Component as `data-runs-url`, and its header
+gains a ⭯ *Continue a run* panel.
 With `THEME_TOGGLE` on as well the header holds six controls, and from web
 component 0.11.0 the theme toggle and *Continue a run* move into its More menu
 (the three dots), even on a wide panel.
 
 A run that stopped part-way (a crash, a closed tab) can then be picked up from
 its last server-side checkpoint rather than restarted: type the next turn, then
-**Resume** to carry on or **Fork** to branch without touching the original. Only
-runs the server marks continuable are offered — one that never reached a
-provider-valid boundary has no snapshot to seed from.
+**Resume** to carry on or **Fork** to branch without touching the original.
+**Resume** is offered only on the newest run of the conversation on screen, and
+**Fork** opens a conversation of its own. Only runs the server marks continuable
+are offered — one that never reached a provider-valid boundary has no snapshot to
+seed from.
 
 ```python title="urls.py"
+from django_spec_agents import DjangoSessionConversationStore
 from django_spec_agents.contrib.store.default_step_store import DefaultStepStore
 
-AdminAgentServer(step_store=DefaultStepStore)
+AdminAgentServer(
+    step_store=DefaultStepStore,
+    conversation_store=DjangoSessionConversationStore(),
+)
 ```
 
 `DefaultStepStore`'s constructor *is* the `request -> StepStore` factory the
@@ -657,11 +664,10 @@ capability needs, so pass the class itself. Requires django-ag-ui's `[harness]`
 extra. **Without a step store the sub-views aren't mounted** and no panel
 appears.
 
-The sidebar passes `data-runs-url` only when `data-threads-url` is set too, which
-takes a `conversation_store` (see above). The component asks for both: a fork opens
-a conversation of its own, and without the thread index it shows, and later sends,
-only what was said since the fork. A step store with no conversation store keeps
-`resume/` and `fork/` mounted, and the panel stays off.
+**Without a conversation store no panel appears either**, though `resume/` and
+`fork/` stay mounted. The component reads a fork's earlier turns from the thread
+index, which takes a `conversation_store` (see above): without it, the fork shows,
+and later sends, only what was said since the fork.
 
 ### Delegated tasks
 

@@ -40,7 +40,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   upgrade, and `agent_store_prune_snapshots` (with `--dry-run`) deletes the ones earlier releases
   left. `jsonata-python` is a new dependency of django-spec-agents, installed with it. A
   `conversation_store` that is not the default one is unaffected: the `ConversationStore`
-  protocol and `ModelConversationStore` are unchanged.
+  protocol and `ModelConversationStore` are unchanged. Back up and read
+  [Upgrading to 0.46](https://artui.github.io/django-spec-agents/storage/#upgrading-to-046) first:
+  the copy needs room for a second copy of the transcripts, and 0013 stops on a malformed row.
 - **Every other change in django-ag-ui 0.101.0 to 0.109.0 and django-spec-agents 0.39.0 to
   0.48.0 asks something of a host only through a feature it opts into, or through one of these.**
   - Two mounts over one `StoredConversation` table that admit the same user listed each other's
