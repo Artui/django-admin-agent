@@ -25,6 +25,8 @@ navigate, and the two attachment paths.
 | `skills` | `build_skills()`: `DJANGO_ADMIN_AGENT["SKILLS"]`, else the built-ins | The skill catalog (chips + `/`-command palette), embedded as a `json_script`. See [Configuration → Skills](configuration.md#skills). |
 | `skills_url` | `reverse("<namespace>:skills")` (or `None`) | URL of the stored-skill catalog, rendered as `data-skills-url`; the palette merges it under the embedded catalog. `None` when the mount has no `skill_policy` or skill registry. See [Configuration → Stored skills](configuration.md#stored-skills). |
 | `skill_editor_url` | `reverse("<namespace>:skill_editor")` with `DJANGO_ADMIN_AGENT["SKILL_EDITOR"]` (or `None`) | URL of the stored-skill editor, rendered as `data-skill-editor-url` with `data-skill-editor-button`. `None` unless the setting is on and the mount serves the editor. |
+| `widgets_url` | `reverse("<namespace>:widgets")` with `DJANGO_ADMIN_AGENT["SAVED_WIDGETS"]` (or `None`) | URL of the saved widgets, rendered as `data-widgets-url`; each surface the agent draws then gets its save button. `None` unless the setting is on and the mount has `widgets=`. See [Saved widgets](saved-widgets.md#turning-it-on). |
+| `widgets_strings_json` | `DJANGO_ADMIN_AGENT["SAVED_WIDGETS_STRINGS"]` (or `None`) | Words of the saved-widget controls serialized to JSON for the `data-widgets-strings` attribute, rendered only when set and `widgets_url` is. |
 | `tools_url` | `reverse("<namespace>:tools")` (or `None`) | URL of the server-tool label catalog, rendered as `data-tools-url`; the component fetches it to label server-tool cards. `None` when the server wasn't mounted. |
 | `threads_url` | `reverse("<namespace>:threads")` (or `None`) | URL of the owner-scoped thread index, rendered as `data-threads-url`; the component's history drawer fetches it. `None` when no conversation store is configured (the sub-view is unmounted). |
 | `runs_url` | `reverse("<namespace>:runs")` when `threads_url` is set (or `None`) | URL of the owner-scoped run index, rendered as `data-runs-url`; the checkpoint panel fetches it. `None` when no step store is configured, and also when `threads_url` is `None`: the component asks a host that sets the runs URL to set the threads URL as well. |
@@ -158,6 +160,23 @@ carries the route manifest, and `build_route_map()` walks the admin registry
 without filtering by permission — so it names every registered model and its
 admin URL. A host rendering unconditionally used to publish that on its login
 page.
+
+## The list of saved widgets
+
+`{% django_admin_agent_widgets %}` is a tag of its own, for any admin page. It renders
+`templates/django_admin_agent/widgets.html`: an `<ag-ui-widgets>` element, its stylesheet
+(`admin_widgets.css`) and its bootstrap (`admin_widgets.js`). None of them is on a page
+without the tag, and the sidebar's files are not needed on a page with it.
+
+`build_widgets_context()` decides whether there is anything to render. It asks the
+question the mount's own gate asks, an active staff user, and then for the same
+`widgets_url` as the sidebar. Unlike the sidebar's tag, this one renders nothing when the
+context has no `request`.
+
+The element gets `data-widgets-url`, `pinned`, `block-remote-images`, `data-csrf-token`
+and, when set, `data-widgets-strings`. The bootstrap defines the element from the vendored
+widget entry and hands it the words. See
+[Showing widgets on an admin page](saved-widgets.md#showing-widgets-on-an-admin-page).
 
 ## Unfold compatibility shim
 

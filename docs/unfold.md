@@ -34,6 +34,25 @@ list and change form override the `footer` block, so that block does not reach
 them either. Measured on Unfold 0.110.1. The include's path is that version's;
 0.40.0 has no such template.
 
+## Showing saved widgets
+
+The [list of saved widgets](saved-widgets.md#showing-widgets-on-an-admin-page) goes on Unfold's home page
+with this template:
+
+```django title="templates/admin/index.html"
+{% extends "admin/index.html" %}
+{% load django_admin_agent %}
+
+{% block content %}
+{% django_admin_agent_widgets %}
+{{ block.super }}
+{% endblock %}
+```
+
+It renders on Unfold 0.40.0, 0.81.0 and 0.110.1. The home page has no sidebar with the mount above, and the
+list does not need one. The template that lists every widget on
+[the page of one app](saved-widgets.md#where-a-person-pins-a-widget) is the same under Unfold.
+
 ## Why one driver covers both
 
 Unfold preserves Django's structural DOM contracts, which is exactly what the
@@ -72,6 +91,10 @@ admin's `--primary`, `--link-fg` and `--font-family-primary`. Unfold defines non
 of the three, so under Unfold the panel keeps the component's own Quiet colours
 and font. To give it Unfold's, set the tokens on the element in your own CSS; see
 [Configuration → Colours](configuration.md#colours).
+
+The list of saved widgets keeps the component's own accent too. It takes the page's font, and follows
+Unfold's light and dark theme, as measured on 0.110.1. Its dark cards have the page's background there. On
+0.40.0 to 0.60.0, which write their colours another way, they have the component's own dark one.
 
 ## The bottom bar under Unfold
 
@@ -153,6 +176,6 @@ things, that:
 
 `tests/e2e_unfold/` runs the Unfold version `uv.lock` resolves from the `e2e`
 dependency group, which is 0.110.1 from Python 3.12 and 0.91.0 on Python 3.11, and
-covers the bottom bar only. No browser test exercises the shim's tab
+covers the bottom bar, the errors of a failed save and the list of saved widgets. No browser test exercises the shim's tab
 activation or its Go button. `make test-e2e` requires a browser (Playwright) and is
 excluded from the default `make test`.
