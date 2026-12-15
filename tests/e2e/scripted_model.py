@@ -22,7 +22,7 @@ from pydantic_ai.models.function import (
 from tests.e2e.chart_tool import CHART_REPLY
 
 _AUTHOR_ARGS = '{"app_label": "testapp", "model": "Author"}'
-_MISSING_MODEL_ARGS = '{"app_label": "testapp", "model": "Widget"}'
+_MISSING_MODEL_ARGS = '{"app_label": "testapp", "model": "Gadget"}'
 _OBJECT_PK_ARGS = '{"app_label": "testapp", "model": "Author", "pk": {"id": 1}}'
 
 
