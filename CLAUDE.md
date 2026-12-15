@@ -47,8 +47,12 @@ a **build artefact**, not hand-written — it is esbuild's minified output from
 Since 0.39.0 it is a file set: the chat entry (`AgUiChat`, `defineChat` only), the
 root file `agents-web-components.root.bundle.js` (every other export the host
 scripts import, and the version string), and the `agents-web-components.chunks/`
-folder both import, whose names change with each release. Every file has its
-`sourceMappingURL` line stripped, or `ManifestStaticFilesStorage`'s collectstatic
+folder both import, whose names change with each release. Three more self-contained
+entries ship beside them: `agents-web-components.mcp-apps.bundle.js` (with
+`sandbox-proxy.html`), which `admin_agent.js` imports, and
+`agents-web-components.a2ui.bundle.js` and `agents-web-components.widget.bundle.js`,
+which are vendored and not loaded until a host script imports them.
+Every file has its `sourceMappingURL` line stripped, or `ManifestStaticFilesStorage`'s collectstatic
 fails on the missing map; `tests/test_vendored_collectstatic.py` holds that.
 
 The bundle is **version-pinned** in the `Makefile` (`WEB_COMPONENT_VERSION`) and

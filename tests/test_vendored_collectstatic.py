@@ -14,6 +14,13 @@ from django.test import override_settings
 _STATIC = Path(__file__).resolve().parent.parent / "django_admin_agent" / "static"
 _VENDOR = "django_admin_agent"
 _CHUNKS = f"{_VENDOR}/agents-web-components.chunks"
+_ENTRY_NAMES = (
+    "agents-web-components.bundle.js",
+    "agents-web-components.root.bundle.js",
+    "agents-web-components.mcp-apps.bundle.js",
+    "agents-web-components.a2ui.bundle.js",
+    "agents-web-components.widget.bundle.js",
+)
 _SPECIFIER = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\.{1,2}/[^"']+)["']""")
 
 
@@ -53,7 +60,7 @@ def test_the_vendored_file_set_collects_under_the_manifest_storage(
     collected = {name.rsplit("/", 1)[1] for name in paths if name.startswith(f"{_CHUNKS}/")}
     assert chunks
     assert collected == chunks
-    for name in ("agents-web-components.bundle.js", "agents-web-components.root.bundle.js"):
+    for name in _ENTRY_NAMES:
         assert f"{_VENDOR}/{name}" in paths
 
 
@@ -61,7 +68,9 @@ def test_every_module_import_names_a_hashed_file_when_imports_are_rewritten(
     tmp_path: Path,
 ) -> None:
     """One URL per module, or the page holds two instances of a shared chunk."""
-    hashed = set(_collect(_STATIC, tmp_path, "module-imports").values())
+    paths = _collect(_STATIC, tmp_path, "module-imports")
+    assert {f"{_VENDOR}/{name}" for name in _ENTRY_NAMES} <= set(paths)
+    hashed = set(paths.values())
     unhashed = []
     for name in sorted(n for n in hashed if n.startswith(_VENDOR) and n.endswith(".js")):
         base = posixpath.dirname(name)
