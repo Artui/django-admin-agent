@@ -216,7 +216,7 @@ no setting, the sidebar's HTML is what it was, and the browser fetches nothing m
   agent reads at most 20,000 characters of what the page sends, the fields of the open form included.
 - **Each live save** asks a model. See [What you add](#what-you-add) to choose and limit it.
 
-A list page and a form of ordinary size fit. The whole came to 12,637 characters on the list of users and
+A list page and a form of ordinary size fit. The whole came to 12,645 characters on the list of users and
 14,465 on the form of one user. A form of about 100 fields does not fit, and a form with many inline rows
 gets there soon. The agent then reads a list of components that is cut short, so it may draw badly or not
 at all on that page, and it is not told the name of the page. If you have such forms, raise the limit:
