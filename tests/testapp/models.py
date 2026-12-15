@@ -3,6 +3,10 @@ from __future__ import annotations
 from django.conf import settings
 from django.db import models
 from django_spec_agents.skills import AbstractSkill, SkillPolicy
+from django_spec_agents.widgets.abstract_widget import AbstractWidget
+from django_spec_agents.widgets.abstract_widget_pin import AbstractWidgetPin
+
+from django_admin_agent.widgets.admin_widget_policy import AdminWidgetPolicy
 
 
 class Author(models.Model):
@@ -41,3 +45,20 @@ class Skill(AbstractSkill):
         from tests.testapp.skill_policy import TestSkillPolicy
 
         return TestSkillPolicy()
+
+
+class Widget(AbstractWidget):
+    class Meta:
+        app_label = "testapp"
+        permissions = [("share_widget", "Can share widgets")]
+
+    @classmethod
+    def widget_policy(cls) -> AdminWidgetPolicy[Widget]:
+        return AdminWidgetPolicy(cls)
+
+
+class WidgetPin(AbstractWidgetPin):
+    widget = models.ForeignKey(Widget, on_delete=models.CASCADE)
+
+    class Meta(AbstractWidgetPin.Meta):
+        app_label = "testapp"

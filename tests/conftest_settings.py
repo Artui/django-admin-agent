@@ -13,6 +13,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.staticfiles",
     "django_admin_agent",
+    # The tables of the step store a saved widget is read from.
+    "django_spec_agents.contrib.store",
     "tests.testapp",
 ]
 

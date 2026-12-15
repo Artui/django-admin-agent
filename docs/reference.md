@@ -40,6 +40,12 @@ that establish who that is and what they may read — see
 
 ::: django_admin_agent.tools.utils.resolve_model
 
+## Saved widgets
+
+See [Saved widgets](saved-widgets.md) for the models and the mount it goes with.
+
+::: django_admin_agent.widgets.admin_widget_policy.AdminWidgetPolicy
+
 ## Settings
 
 ::: django_admin_agent.conf.AdminAgentSettings
