@@ -12,7 +12,11 @@ _BUNDLE = _STATIC / "agents-web-components.bundle.js"
 _ROOT_BUNDLE = _STATIC / "agents-web-components.root.bundle.js"
 _CHUNKS = _STATIC / "agents-web-components.chunks"
 _MCP_APPS = _STATIC / "agents-web-components.mcp-apps.bundle.js"
+_A2UI = _STATIC / "agents-web-components.a2ui.bundle.js"
+_WIDGET = _STATIC / "agents-web-components.widget.bundle.js"
 _PROXY = _STATIC / "sandbox-proxy.html"
+_ENTRIES = [_BUNDLE, _ROOT_BUNDLE, _MCP_APPS, _A2UI, _WIDGET]
+_RELATIVE_IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\.{1,2}/[^"']+)["']""")
 
 
 def _pinned_version() -> str:
@@ -85,25 +89,60 @@ def test_the_mcp_apps_entry_is_vendored_and_exports_its_register() -> None:
     assert "as registerMcpApps}" in _MCP_APPS.read_text()
 
 
+def test_the_a2ui_entry_is_vendored_and_exports_its_register() -> None:
+    assert "as registerA2ui}" in _A2UI.read_text()
+
+
+def test_the_widget_entry_is_vendored_and_exports_its_elements() -> None:
+    wanted = {"AgUiWidget", "AgUiWidgets", "defineWidget", "defineWidgets"}
+    assert wanted <= _exports(_WIDGET)
+
+
+@pytest.mark.parametrize("entry", [_A2UI, _WIDGET], ids=lambda entry: entry.name)
+def test_a_self_contained_entry_is_substantial(entry: Path) -> None:
+    # A truncated copy would still satisfy a filename check.
+    assert entry.stat().st_size > 100_000
+
+
+@pytest.mark.parametrize(
+    ("entry", "marker"), [(_A2UI, "blockRemoteImages"), (_WIDGET, "block-remote-images")]
+)
+def test_the_new_entries_carry_the_option_their_pin_added(entry: Path, marker: str) -> None:
+    # Neither file names its version, so the remote-image option, new in 0.45.0, ties it.
+    assert marker in entry.read_text()
+
+
+@pytest.mark.parametrize("entry", _ENTRIES, ids=lambda entry: entry.name)
+def test_no_vendored_entry_names_its_source_map(entry: Path) -> None:
+    assert "sourceMappingURL" not in entry.read_text()
+
+
 def test_the_sandbox_proxy_page_is_vendored() -> None:
     assert "sandbox-proxy-ready" in _PROXY.read_text()
 
 
-@pytest.mark.parametrize("dest", ["ROOT_DEST", "CHUNKS_DEST", "MCP_APPS_DEST", "PROXY_DEST"])
+@pytest.mark.parametrize(
+    "dest", ["ROOT_DEST", "CHUNKS_DEST", "MCP_APPS_DEST", "A2UI_DEST", "WIDGET_DEST", "PROXY_DEST"]
+)
 def test_every_vendored_file_is_written_and_verified(dest: str) -> None:
     assert f"$({dest})" in _recipe("vendor-bundle-release")
     assert f"$({dest})" in _recipe("vendor-bundle-verify")
 
 
 def test_every_chunk_the_entries_import_is_vendored() -> None:
-    entries = (_BUNDLE, _ROOT_BUNDLE)
     imported = {
         name
-        for entry in entries
+        for entry in _ENTRIES
         for name in re.findall(r"\./agents-web-components\.chunks/([\w.-]+\.js)", entry.read_text())
     }
     assert imported
     assert imported <= {chunk.name for chunk in _CHUNKS.glob("*.js")}
+
+
+@pytest.mark.parametrize("entry", _ENTRIES, ids=lambda entry: entry.name)
+def test_every_relative_import_of_an_entry_resolves_to_a_vendored_file(entry: Path) -> None:
+    for specifier in _RELATIVE_IMPORT.findall(entry.read_text()):
+        assert (entry.parent / specifier).resolve().is_file(), f"{entry.name} -> {specifier}"
 
 
 def _exports(entry: Path) -> set[str]:

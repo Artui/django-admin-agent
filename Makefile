@@ -68,15 +68,18 @@ docs-build:
 # published wheel ships exactly the bytes that were reviewed, tested and driven
 # in a browser here.
 WEB_COMPONENT_PKG := @artooi/agents-web-components
-WEB_COMPONENT_VERSION := 0.43.1
+WEB_COMPONENT_VERSION := 0.45.0
 VENDOR_DIR := django_admin_agent/static/django_admin_agent
 BUNDLE_DEST := $(VENDOR_DIR)/agents-web-components.bundle.js
 # The chat entry imports its chunks from the folder beside it; the root file carries
 # the helpers the host scripts import and the version string. All ship as one set.
 ROOT_DEST := $(VENDOR_DIR)/agents-web-components.root.bundle.js
 CHUNKS_DEST := $(VENDOR_DIR)/agents-web-components.chunks
-# The MCP Apps entry and its sandbox proxy page, vendored from the same pin.
+# The MCP Apps, A2UI and widget entries (each self-contained) and the MCP Apps sandbox
+# proxy page, vendored from the same pin.
 MCP_APPS_DEST := $(VENDOR_DIR)/agents-web-components.mcp-apps.bundle.js
+A2UI_DEST := $(VENDOR_DIR)/agents-web-components.a2ui.bundle.js
+WIDGET_DEST := $(VENDOR_DIR)/agents-web-components.widget.bundle.js
 PROXY_DEST := $(VENDOR_DIR)/sandbox-proxy.html
 
 # Fetch the pinned published component into a tmpdir and normalise its bundle
@@ -92,6 +95,8 @@ define fetch_pinned_bundle
 	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.bundle.js" > "$$tmp/pinned.js"; \
 	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.root.bundle.js" > "$$tmp/pinned-root.js"; \
 	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.mcp-apps.bundle.js" > "$$tmp/pinned-mcp-apps.js"; \
+	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.a2ui.bundle.js" > "$$tmp/pinned-a2ui.js"; \
+	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.widget.bundle.js" > "$$tmp/pinned-widget.js"; \
 	mkdir "$$tmp/pinned-chunks"; \
 	for chunk in "$$dist/agents-web-components.chunks"/*.js; do \
 		sed -e '/sourceMappingURL/d' "$$chunk" > "$$tmp/pinned-chunks/$${chunk##*/}"; \
@@ -107,6 +112,8 @@ vendor-bundle:
 	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.bundle.js" > $(BUNDLE_DEST); \
 	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.root.bundle.js" > $(ROOT_DEST); \
 	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.mcp-apps.bundle.js" > $(MCP_APPS_DEST); \
+	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.a2ui.bundle.js" > $(A2UI_DEST); \
+	sed -e '/sourceMappingURL/d' "$$dist/agents-web-components.widget.bundle.js" > $(WIDGET_DEST); \
 	mkdir -p "$(CHUNKS_DEST)"; rm -f "$(CHUNKS_DEST)"/*.js; \
 	for chunk in "$$dist/agents-web-components.chunks"/*.js; do \
 		sed -e '/sourceMappingURL/d' "$$chunk" > "$(CHUNKS_DEST)/$${chunk##*/}"; \
@@ -124,6 +131,8 @@ vendor-bundle-release:
 	mkdir -p "$(CHUNKS_DEST)"; rm -f "$(CHUNKS_DEST)"/*.js; \
 	cp "$$tmp/pinned-chunks"/*.js "$(CHUNKS_DEST)/"; \
 	cp "$$tmp/pinned-mcp-apps.js" "$(MCP_APPS_DEST)"; \
+	cp "$$tmp/pinned-a2ui.js" "$(A2UI_DEST)"; \
+	cp "$$tmp/pinned-widget.js" "$(WIDGET_DEST)"; \
 	cp "$$tmp/pinned-proxy.html" "$(PROXY_DEST)"; \
 	rm -rf "$$tmp"; \
 	echo "Vendored $(WEB_COMPONENT_PKG)@$(WEB_COMPONENT_VERSION). Commit it, then run 'make test-e2e'."
@@ -151,7 +160,7 @@ vendor-bundle-release:
 # a reviewer could read in the diff.
 vendor-bundle-verify:
 	@set -e; $(fetch_pinned_bundle); \
-	for pair in "pinned.js:$(BUNDLE_DEST)" "pinned-root.js:$(ROOT_DEST)" "pinned-chunks:$(CHUNKS_DEST)" "pinned-mcp-apps.js:$(MCP_APPS_DEST)" "pinned-proxy.html:$(PROXY_DEST)"; do \
+	for pair in "pinned.js:$(BUNDLE_DEST)" "pinned-root.js:$(ROOT_DEST)" "pinned-chunks:$(CHUNKS_DEST)" "pinned-mcp-apps.js:$(MCP_APPS_DEST)" "pinned-a2ui.js:$(A2UI_DEST)" "pinned-widget.js:$(WIDGET_DEST)" "pinned-proxy.html:$(PROXY_DEST)"; do \
 		src="$$tmp/$${pair%%:*}"; dest="$${pair#*:}"; \
 		if ! diff -rq "$$src" "$$dest" >/dev/null 2>&1; then \
 			echo "ERROR: the committed $$dest is NOT $(WEB_COMPONENT_PKG)@$(WEB_COMPONENT_VERSION)."; \
