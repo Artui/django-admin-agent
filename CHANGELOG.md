@@ -27,6 +27,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The sidebar can offer to save what the agent draws.** Set `DJANGO_ADMIN_AGENT["SAVED_WIDGETS"] = True`
+  on a mount that has `widgets=`, and each drawn surface gets a "Save as a widget" button. It is off by
+  default, and the sidebar's HTML is then unchanged. `DJANGO_AG_UI["A2UI"]` must be on as well, and does
+  not turn this on. When on, each admin page loads 57 KB more, gzipped, and each chat request carries
+  12,143 characters more. A form of about 100 fields then passes the server's limit of 20,000: see
+  [What it costs](https://artui.github.io/django-admin-agent/saved-widgets/#what-it-costs). With a
+  `conversation_store=`, a reload does not bring a drawing back, so save it first.
+- **Images from other sites are blocked in a drawn surface**, since the address of an image can carry data
+  out of the admin with no click.
+- **`SAVED_WIDGETS_STRINGS`** replaces the words of the saved-widget controls.
 - **A live widget can read through the admin's own tools.** `AdminAgentServer(widgets=WidgetMount(...))`
   now adds this package's `shell.*` and `introspect.*` tools to the mount's `read_only_tools`, beside
   the names you give. Before, saving a live widget over `query_model` was a `400` unless you named the
