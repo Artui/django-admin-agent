@@ -238,7 +238,9 @@ def test_the_list_follows_the_admins_theme_and_its_accent_stays_readable(
         list.style.color = "var(--ag-ui-on-accent)";
         const drawn = getComputedStyle(list);
         const accent = drawn.getPropertyValue("--ag-ui-accent");
-        return [drawn.colorScheme, accent === primary, drawn.color];
+        const font = getComputedStyle(root).getPropertyValue("--font-family-primary");
+        const same = accent === primary && drawn.getPropertyValue("--ag-ui-font") === font;
+        return [drawn.colorScheme, same, drawn.color];
     }"""
 
     admin_page.emulate_media(color_scheme="dark")
@@ -250,3 +252,11 @@ def test_the_list_follows_the_admins_theme_and_its_accent_stays_readable(
     light, dark = ["light", True, black_on_it], ["dark", True, white_on_it]
     assert dark_system == {"auto": dark, "light": light, "dark": dark}
     assert light_system == {"auto": light, "light": light, "dark": dark}
+
+    plain_rule = "ag-ui-widgets { --ag-ui-accent: #6d28d9; }"
+    admin_page.evaluate(
+        "(rule) => document.head.prepend(Object.assign(document.createElement('style'),"
+        " { textContent: rule }))",
+        plain_rule,
+    )
+    assert admin_page.evaluate(read, "light") == ["light", False, white_on_it]

@@ -10,7 +10,6 @@ from tests.e2e.test_shown_widgets import (  # noqa: F401
     pytestmark,
     test_a_listed_widget_is_refreshed_then_gone_with_the_token_in_the_session,
     test_a_listed_widget_says_what_the_strings_setting_says,
-    test_a_viewer_who_lost_the_permission_never_gets_the_savers_value,
     test_a_widget_saved_in_the_chat_is_listed_pinned_and_unpinned,
     test_an_image_on_another_site_is_never_requested_by_a_widget,
     test_only_a_page_with_the_list_fetches_its_files,
@@ -31,3 +30,22 @@ def test_the_list_follows_unfolds_theme_on_a_page_without_the_sidebar(
     drawn = admin_page.locator(LIST).evaluate("(list) => getComputedStyle(list).colorScheme")
     assert (drawn == "dark") is (scheme == "dark")
     assert admin_page.locator("ag-ui-chat").count() == 0
+
+
+@override_settings(DJANGO_ADMIN_AGENT=ON)
+def test_a_dark_card_has_the_pages_background_or_the_components_own(
+    admin_page,  # noqa: ANN001
+    live_server,  # noqa: ANN001
+) -> None:
+    """Unfold wrote its colours as bare channels once, which no background can be."""
+    admin_page.emulate_media(color_scheme="dark")
+    admin_page.goto(f"{live_server.url}/admin/")
+    read = """(list) => {
+        list.style.backgroundColor = "var(--ag-ui-bg)";
+        const drawn = (element) => getComputedStyle(element).backgroundColor;
+        const same = drawn(list) === drawn(document.querySelector("#main"));
+        document.documentElement.style.setProperty("--color-base-900", "17 24 39");
+        return [same, drawn(list)];
+    }"""
+
+    assert admin_page.locator(LIST).evaluate(read) == [True, "rgb(22, 22, 24)"]

@@ -19,7 +19,7 @@
 @supports (color: color(from red srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) 0 0)) {
   :where(.django-admin-agent-widgets) {
     --ag-ui-on-accent: color(
-      from var(--primary) srgb-linear
+      from var(--ag-ui-accent) srgb-linear
       clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)
       clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)
       clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)
@@ -47,7 +47,18 @@
   color-scheme: dark;
 }
 
-/* Unfold's own dark background, or the cards are a neutral black on its tinted page. */
+/*
+ * Unfold's own dark background, or the cards are a neutral black on its tinted page.
+ * Typed as a colour, since some Unfold releases write theirs as bare channels and 0.40.0
+ * has none: both then give the component's own dark background.
+ */
+@property --django-admin-agent-dark-page {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #161618;
+}
+
 :where(html.dark .django-admin-agent-widgets) {
-  --ag-ui-bg: var(--color-base-900);
+  --django-admin-agent-dark-page: var(--color-base-900);
+  --ag-ui-bg: var(--django-admin-agent-dark-page);
 }

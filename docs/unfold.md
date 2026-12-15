@@ -93,7 +93,8 @@ and font. To give it Unfold's, set the tokens on the element in your own CSS; se
 [Configuration → Colours](configuration.md#colours).
 
 The list of saved widgets keeps the component's own accent too. It takes the page's font, and follows
-Unfold's light and dark theme.
+Unfold's light and dark theme, as measured on 0.110.1. Its dark cards have the page's background there. On
+0.40.0 to 0.60.0, which write their colours another way, they have the component's own dark one.
 
 ## The bottom bar under Unfold
 
