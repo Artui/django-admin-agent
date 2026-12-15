@@ -7,8 +7,13 @@ from typing import Any
 
 import pytest
 from django.contrib import admin
-from django.contrib.auth.models import AnonymousUser
+from django.contrib.auth.models import AnonymousUser, Permission
+from django.contrib.contenttypes.models import ContentType
+from django.core.exceptions import PermissionDenied
 from django.test import RequestFactory
+from django.test.utils import isolate_apps
+from django.urls import path
+from django_spec_agents.widgets.abstract_widget import AbstractWidget
 from django_spec_agents.widgets.save_widget import save_widget
 from django_spec_agents.widgets.types.widget_draft import WidgetDraft
 from django_spec_agents.widgets.types.widget_mode import WidgetMode
@@ -18,7 +23,7 @@ from django_spec_agents.widgets.widget_write_refused_error import WidgetWriteRef
 from django_admin_agent.tools.shell.query_model import query_model
 from django_admin_agent.widgets.admin_widget_policy import AdminWidgetPolicy
 from tests.conftest import acting_as, request_for
-from tests.testapp.models import Widget
+from tests.testapp.models import Widget, WidgetPin
 
 pytestmark = pytest.mark.django_db
 Staff = Callable[..., Any]
@@ -81,6 +86,41 @@ def test_only_the_share_permission_writes_a_shared_widget(
     answers = [POLICY.can_write(request_for(user), widget) for user in (ana, sharer, superuser)]
 
     assert answers == [False, True, True]
+
+
+@isolate_apps("tests.testapp")
+def test_the_share_permission_is_named_after_the_model_and_its_app(
+    make_staff_user: Staff,
+) -> None:
+    class Board(AbstractWidget):
+        class Meta:
+            app_label = "reports"
+
+    own = ContentType.objects.create(app_label="reports", model="board")
+    Permission.objects.create(codename="share_board", content_type=own)
+    holder = make_staff_user("holder", perms=("reports.share_board",))
+    sharer = make_staff_user("sharer", perms=(SHARE,))
+    shared = _stored(None, "shared")
+
+    policy = AdminWidgetPolicy(Board)
+    answers = [policy.can_write(request_for(user), shared) for user in (holder, sharer)]
+
+    assert answers == [True, False]
+
+
+def test_a_proxy_asks_for_a_share_permission_of_its_own(make_staff_user: Staff) -> None:
+    with isolate_apps("tests.testapp"):
+
+        class Pinboard(Widget):
+            class Meta:
+                app_label = "testapp"
+                proxy = True
+
+    widget = _stored(make_staff_user("ana"), "shared")
+    sharer = request_for(make_staff_user("sharer", perms=(SHARE,)))
+
+    assert AdminWidgetPolicy(Widget).can_write(sharer, widget) is True
+    assert AdminWidgetPolicy(Pinboard).can_write(sharer, widget) is False
 
 
 def test_a_widget_whose_saver_was_deleted_is_nobodys(
@@ -155,6 +195,60 @@ def test_a_registered_widget_model_gives_the_agent_every_column(
         (row,) = query_model("testapp", "Widget")
 
     assert row["operations"][0]["createSurface"]["dataModel"] == {"n": 1}
+
+
+@pytest.mark.parametrize("registered", [True, False])
+def test_a_registered_pin_model_gives_the_agent_who_pinned_what_and_no_widget(
+    make_staff_user: Staff, monkeypatch: pytest.MonkeyPatch, registered: bool
+) -> None:
+    for model in (WidgetPin, *((Widget,) if registered else ())):
+        monkeypatch.setitem(admin.site._registry, model, admin.ModelAdmin(model, admin.site))
+    ana = make_staff_user("ana")
+    widget = _stored(ana)
+    pin = WidgetPin.objects.create(user=ana, widget=widget, position=3)
+
+    with acting_as(make_staff_user("bob", perms=("testapp.view_widgetpin",))):
+        rows = query_model("testapp", "WidgetPin")
+        with pytest.raises(PermissionDenied, match="not readable by this user"):
+            query_model("testapp", "WidgetPin", fields=["widget__operations"])
+
+    assert rows == [{"id": pin.pk, "user": ana.pk, "widget": widget.pk, "position": 3}]
+
+
+@pytest.mark.parametrize("named", ["", "Salaries"])
+def test_the_admins_own_page_of_a_pin_shows_what_the_widget_prints_as(
+    make_staff_user: Staff, monkeypatch: pytest.MonkeyPatch, settings: Any, named: str
+) -> None:
+    pins = admin.ModelAdmin(WidgetPin, admin.site)
+    monkeypatch.setitem(admin.site._registry, WidgetPin, pins)
+    settings.ROOT_URLCONF = (path("admin/", admin.site.urls),)
+    if named:
+        monkeypatch.setattr(Widget, "__str__", lambda widget: named)
+    ana = make_staff_user("ana")
+    widget = _stored(ana)
+    pin = WidgetPin.objects.create(user=ana, widget=widget)
+    request = RequestFactory().get("/")
+    request.user = make_staff_user("bob", perms=("testapp.view_widgetpin",))
+
+    page = pins.change_view(request, str(pin.pk)).render()
+
+    assert (named or f"Widget object ({widget.pk})") in page.content.decode()
+
+
+def test_the_form_of_a_pin_lists_every_widget(
+    make_staff_user: Staff, monkeypatch: pytest.MonkeyPatch, settings: Any
+) -> None:
+    pins = admin.ModelAdmin(WidgetPin, admin.site)
+    monkeypatch.setitem(admin.site._registry, WidgetPin, pins)
+    settings.ROOT_URLCONF = (path("admin/", admin.site.urls),)
+    ana = make_staff_user("ana")
+    pin, other = WidgetPin.objects.create(user=ana, widget=_stored(ana)), _stored(ana)
+    request = RequestFactory().get("/")
+    request.user = make_staff_user("bob", perms=("testapp.change_widgetpin",))
+
+    page = pins.change_view(request, str(pin.pk)).render()
+
+    assert f"Widget object ({other.pk})" in page.content.decode()
 
 
 def test_the_policy_is_importable_while_the_apps_load() -> None:

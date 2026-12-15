@@ -44,7 +44,8 @@ class WidgetPin(AbstractWidgetPin):
 ```
 
 The permission is `share_` and the model's name in lower case. Grant it, like any other, to the people
-who may share. Until you do, only superusers can.
+who may share. Until you do, only superusers can. A proxy or a subclass that you pass to the mount
+declares its own, `share_<name>`, in its own `Meta`.
 
 **3. The settings:**
 
@@ -133,10 +134,17 @@ deleted, their personal widgets stay in the table and nobody sees them.
 
 ### What a viewer gets
 
-**A live widget** reads its data as the viewer. Each read goes through the same
+**A live widget** reads its data as the viewer. Each read of a model goes through the same
 [permission gate](configuration.md#the-permission-gate-what-the-agent-may-read) as the chat: their view
-permission, your `ModelAdmin.get_queryset`, `MODEL_SCOPE` and redaction. A value they may not read is
-left empty, and the saver's value never takes its place.
+permission, your `ModelAdmin.get_queryset`, `MODEL_SCOPE` and redaction. So does each related model a
+read reaches. A value they may not read is left empty, and the saver's value never takes its place.
+
+Four tools read no model and ask for no permission: `get_settings_summary`, `list_urls`, `list_signals`
+and `list_installed_apps`. They answer any staff user, in a widget as in the chat.
+
+A widget that reads a related model answers `refused` to a viewer who may not view that model. It
+answers `failed` to one whose admin shows only some of that model's rows, so do not share it where
+your `ModelAdmin.get_queryset` scopes each person.
 
 **A snapshot** never changes. It shows the data the saver had, past every admin permission, which is why
 it cannot be shared. If that suits your staff, say so in a subclass:
@@ -158,6 +166,13 @@ Three things are less obvious:
   them in the mount, with `action_tools` or `actions`. Such a tool is yours, and no `ModelAdmin` stands
   before it. It runs for any staff user who can see the widget, so call `has_perm` inside it.
 
+### Asking the chat about a widget
+
+When a person asks the chat about one saved widget, the agent can read it: a mount with `widgets=` offers
+it a `read_widget` tool for that run. The tool takes no arguments, reads only the widget asked about, and
+returns it as that person may see it. django-ag-ui's page says
+[how a page names the widget](https://artui.github.io/django-ag-ui/widgets/#asking-the-chat-about-a-widget).
+
 ### Another mount
 
 The policy does not ask for `is_staff`, since the admin's mount already did. If you give the same model to
@@ -169,6 +184,16 @@ Register neither the widget model nor a `ModelAdmin` that hides its fields. A wi
 its saver saw and the calls that read it. In the admin, anyone with view permission on the model could
 open every row, other people's personal widgets included. The agent could as well, for that person, and
 hidden fields do not stop it: `query_model` returns every column.
+
+**Leave the pin model out too.** Its rows say who pinned which widget, everybody's, with the widget given
+by its id. The agent reads that and no more: it follows the link into a widget only where the widget model
+is registered and the person may view it.
+
+**The same goes for any registered model with a link to the widget model.** The agent reads the widget's
+id there. The admin's own page for such a row, or for a pin, also prints the widget, and its form lists
+all of them to whoever may change the row. Each is printed as `Widget object (7)` unless your model
+defines `__str__`, so do not let `__str__` return the title: other people's personal widgets have titles
+too.
 
 ## Upgrading a project that compacts
 
