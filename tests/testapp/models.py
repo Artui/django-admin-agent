@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
+from django_spec_agents.routines import AbstractRoutine, RoutinePolicy
 from django_spec_agents.skills import AbstractSkill, SkillPolicy
 from django_spec_agents.widgets.abstract_widget import AbstractWidget
 from django_spec_agents.widgets.abstract_widget_pin import AbstractWidgetPin
@@ -134,3 +135,14 @@ class WidgetPin(AbstractWidgetPin):
 
     class Meta(AbstractWidgetPin.Meta):
         app_label = "testapp"
+
+
+class Routine(AbstractRoutine):
+    class Meta:
+        app_label = "testapp"
+
+    @classmethod
+    def routine_policy(cls) -> RoutinePolicy[Routine]:
+        from tests.testapp.routine_policy import OwnRoutinesPolicy
+
+        return OwnRoutinesPolicy()

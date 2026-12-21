@@ -290,11 +290,29 @@ A key it does not know is ignored.
 Without a `conversation_store=`, the browser tab keeps the conversation. A reload shows the drawing again,
 and it can still be saved.
 
-With a `conversation_store=`, a reload brings back the messages and **not the drawings**, so save a drawing
-before you leave the page. The store keeps what the model said and read, and a drawing is neither. To bring
-drawings back, pass a `thread_activity_source=` to the mount, as django-ag-ui does for
-[charts](https://artui.github.io/django-ag-ui/charts/#putting-a-pushed-chart-back-on-reload). A drawing
-brought back that way can be saved too.
+With a `conversation_store=`, a reload brings back the messages and not the drawings: the store keeps what
+the model said and read, and a drawing is neither. One line brings the drawings back too,
+`thread_activity_source=`:
+
+```python title="urls.py"
+from django_ag_ui import DrawnSurfaces
+from django_spec_agents.contrib.store.default_conversation_store import DefaultConversationStore
+from django_spec_agents.contrib.store.default_step_store import DefaultStepStore
+
+agent = AdminAgentServer(
+    conversation_store=DefaultConversationStore(),
+    step_store=DefaultStepStore,
+    thread_activity_source=DrawnSurfaces(DefaultStepStore),
+    widgets=WidgetMount(model=Widget, pins=WidgetPin),
+)
+```
+
+Give `DrawnSurfaces` the same step store as `step_store=`. A drawing brought back this way can be saved.
+
+A forked conversation keeps the drawings made before the fork, as long as the runs that made them are still
+in the step store. See
+[Saving after a reload](https://artui.github.io/django-ag-ui/widgets/#saving-after-a-reload) in django-ag-ui
+for the limits, and for a mount that already has a source of its own.
 
 ### Images from other sites
 

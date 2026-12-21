@@ -752,6 +752,12 @@ conversation. The editor's writes carry the sidebar's CSRF header. **Without a
 routine model the route isn't mounted** and no Routines control appears. See
 django-ag-ui's [Routines](https://artui.github.io/django-ag-ui/routines/).
 
+Add `routine_authoring=True` to let the agent write the staff user's own routines
+when they ask for one in the chat, each write asking them first; it is off by
+default, and a `deps_factory` of your own must keep the request in
+`call_context["request"]`, as the default one does. See
+[Let the agent write routines](https://artui.github.io/django-ag-ui/routines/#let-the-agent-write-routines).
+
 ### File uploads
 
 When an attachment store is configured, `AdminAgentServer` mounts an owner-scoped
