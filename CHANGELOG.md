@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Chat about a saved widget.** Each widget that `{% django_admin_agent_widgets %}` lists has a **Chat about
+  this** button. It opens the sidebar with a chip that names the widget, and the agent can then read that
+  widget as the person asking may see it. A widget they may not see is refused. The button is there only when
+  the sidebar on the page belongs to the same mount as the list. There is nothing to turn on. `chatAbout` in
+  `SAVED_WIDGETS_STRINGS` changes its words, and one CSS rule hides it. Under Unfold the home page needs the
+  sidebar's tag as well. See
+  [Asking the chat about a widget](https://artui.github.io/django-admin-agent/saved-widgets/#asking-the-chat-about-a-widget).
 - **Each widget in a list has a Delete button, on by default.** It asks first, and says so when the widget
   is shared. `AdminWidgetPolicy` decides who may delete: the person who saved a personal widget, and someone
   with the share permission for a shared one. Anyone else sees the button too, and is told they may not. To

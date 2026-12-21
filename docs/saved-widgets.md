@@ -172,9 +172,20 @@ Three things are less obvious:
 
 ### Asking the chat about a widget
 
-When a person asks the chat about one saved widget, the agent can read it: a mount with `widgets=` offers
-it a `read_widget` tool for that run. The tool takes no arguments, reads only the widget asked about, and
-returns it as that person may see it. django-ag-ui's page says
+Each widget in [a list on an admin page](#showing-widgets-on-an-admin-page) has a **Chat about this** button.
+It opens the sidebar with a chip that names the widget, and sends nothing until the person writes. On the chip
+they choose what the agent looks at: the widget, its data or both. The conversation in the sidebar goes on, and
+the chip stays until they remove it, move to another conversation or load the page again.
+
+While the chip is there, the agent has a `read_widget` tool. The tool takes no arguments, reads only that
+widget, and returns it as that person may see it. The [policy](#who-sees-and-may-do-what) is asked at each
+read. If the widget was deleted, or is no longer shared with them, the agent is told only that it is not
+available.
+
+The button needs the sidebar on the same page, from the same mount as the list. Without it there is no button.
+See [What the tag takes](#what-the-tag-takes).
+
+A chat of your own can ask about a widget too. django-ag-ui's page says
 [how a page names the widget](https://artui.github.io/django-ag-ui/widgets/#asking-the-chat-about-a-widget).
 
 ### Another mount
@@ -396,18 +407,26 @@ The tag renders nothing, not even a script, when:
 - `SAVED_WIDGETS` is off;
 - the mount has no `widgets=`.
 
-It needs the request in the template's context, as every admin page has it. It does not need the sidebar on
-the page, and works with `CSRF_USE_SESSIONS`.
+It needs the request in the template's context, as every admin page has it. It works with `CSRF_USE_SESSIONS`.
+
+The list does not need the sidebar on the page, but its **Chat about this** button does. The button appears
+once the sidebar has loaded, and only if the sidebar has the same `namespace` as the list. The agent of another
+mount is never asked. Like Pin, the button has no argument. To hide it, add a rule to your own CSS:
+
+```css
+ag-ui-widgets::part(chat-about) { display: none; }
+```
 
 [Who sees what](#who-sees-and-may-do-what) is the same here as in the chat. Images from other sites are
 [blocked](#images-from-other-sites) here too. `SAVED_WIDGETS_STRINGS` holds the words of the list as well,
 with the keys of the component's
-[`WidgetStrings`](https://artui.github.io/agents-web-components/widget/#text-and-styling), such as `refresh`
-or `noPinnedWidgets`.
+[`WidgetStrings`](https://artui.github.io/agents-web-components/widget/#text-and-styling), such as `refresh`,
+`chatAbout` or `noPinnedWidgets`. The words of the chip are the sidebar's, so they go in `STRINGS`, with the
+keys that start with `reference`.
 
 ### What a list costs
 
-A page with the tag loads 62 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
+A page with the tag loads 63 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
 did. Each widget sends its own requests, so a long list is many of them. If the script that draws the
 widgets fails to load, the browser console says so and the rest of the page works.
 
