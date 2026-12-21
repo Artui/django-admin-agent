@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **One line brings drawings back after a reload.** With a `conversation_store=`, a reloaded sidebar showed
+  the messages without what the agent drew. Pass
+  `AdminAgentServer(thread_activity_source=DrawnSurfaces(DefaultStepStore))`, with the same step store as
+  `step_store=`, and each drawing comes back and can be saved. A forked conversation keeps the drawings made
+  before the fork. If you wrote a source of your own for this, you can drop it. See
+  [After a reload](https://artui.github.io/django-admin-agent/saved-widgets/#after-a-reload).
+- **The agent can write a staff user's routines when you allow it.** With `routine_model=`, pass
+  `AdminAgentServer(routine_authoring=True)`. Each write asks the person first, and it is off by default. See
+  [Routines](https://artui.github.io/django-admin-agent/configuration/#routines).
+
+### Changed
+
+- **The floors are `django-ag-ui>=0.113.0` (the base dependency and the `[mcp]` and `[widgets]` extras) and
+  `django-spec-agents>=0.51.0`.** What a project notices, with no change of its own:
+    - `DjangoSessionConversationStore` keeps a conversation's new name. The next save used to drop it.
+    - With that store, an existing conversation that starts with a command such as `/weekly-recap` is now
+      titled `Weekly recap`. `DefaultConversationStore` keeps the titles it has stored.
+    - A conversation's preview is the latest text the person or the assistant wrote, never a tool's raw data.
+    - If you pass `capabilities=` that wrap the agent's tools, a saved widget now follows them. A tool they
+      hide or hold for approval is refused when the widget refreshes.
+    - A client of your own that forks a conversation must send a new `threadId`. The sidebar already does.
+    - `[mcp]` needs django-spec-mcp 0.22.0 and django-service-specs 0.45.0 through them. Read their
+      changelogs before you upgrade.
+
 ## [0.74.0] — 2026-12-15
 
 ### Security
