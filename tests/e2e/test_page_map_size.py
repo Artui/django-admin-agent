@@ -154,6 +154,29 @@ def test_buttons_and_long_labels_stay_inside_the_budget(
     assert kept
     assert len(short["fields"]) >= min(len(whole["fields"]), 20)
     assert ("Long labels are cut" in short["left_out"]) == (len(label) > 120)
+    all_fields = len(short["fields"]) == len(whole["fields"])
+    assert ("fields; call get_form_state" in short["left_out"]) is not all_fields
+
+
+@override_settings(DJANGO_ADMIN_AGENT=WITH_WIDGETS)
+def test_a_long_field_label_is_cut_and_no_field_is_left_out(admin_page, live_server) -> None:  # noqa: ANN001
+    chat = _open(admin_page, live_server, "testapp/author/add/")
+    admin_page.evaluate(
+        "() => { document.querySelector('label[for=id_name]').textContent = 'x'.repeat(9000); }"
+    )
+
+    short, whole = json.loads(_map(chat)), json.loads(admin_page.evaluate(_UNLIMITED))
+
+    cut = [
+        {**field, "label": "x" * 120 + "..."} if field["name"] == "name" else field
+        for field in whole["fields"]
+    ]
+    assert short["fields"] == cut
+    assert short["buttons"] == whole["buttons"]
+    assert short["left_out"] == (
+        'This map is shortened. Long labels are cut and end in "..."; '
+        "the same tools read them whole."
+    )
 
 
 @override_settings(DJANGO_ADMIN_AGENT=WITH_WIDGETS)

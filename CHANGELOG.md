@@ -56,7 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The vendored web component is 0.47.0, up from 0.45.0.** Of what 0.46.0 and 0.47.0 let a page turn on,
   nothing is owed here: Delete, above, arrives on its own, and the rest needs no setting. What else changes:
     - The Routines view shows each routine's question and its next run in the viewer's own time. It follows a
-      run that is under way, and its form offers only the tools that ask a person first.
+      run that is under way, and its form offers only the tools that ask a person first. If you translate
+      `STRINGS`, the new keys that show are `routineNextYours` and `routineSettled`.
     - Pin, Unpin and Delete count only the server's `204` as done, which this package's routes answer.
     - A widget that could not run one of the page's own tools says which in the browser console.
     - Sharing a widget from the list, mentions, and stopping one sub-agent are named in the component's
