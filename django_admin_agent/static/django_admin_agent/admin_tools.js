@@ -271,8 +271,87 @@ function readButtons(buttonHandles) {
   });
 }
 
-/** A compact snapshot of the current page's fields + buttons (no values). */
-function compactPageMap(buttonHandles) {
+// The most characters the page map may take. django-ag-ui shows the agent 20,000 of what
+// a page sends by default (RUN_CONTEXT MAX_CHARS), the page map first, and with saved
+// widgets on the list of components takes 12,143 of them.
+const PAGE_MAP_BUDGET = 18000;
+const PAGE_MAP_BUDGET_WITH_WIDGETS = 6000;
+// How much of a label a shortened map keeps, and the share of its room buttons always have.
+const SHORT_LABEL = 120;
+const BUTTON_SHARE = 0.25;
+
+const jsonSize = (value) => JSON.stringify(value).length;
+
+/** `entry` with a long label cut, by code point: half an emoji is not valid text. */
+function withShortLabel(entry) {
+  const chars = [...entry.label];
+  return chars.length > SHORT_LABEL
+    ? { ...entry, label: `${chars.slice(0, SHORT_LABEL).join("")}...` }
+    : entry;
+}
+
+/** The first `entries`, in page order, whose JSON fits in `room` characters. */
+function firstThatFit(entries, room) {
+  let size = 0;
+  const end = entries.findIndex((entry) => {
+    size += jsonSize(entry) + 1; // the comma
+    return size > room;
+  });
+  return end === -1 ? entries : entries.slice(0, end);
+}
+
+/** What a shortened map tells the agent it lacks, and the tools that read it. */
+function leftOutNote({ fields, buttons, fieldsLeft, buttonsLeft, labelsCut }) {
+  const left = [];
+  if (fieldsLeft > 0) {
+    left.push(
+      `Left out: the last ${fieldsLeft} of the page's ${fields} fields; ` +
+        "call get_form_state to read all of them.",
+    );
+  }
+  if (buttonsLeft > 0) {
+    left.push(
+      `Left out: the last ${buttonsLeft} of the page's ${buttons} buttons; ` +
+        "call get_visible_buttons to read all of them.",
+    );
+  }
+  if (labelsCut) {
+    left.push("Long labels are cut and end in \"...\"; the same tools read them whole.");
+  }
+  return ["This map is shortened.", ...left].join(" ");
+}
+
+/** `map` within `budget` characters: the first fields and buttons, and a note on the rest. */
+function shortenedPageMap(map, budget) {
+  const fields = map.fields.map(withShortLabel);
+  const buttons = map.buttons.map(withShortLabel);
+  const build = (keptFields, keptButtons, labelsCut) => ({
+    path: map.path,
+    left_out: leftOutNote({
+      fields: fields.length,
+      buttons: buttons.length,
+      fieldsLeft: fields.length - keptFields.length,
+      buttonsLeft: buttons.length - keptButtons.length,
+      labelsCut,
+    }),
+    fields: keptFields,
+    buttons: keptButtons,
+  });
+  // The note is longest when everything is left out, so that is the room it is given.
+  const room = budget - jsonSize(build([], [], true));
+  const keptButtons = firstThatFit(
+    buttons,
+    Math.max(room * BUTTON_SHARE, room - jsonSize(fields)),
+  );
+  const keptFields = firstThatFit(fields, room - jsonSize(keptButtons));
+  const labelsCut =
+    keptFields.some((entry, index) => entry !== map.fields[index]) ||
+    keptButtons.some((entry, index) => entry !== map.buttons[index]);
+  return build(keptFields, keptButtons, labelsCut);
+}
+
+/** A compact snapshot of the page's fields + buttons (no values), at most `budget` characters. */
+function compactPageMap(buttonHandles, budget) {
   const fields = [
     ...document.querySelectorAll('form [id^="id_"]:is(input, select, textarea)'),
   ].map((node) => ({
@@ -281,7 +360,8 @@ function compactPageMap(buttonHandles) {
     label: labelFor(node),
   }));
   const buttons = readButtons(buttonHandles).map(({ handle, label }) => ({ handle, label }));
-  return { path: window.location.pathname, fields, buttons };
+  const map = { path: window.location.pathname, fields, buttons };
+  return jsonSize(map) <= budget ? map : shortenedPageMap(map, budget);
 }
 
 /**
@@ -607,5 +687,9 @@ export function registerAdminTools(el) {
   // Auto-inject a compact map of the current page (fields + buttons, no
   // values) into every run's context, so the agent knows the page's surface
   // without first calling get_form_state / get_visible_buttons.
-  el.getPageMap = () => compactPageMap(buttonHandles);
+  const budget =
+    el.getAttribute("data-widgets-url") === null
+      ? PAGE_MAP_BUDGET
+      : PAGE_MAP_BUDGET_WITH_WIDGETS;
+  el.getPageMap = () => compactPageMap(buttonHandles, budget);
 }
