@@ -411,12 +411,14 @@ It needs the request in the template's context, as every admin page has it. It w
 
 The list does not need the sidebar on the page, but its **Chat about this** button does. The button appears
 once the sidebar has loaded, and only if the sidebar has the same `namespace` as the list. The agent of another
-mount is never asked. A list that a script adds to the page later gets no such button, and none of the words in
-`SAVED_WIDGETS_STRINGS`: have the list on the page when it loads. Like Pin, the button has no argument. To hide it, add a rule to your own CSS:
+mount is never asked. Like Pin, the button has no argument. To hide it, add a rule to your own CSS:
 
 ```css
 ag-ui-widgets::part(chat-about) { display: none; }
 ```
+
+Have the list on the page when it loads. One that a script adds later gets no **Chat about this** button, and
+none of the words in `SAVED_WIDGETS_STRINGS`.
 
 [Who sees what](#who-sees-and-may-do-what) is the same here as in the chat. Images from other sites are
 [blocked](#images-from-other-sites) here too. `SAVED_WIDGETS_STRINGS` holds the words of the list as well,
