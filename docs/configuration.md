@@ -614,14 +614,14 @@ relevant to the admin sidebar:
 
 | Key | Default | Purpose |
 | --- | --- | --- |
-| `MODEL` | _unset_ | Pydantic-AI model string, e.g. `"anthropic:claude-sonnet-4.6"`. Can instead be passed per-mount as `AdminAgentServer(model=...)`. |
+| `MODEL` | _unset_ | Pydantic-AI model string, e.g. `"anthropic:claude-sonnet-5-6"`. Can instead be passed per-mount as `AdminAgentServer(model=...)`. |
 | `AUTO_CONFIRM` | `False` | The `django-ag-ui`-level destructive-confirmation flag surfaced to the frontend. |
 | `ATTACHMENT_MAX_BYTES` / `ATTACHMENT_ALLOWED_TYPES` | 10 MiB / any | Server-side upload size cap and content-type allowlist (enforced by `AttachmentsView`). |
 | `MODEL_SETTINGS`, `RETRIES` | — | Advanced Pydantic-AI configuration; see the `django-ag-ui` docs. |
 
 ```python title="settings.py"
 DJANGO_AG_UI = {
-    "MODEL": "anthropic:claude-sonnet-4.6",
+    "MODEL": "anthropic:claude-sonnet-5-6",
 }
 ```
 

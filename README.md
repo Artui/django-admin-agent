@@ -58,7 +58,7 @@ from django_admin_agent import AdminAgentServer
 urlpatterns = [
     path("admin/", admin.site.urls),
     # Mounts the agent server over the default shell.* + introspect.* registry.
-    path("admin-agent/", AdminAgentServer(model="anthropic:claude-sonnet-4.6").urls),
+    path("admin-agent/", AdminAgentServer(model="anthropic:claude-sonnet-5-6").urls),
 ]
 ```
 
