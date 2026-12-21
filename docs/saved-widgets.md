@@ -368,8 +368,13 @@ widgets they may see, to pin from. That is `pinned=False`. This puts it on the p
 Django shows that page only to someone with a permission on a model of the app. A widget saved in the
 sidebar of a page that has a list appears there once the page is loaded again.
 
-No list has a button that deletes a widget. `DELETE` on the widget's route does, as
-[django-ag-ui's page](https://artui.github.io/django-ag-ui/widgets/) says.
+Each widget in a list also has a **Delete** button. It asks first, and says so when the widget is shared,
+since deleting it takes it away from everyone. The [policy](#who-sees-and-may-do-what) decides who may: the
+person who saved a personal widget, and anyone with the share permission for a shared one. Anyone else sees
+the button too. If they press it, the widget stays and the list says "You may not delete this widget."
+
+To have no Delete button, copy the package's `django_admin_agent/widgets.html` into a folder of
+`TEMPLATES["DIRS"]` and add `data-delete-button="false"` to its `<ag-ui-widgets>`.
 
 ### What the tag takes
 

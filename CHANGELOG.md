@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Each widget in a list has a Delete button, on by default.** It asks first, and says so when the widget
+  is shared. `AdminWidgetPolicy` decides who may delete: the person who saved a personal widget, and someone
+  with the share permission for a shared one. Anyone else sees the button too, and is told they may not. To
+  have none, override `django_admin_agent/widgets.html` and add `data-delete-button="false"` to its
+  `<ag-ui-widgets>`. If you translate `SAVED_WIDGETS_STRINGS`, the new keys are `delete`, `deletePrompt`,
+  `deleteShared`, `deleteCancel`, `deleting`, `deleteForbidden`, `deleteFailed` and `deleted`. See
+  [Where a person pins a widget](https://artui.github.io/django-admin-agent/saved-widgets/#where-a-person-pins-a-widget).
 - **One line brings drawings back after a reload.** With a `conversation_store=`, a reloaded sidebar showed
   the messages without what the agent drew. Pass
   `AdminAgentServer(thread_activity_source=DrawnSurfaces(DefaultStepStore))`, with the same step store as
@@ -32,6 +39,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - A client of your own that forks a conversation must send a new `threadId`. The sidebar already does.
     - `[mcp]` needs django-spec-mcp 0.22.0 and django-service-specs 0.45.0 through them. Read their
       changelogs before you upgrade.
+- **The vendored web component is 0.47.0, up from 0.45.0.** Of what 0.46.0 and 0.47.0 let a page turn on,
+  nothing is owed here: Delete, above, arrives on its own, and the rest needs no setting. What else changes:
+    - The Routines view shows each routine's question and its next run in the viewer's own time. It follows a
+      run that is under way, and its form offers only the tools that ask a person first.
+    - Pin, Unpin and Delete count only the server's `204` as done, which this package's routes answer.
+    - A widget that could not run one of the page's own tools says which in the browser console.
+    - Sharing a widget from the list, mentions, and stopping one sub-agent are named in the component's
+      contract only. It has no controls for them yet. Nor does it offer to delete a routine here, since
+      django-ag-ui does not yet say who may.
 
 ## [0.74.0] — 2026-12-15
 
