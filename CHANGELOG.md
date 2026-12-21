@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.75.0] — 2026-12-21
+
 ### Added
 
 - **Chat about a saved widget.** Each widget that `{% django_admin_agent_widgets %}` lists has a **Chat about
@@ -3420,7 +3422,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.74.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.75.0...HEAD
+[0.75.0]: https://github.com/Artui/django-admin-agent/compare/v0.74.0...v0.75.0
 [0.74.0]: https://github.com/Artui/django-admin-agent/compare/v0.73.0...v0.74.0
 [0.73.0]: https://github.com/Artui/django-admin-agent/compare/v0.72.0...v0.73.0
 [0.72.0]: https://github.com/Artui/django-admin-agent/compare/v0.71.0...v0.72.0
