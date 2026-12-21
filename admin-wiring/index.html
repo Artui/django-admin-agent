@@ -1042,6 +1042,10 @@ button labels/handles, <em>no values</em>). The Web Component auto-injects it in
 run's context, so the agent knows the page's surface without first calling
 <code>get_form_state</code> / <code>get_visible_buttons</code>. Exact live values are still fetched on
 demand via the <code>ui_read.*</code> tools.</p>
+<p>The map takes at most 18,000 characters, or 6,000 with <code>SAVED_WIDGETS</code> on, which leaves room for the list of
+components. Past that it keeps the first fields and buttons in page order and cuts labels longer than 120
+characters. A <code>left_out</code> entry says how many are missing and names the tools that read them all. The
+<code>read_page</code> tool returns the same map.</p>
 <h2 id="attaching-the-sidebar">Attaching the sidebar<a class="headerlink" href="#attaching-the-sidebar" title="Permanent link">&para;</a></h2>
 <h3 id="template-tag">Template tag<a class="headerlink" href="#template-tag" title="Permanent link">&para;</a></h3>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nd">@register</span><span class="o">.</span><span class="n">inclusion_tag</span><span class="p">(</span><span class="s2">"django_admin_agent/sidebar.html"</span><span class="p">)</span>

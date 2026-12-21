@@ -2027,6 +2027,11 @@ user's scheduled prompts, and <em>Make this a routine</em> starts one from the
 conversation. The editor's writes carry the sidebar's CSRF header. <strong>Without a
 routine model the route isn't mounted</strong> and no Routines control appears. See
 django-ag-ui's <a href="https://artui.github.io/django-ag-ui/routines/">Routines</a>.</p>
+<p>Add <code>routine_authoring=True</code> to let the agent write the staff user's own routines
+when they ask for one in the chat, each write asking them first; it is off by
+default, and a <code>deps_factory</code> of your own must keep the request in
+<code>call_context["request"]</code>, as the default one does. See
+<a href="https://artui.github.io/django-ag-ui/routines/#let-the-agent-write-routines">Let the agent write routines</a>.</p>
 <h3 id="file-uploads">File uploads<a class="headerlink" href="#file-uploads" title="Permanent link">&para;</a></h3>
 <p>When an attachment store is configured, <code>AdminAgentServer</code> mounts an owner-scoped
 <strong>upload endpoint</strong> at <code>&lt;prefix&gt;attachments/</code> (<code>POST</code> upload) and

@@ -834,6 +834,13 @@ with this template:</p>
 <p>It renders on Unfold 0.40.0, 0.81.0 and 0.110.1. The home page has no sidebar with the mount above, and the
 list does not need one. The template that lists every widget on
 <a href="../saved-widgets/#where-a-person-pins-a-widget">the page of one app</a> is the same under Unfold.</p>
+<p>For the <strong>Chat about this</strong> button on a widget, the page needs the sidebar too. Add this block to the same
+template:</p>
+<div class="language-django highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="cp">{%</span> <span class="k">block</span> <span class="nv">base</span> <span class="cp">%}</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="cp">{{</span> <span class="nb">block</span><span class="nv">.super</span> <span class="cp">}}</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="cp">{%</span> <span class="k">django_admin_agent_sidebar</span> <span class="cp">%}</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="cp">{%</span> <span class="k">endblock</span> <span class="cp">%}</span>
+</span></code></pre></div>
 <h2 id="why-one-driver-covers-both">Why one driver covers both<a class="headerlink" href="#why-one-driver-covers-both" title="Permanent link">&para;</a></h2>
 <p>Unfold preserves Django's structural DOM contracts, which is exactly what the
 frontend tool handlers target:</p>
@@ -979,7 +986,7 @@ the unit suite (which <code>make test</code> runs with the 100% coverage gate) a
 part of the default test run: they exercise the JS bundle and the server over
 HTTP, so they have their own settings and no coverage gate.</p>
 <p>Run both with:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>make<span class="w"> </span>test-e2e
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>make<span class="w"> </span>test-e2e
 </span></code></pre></div>
 <p><code>tests/e2e/</code> logs into the live admin as a superuser, then asserts, among other
 things, that:</p>
