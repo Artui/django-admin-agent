@@ -172,9 +172,20 @@ Three things are less obvious:
 
 ### Asking the chat about a widget
 
-When a person asks the chat about one saved widget, the agent can read it: a mount with `widgets=` offers
-it a `read_widget` tool for that run. The tool takes no arguments, reads only the widget asked about, and
-returns it as that person may see it. django-ag-ui's page says
+Each widget in [a list on an admin page](#showing-widgets-on-an-admin-page) has a **Chat about this** button.
+It opens the sidebar with a chip that names the widget, and sends nothing until the person writes. On the chip
+they choose what the agent looks at: the widget, its data or both. The conversation in the sidebar goes on, and
+the chip stays until they remove it, move to another conversation or load the page again.
+
+While the chip is there, the agent has a `read_widget` tool. The tool takes no arguments, reads only that
+widget, and returns it as that person may see it. The [policy](#who-sees-and-may-do-what) is asked at each
+read. If the widget was deleted, or is no longer shared with them, the agent is told only that it is not
+available.
+
+The button needs the sidebar on the same page, from the same mount as the list. Without it there is no button.
+See [What the tag takes](#what-the-tag-takes).
+
+A chat of your own can ask about a widget too. django-ag-ui's page says
 [how a page names the widget](https://artui.github.io/django-ag-ui/widgets/#asking-the-chat-about-a-widget).
 
 ### Another mount
@@ -242,17 +253,24 @@ no setting, the sidebar's HTML is what it was, and the browser fetches nothing m
 - **Each admin page with the sidebar** loads one more script, 57 KB gzipped. The sidebar appears once it has
   loaded. If it fails to load, the browser console says so and the chat works without drawings.
 - **Each chat request** carries the list of components the agent may draw with: 12,143 characters. The
-  agent reads at most 20,000 characters of what the page sends, the fields of the open form included.
+  agent reads at most 20,000 characters of what the page sends, the map of its fields and buttons included.
 - **Each live save** asks a model. See [What you add](#what-you-add) to choose and limit it.
 
-A list page and a form of ordinary size fit. The whole came to 12,645 characters on the list of users and
-14,465 on the form of one user. A form of about 100 fields does not fit, and a form with many inline rows
-gets there soon. The agent then reads a list of components that is cut short, so it may draw badly or not
-at all on that page, and it is not told the name of the page. If you have such forms, raise the limit:
+This fits at the default limit, on long forms too. The whole came to 12,645 characters on the list of users,
+14,465 on the form of one user and 17,997 on a form of 200 fields.
+
+To stay inside the limit, the map of the page stops at 6,000 characters, which is about 80 fields with short
+names. On a longer form the agent gets the first fields and buttons, and is told how many were left out and
+which tools read them all. It can still read and fill every field.
+
+Raise the limit only if your project sends the agent more of its own, or people attach many files to a
+message:
 
 ```python title="settings.py"
 DJANGO_AG_UI = {"RUN_CONTEXT": {"MAX_CHARS": 40_000}}
 ```
+
+A higher limit does not make the map of the page longer.
 
 ### A script of yours that talks to the sidebar
 
@@ -290,11 +308,29 @@ A key it does not know is ignored.
 Without a `conversation_store=`, the browser tab keeps the conversation. A reload shows the drawing again,
 and it can still be saved.
 
-With a `conversation_store=`, a reload brings back the messages and **not the drawings**, so save a drawing
-before you leave the page. The store keeps what the model said and read, and a drawing is neither. To bring
-drawings back, pass a `thread_activity_source=` to the mount, as django-ag-ui does for
-[charts](https://artui.github.io/django-ag-ui/charts/#putting-a-pushed-chart-back-on-reload). A drawing
-brought back that way can be saved too.
+With a `conversation_store=`, a reload brings back the messages and not the drawings: the store keeps what
+the model said and read, and a drawing is neither. One line brings the drawings back too,
+`thread_activity_source=`:
+
+```python title="urls.py"
+from django_ag_ui import DrawnSurfaces
+from django_spec_agents.contrib.store.default_conversation_store import DefaultConversationStore
+from django_spec_agents.contrib.store.default_step_store import DefaultStepStore
+
+agent = AdminAgentServer(
+    conversation_store=DefaultConversationStore(),
+    step_store=DefaultStepStore,
+    thread_activity_source=DrawnSurfaces(DefaultStepStore),
+    widgets=WidgetMount(model=Widget, pins=WidgetPin),
+)
+```
+
+Give `DrawnSurfaces` the same step store as `step_store=`. A drawing brought back this way can be saved.
+
+A forked conversation keeps the drawings made before the fork, as long as the runs that made them are still
+in the step store. See
+[Saving after a reload](https://artui.github.io/django-ag-ui/widgets/#saving-after-a-reload) in django-ag-ui
+for the limits, and for a mount that already has a source of its own.
 
 ### Images from other sites
 
@@ -350,8 +386,13 @@ widgets they may see, to pin from. That is `pinned=False`. This puts it on the p
 Django shows that page only to someone with a permission on a model of the app. A widget saved in the
 sidebar of a page that has a list appears there once the page is loaded again.
 
-No list has a button that deletes a widget. `DELETE` on the widget's route does, as
-[django-ag-ui's page](https://artui.github.io/django-ag-ui/widgets/) says.
+Each widget in a list also has a **Delete** button. It asks first, and says so when the widget is shared,
+since deleting it takes it away from everyone. The [policy](#who-sees-and-may-do-what) decides who may: the
+person who saved a personal widget, and anyone with the share permission for a shared one. Anyone else sees
+the button too. If they press it, the widget stays and the list says "You may not delete this widget."
+
+To have no Delete button, copy the package's `django_admin_agent/widgets.html` into a folder of
+`TEMPLATES["DIRS"]` and add `data-delete-button="false"` to its `<ag-ui-widgets>`.
 
 ### What the tag takes
 
@@ -366,18 +407,29 @@ The tag renders nothing, not even a script, when:
 - `SAVED_WIDGETS` is off;
 - the mount has no `widgets=`.
 
-It needs the request in the template's context, as every admin page has it. It does not need the sidebar on
-the page, and works with `CSRF_USE_SESSIONS`.
+It needs the request in the template's context, as every admin page has it. It works with `CSRF_USE_SESSIONS`.
+
+The list does not need the sidebar on the page, but its **Chat about this** button does. The button appears
+once the sidebar has loaded, and only if the sidebar has the same `namespace` as the list. The agent of another
+mount is never asked. Like Pin, the button has no argument. To hide it, add a rule to your own CSS:
+
+```css
+ag-ui-widgets::part(chat-about) { display: none; }
+```
+
+Have the list on the page when it loads. One that a script adds later gets no **Chat about this** button, and
+none of the words in `SAVED_WIDGETS_STRINGS`.
 
 [Who sees what](#who-sees-and-may-do-what) is the same here as in the chat. Images from other sites are
 [blocked](#images-from-other-sites) here too. `SAVED_WIDGETS_STRINGS` holds the words of the list as well,
 with the keys of the component's
-[`WidgetStrings`](https://artui.github.io/agents-web-components/widget/#text-and-styling), such as `refresh`
-or `noPinnedWidgets`.
+[`WidgetStrings`](https://artui.github.io/agents-web-components/widget/#text-and-styling), such as `refresh`,
+`chatAbout` or `noPinnedWidgets`. The words of the chip are the sidebar's, so they go in `STRINGS`, with the
+keys that start with `reference`.
 
 ### What a list costs
 
-A page with the tag loads 62 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
+A page with the tag loads 63 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
 did. Each widget sends its own requests, so a long list is many of them. If the script that draws the
 widgets fails to load, the browser console says so and the rest of the page works.
 

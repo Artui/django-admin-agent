@@ -1,0 +1,7 @@
+{% extends "admin/index.html" %}
+{% load django_admin_agent %}
+
+{% block base %}
+{{ block.super }}
+{% django_admin_agent_sidebar %}
+{% endblock %}

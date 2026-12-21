@@ -117,6 +117,11 @@ run's context, so the agent knows the page's surface without first calling
 `get_form_state` / `get_visible_buttons`. Exact live values are still fetched on
 demand via the `ui_read.*` tools.
 
+The map takes at most 18,000 characters, or 6,000 with `SAVED_WIDGETS` on, which leaves room for the list of
+components. Past that it keeps the first fields and buttons in page order and cuts labels longer than 120
+characters. A `left_out` entry says how many are missing and names the tools that read them all. The
+`read_page` tool returns the same map.
+
 ## Attaching the sidebar
 
 ### Template tag

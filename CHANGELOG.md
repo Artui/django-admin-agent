@@ -7,6 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.75.0] — 2026-12-21
+
+### Added
+
+- **Chat about a saved widget.** Each widget that `{% django_admin_agent_widgets %}` lists has a **Chat about
+  this** button. It opens the sidebar with a chip that names the widget, and the agent can then read that
+  widget as the person asking may see it. A widget they may not see is refused. The button is there only when
+  the sidebar on the page belongs to the same mount as the list. There is nothing to turn on. `chatAbout` in
+  `SAVED_WIDGETS_STRINGS` changes its words, and one CSS rule hides it. Under Unfold the home page needs the
+  sidebar's tag as well. See
+  [Asking the chat about a widget](https://artui.github.io/django-admin-agent/saved-widgets/#asking-the-chat-about-a-widget).
+- **Each widget in a list has a Delete button, on by default.** It asks first, and says so when the widget
+  is shared. `AdminWidgetPolicy` decides who may delete: the person who saved a personal widget, and someone
+  with the share permission for a shared one. Anyone else sees the button too, and is told they may not. To
+  have none, override `django_admin_agent/widgets.html` and add `data-delete-button="false"` to its
+  `<ag-ui-widgets>`. If you translate `SAVED_WIDGETS_STRINGS`, the new keys are `delete`, `deletePrompt`,
+  `deleteShared`, `deleteCancel`, `deleting`, `deleteForbidden`, `deleteFailed` and `deleted`. See
+  [Where a person pins a widget](https://artui.github.io/django-admin-agent/saved-widgets/#where-a-person-pins-a-widget).
+- **One line brings drawings back after a reload.** With a `conversation_store=`, a reloaded sidebar showed
+  the messages without what the agent drew. Pass
+  `AdminAgentServer(thread_activity_source=DrawnSurfaces(DefaultStepStore))`, with the same step store as
+  `step_store=`, and each drawing comes back and can be saved. A forked conversation keeps the drawings made
+  before the fork. If you wrote a source of your own for this, you can drop it. See
+  [After a reload](https://artui.github.io/django-admin-agent/saved-widgets/#after-a-reload).
+- **The agent can write a staff user's routines when you allow it.** With `routine_model=`, pass
+  `AdminAgentServer(routine_authoring=True)`. Each write asks the person first, and it is off by default. See
+  [Routines](https://artui.github.io/django-admin-agent/configuration/#routines).
+
+### Changed
+
+- **A long form no longer crowds out the rest of what the agent reads.** The sidebar sends the agent a map
+  of the page's fields and buttons with each message. With `SAVED_WIDGETS` on, a form of about 100 fields
+  passed django-ag-ui's default limit, and the agent read a cut list of components and not the name of the
+  page. The map now stops at 6,000 characters with `SAVED_WIDGETS` on and at 18,000 without it. Past that it
+  keeps the first fields and buttons, cuts very long labels, says how many it left out, and names the tools
+  that read them all. A smaller page sends what it sent before. If you raised `RUN_CONTEXT` `MAX_CHARS` only
+  for long forms, you can remove it: the map stops at the same size either way.
+- **The floors are `django-ag-ui>=0.113.0` (the base dependency and the `[mcp]` and `[widgets]` extras) and
+  `django-spec-agents>=0.51.0`.** What a project notices, with no change of its own:
+    - `DjangoSessionConversationStore` keeps a conversation's new name. The next save used to drop it.
+    - With that store, an existing conversation that starts with a command such as `/weekly-recap` is now
+      titled `Weekly recap`. `DefaultConversationStore` keeps the titles it has stored.
+    - A conversation's preview is the latest text the person or the assistant wrote, never a tool's raw data.
+    - If you pass `capabilities=` that wrap the agent's tools, a saved widget now follows them. A tool they
+      hide or hold for approval is refused when the widget refreshes.
+    - A client of your own that forks a conversation must send a new `threadId`. The sidebar already does.
+    - `[mcp]` needs django-spec-mcp 0.22.0 and django-service-specs 0.45.0 through them. Read their
+      changelogs before you upgrade.
+- **The vendored web component is 0.47.0, up from 0.45.0.** Of what 0.46.0 and 0.47.0 let a page turn on,
+  nothing is owed here: Delete, above, arrives on its own, and the rest needs no setting. What else changes:
+    - The Routines view shows each routine's question and its next run in the viewer's own time. It follows a
+      run that is under way, and its form offers only the tools that ask a person first. If you translate
+      `STRINGS`, the new keys that show are `routineNextYours` and `routineSettled`.
+    - Pin, Unpin and Delete count only the server's `204` as done, which this package's routes answer.
+    - A widget that could not run one of the page's own tools says which in the browser console.
+    - Sharing a widget from the list, mentions, and stopping one sub-agent are named in the component's
+      contract only. It has no controls for them yet. Nor does it offer to delete a routine here, since
+      django-ag-ui does not yet say who may.
+
 ## [0.74.0] — 2026-12-15
 
 ### Security
@@ -3363,7 +3422,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.74.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.75.0...HEAD
+[0.75.0]: https://github.com/Artui/django-admin-agent/compare/v0.74.0...v0.75.0
 [0.74.0]: https://github.com/Artui/django-admin-agent/compare/v0.73.0...v0.74.0
 [0.73.0]: https://github.com/Artui/django-admin-agent/compare/v0.72.0...v0.73.0
 [0.72.0]: https://github.com/Artui/django-admin-agent/compare/v0.71.0...v0.72.0

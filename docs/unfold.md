@@ -53,6 +53,16 @@ It renders on Unfold 0.40.0, 0.81.0 and 0.110.1. The home page has no sidebar wi
 list does not need one. The template that lists every widget on
 [the page of one app](saved-widgets.md#where-a-person-pins-a-widget) is the same under Unfold.
 
+For the **Chat about this** button on a widget, the page needs the sidebar too. Add this block to the same
+template:
+
+```django
+{% block base %}
+{{ block.super }}
+{% django_admin_agent_sidebar %}
+{% endblock %}
+```
+
 ## Why one driver covers both
 
 Unfold preserves Django's structural DOM contracts, which is exactly what the

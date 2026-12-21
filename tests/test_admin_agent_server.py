@@ -18,6 +18,7 @@ from django_ag_ui import (
 )
 from django_ag_ui.widgets import WidgetMount
 from django_spec_agents.contrib.store.default_step_store import DefaultStepStore
+from django_spec_mcp import MCPServer
 
 from django_admin_agent import AdminAgentServer, staff_required
 from django_admin_agent.admin_agent_server import DEFAULT_URL_NAMESPACE
@@ -125,7 +126,7 @@ def test_auth_can_be_relaxed_deliberately() -> None:
 
 
 def test_mcp_server_reaches_the_spec_mcp_bridge_without_a_warning() -> None:
-    server = _ServerStub()
+    server = MCPServer(name="test")
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         view = _patterns(AdminAgentServer(mcp_server=server))[0].callback
@@ -136,7 +137,7 @@ def test_mcp_server_reaches_the_spec_mcp_bridge_without_a_warning() -> None:
 def test_the_removed_drf_mcp_server_keyword_is_refused() -> None:
     # Removed rather than kept as an alias.
     with pytest.raises(TypeError, match="drf_mcp_server"):
-        AdminAgentServer(drf_mcp_server=_ServerStub())
+        AdminAgentServer(drf_mcp_server=object())
 
 
 def _mounted(registry: ToolRegistry | None, mount: WidgetMount) -> Any:
@@ -178,10 +179,6 @@ def test_only_this_packages_own_functions_are_taken_to_read() -> None:
     served = _mounted(registry, WidgetMount(model=Widget, pins=WidgetPin))
 
     assert set(served.read_only_tools) == {"how_many"}
-
-
-class _ServerStub:
-    """An MCP server stand-in: nothing reads it until a request is served."""
 
 
 class _DummyStore:
