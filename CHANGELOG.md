@@ -28,6 +28,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **A long form no longer crowds out the rest of what the agent reads.** The sidebar sends the agent a map
+  of the page's fields and buttons with each message. With `SAVED_WIDGETS` on, a form of about 100 fields
+  passed django-ag-ui's default limit, and the agent read a cut list of components and not the name of the
+  page. The map now stops at 6,000 characters with `SAVED_WIDGETS` on and at 18,000 without it. Past that it
+  keeps the first fields and buttons, cuts very long labels, says how many it left out, and names the tools
+  that read them all. A smaller page sends what it sent before. If you raised `RUN_CONTEXT` `MAX_CHARS` only
+  for long forms, you can remove it: the map stops at the same size either way.
 - **The floors are `django-ag-ui>=0.113.0` (the base dependency and the `[mcp]` and `[widgets]` extras) and
   `django-spec-agents>=0.51.0`.** What a project notices, with no change of its own:
     - `DjangoSessionConversationStore` keeps a conversation's new name. The next save used to drop it.
