@@ -13,6 +13,7 @@
 //   - name the page, object or changelist the user is on (the place chip)
 //   - opt the surface in to server-pushed charts
 //   - draw the agent's surfaces, when the sidebar offers to save them as widgets
+//   - let a saved widget listed on the page open the chat about itself
 //   - frame MCP Apps views, when the project serves a sandbox proxy
 //   - let the agent move its own panel out of the way of the page
 //   - under COLLAPSE_TO="bar", make room for the bar in the page
@@ -180,6 +181,24 @@ function drawSurfaces(el, registerA2ui) {
   });
 }
 
+// "Chat about this" on the page's lists of saved widgets, whichever script loads first.
+// Offered from here and not by the list's own tag, so that a page whose sidebar is
+// missing or did not load has no button that does nothing. Only a list of this
+// sidebar's own mount: the agent of another one cannot read what the list shows.
+function offerChatAbout(el) {
+  const url = el.getAttribute("data-widgets-url");
+  for (const list of document.querySelectorAll("ag-ui-widgets.django-admin-agent-widgets")) {
+    if (list.getAttribute("data-widgets-url") !== url) {
+      continue;
+    }
+    list.addEventListener("ag-ui-chat-about", ({ detail }) => {
+      el.setCollapsed(false);
+      el.chatAbout(detail);
+    });
+    list.setAttribute("chat-about", "");
+  }
+}
+
 // Synchronous from defineChat on: the element starts to restore the conversation
 // there, and a surface restored before its renderer is registered stays undrawn.
 function bootstrap(registerA2ui) {
@@ -238,6 +257,7 @@ function bootstrap(registerA2ui) {
   }
   makeRoomForBar(el);
   frameMcpAppsViews(el);
+  offerChatAbout(el);
   registerAdminTools(el);
   // Let the agent move the panel it is speaking from.
   //
