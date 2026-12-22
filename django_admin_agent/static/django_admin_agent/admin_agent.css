@@ -31,12 +31,17 @@
 }
 
 /*
- * The two links in a child's report take the panel's text colour.
+ * The links in and under a child's report take the panel's text colour.
  *
  * The component draws them in the accent, and the light primary is 2.41:1 as
  * text. --link-fg would follow the page, not a panel that THEME pins to the
- * other scheme. The underline still says that they are links.
+ * other scheme. The underline still says that they are links. A link the report
+ * itself holds is no part, so only the component's own accent variable reaches it.
  */
+:where(ag-ui-chat#django-admin-agent)::part(child-report-body) {
+  --_accent: currentColor;
+}
+
 :where(ag-ui-chat#django-admin-agent)::part(child-report-toggle),
 :where(ag-ui-chat#django-admin-agent)::part(child-report-link) {
   color: inherit;

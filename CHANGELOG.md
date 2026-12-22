@@ -29,10 +29,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `readAt` and `printedAt`.
 - **A child session's report in the chat is drawn as formatted text**, and a long one is cut behind
   **Show more**. `childReportMore` and `childReportLess` in `STRINGS` change the words. The links
-  in the report take the text's colour, as the admin's accent is too faint to read there.
+  in and under the report take the text's colour, as the admin's accent is too faint to read there.
 - **A file a model makes shows in the chat** if your project turns django-ag-ui's `PRESERVE_FILE_DATA` on
   (it is off by default). With a `Content-Security-Policy`, a picture then needs `data:` in `img-src`.
+  `STRINGS` takes its words: `modelFileImage`, `modelFileDownload`, `modelFileDownloadLabel`,
+  `modelFileUploaded`, `modelFileRemoved` and `modelFileUnreadable`.
 - **The Pin button is centred on its label.**
+- **Two features of the component are not turned on.** Charts in a saved widget (`chartComponent()`) are not
+  offered to the agent, and the sidebar has no menu for mentioning a record in a message.
 
 ### Fixed
 

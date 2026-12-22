@@ -50,6 +50,11 @@ def test_no_document_advertises_a_ceiling(package: str, path: Path) -> None:
     assert ceilings == [], f"{path.name} advertises a {package} ceiling of <{ceilings[0]}"
 
 
+@pytest.mark.parametrize("extra", ["django-ag-ui[mcp]", "django-ag-ui[a2ui,harness]"])
+def test_an_extra_has_the_floor_of_the_dependency(extra: str) -> None:
+    assert _declared_floor(extra) == _declared_floor("django-ag-ui")
+
+
 @pytest.mark.parametrize("package", ["django-ag-ui", "django-spec-agents"])
 def test_the_installation_page_states_the_floor(package: str) -> None:
     page = (_ROOT / "docs" / "installation.md").read_text()

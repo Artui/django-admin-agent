@@ -17,7 +17,7 @@ pytestmark = [pytest.mark.e2e, pytest.mark.django_db(transaction=True)]
 
 THREAD = "a-thread-with-a-child"
 REPORT = "\n\n".join(
-    ["### Authors on file", "**Three** of them have no email address."]
+    ["### Authors on file", "**Three** of [them](/admin/testapp/author/) have no email address."]
     + ["| Name | Books |\n| --- | --- |\n| Ada Lovelace | 2 |"]
     + [f"Paragraph {number} of what the child found." for number in range(1, 13)]
 )
@@ -82,9 +82,16 @@ def test_a_childs_report_is_drawn_as_text_and_opens_and_closes(
     assert view.bounding_box()["height"] == cut
 
 
-@pytest.mark.parametrize("part", ["child-report-toggle", "child-report-link"])
+@pytest.mark.parametrize(
+    "link",
+    [
+        '[part~="child-report-toggle"]',
+        '[part~="child-report-link"]',
+        '[part~="child-report-body"] a',
+    ],
+)
 @pytest.mark.parametrize("scheme", ["light", "dark"])
-def test_a_reports_links_are_as_readable_as_its_text(scheme, part, admin_page, live_server) -> None:  # noqa: ANN001
+def test_a_reports_links_are_as_readable_as_its_text(scheme, link, admin_page, live_server) -> None:  # noqa: ANN001
     _seed(User.objects.get())
     admin_page.emulate_media(color_scheme=scheme)
 
@@ -92,7 +99,7 @@ def test_a_reports_links_are_as_readable_as_its_text(scheme, part, admin_page, l
 
     colour = "(element) => getComputedStyle(element).color"
     text = chat.locator('[part~="child-report-body"]').evaluate(colour)
-    assert chat.locator(f'[part~="{part}"]').evaluate(colour) == text
+    assert chat.locator(link).evaluate(colour) == text
 
 
 @override_settings(
