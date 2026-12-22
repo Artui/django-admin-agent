@@ -196,6 +196,85 @@ def test_a_listed_widget_says_what_the_strings_setting_says(admin_page, live_ser
     expect(_button(admin_page, "Pin")).to_be_visible()
 
 
+# The words 0.48.0 of the component added to the list, each replaced by one of its own.
+SEVEN = {
+    "print": "Drucken",
+    "readAt": "Gelesen {time}",
+    "printedAt": "Gedruckt {time}",
+    "retrying": "Noch ein Versuch",
+    "refreshRetrying": "Noch ein Versuch zu lesen",
+    "signInExpired": "Bitte neu anmelden",
+    "refreshSignInExpired": "Zum Lesen neu anmelden",
+}
+REWORDED = {**ON, "SAVED_WIDGETS_STRINGS": SEVEN}
+_A_WIDGET = re.compile(r"/widgets/[^/]+/$")
+_A_REFRESH = re.compile(r"/widgets/[^/]+/refresh/$")
+
+
+@pytest.mark.parametrize(
+    ("asked", "status", "key"),
+    [
+        pytest.param(_A_WIDGET, 503, "retrying", id="retrying"),
+        pytest.param(_A_WIDGET, 401, "signInExpired", id="signInExpired"),
+        pytest.param(_A_REFRESH, 503, "refreshRetrying", id="refreshRetrying"),
+        pytest.param(_A_REFRESH, 401, "refreshSignInExpired", id="refreshSignInExpired"),
+    ],
+)
+@override_settings(DJANGO_ADMIN_AGENT=REWORDED)
+def test_an_unanswered_widget_says_so_in_the_sites_words(
+    asked,  # noqa: ANN001
+    status,  # noqa: ANN001
+    key,  # noqa: ANN001
+    admin_page,  # noqa: ANN001
+    live_server,  # noqa: ANN001
+) -> None:
+    authors_widget(User.objects.get())
+    admin_page.route(asked, lambda route: route.fulfill(status=status))
+    admin_page.goto(f"{live_server.url}/admin/")
+
+    expect(_text(admin_page, SEVEN[key])).to_be_visible()
+
+
+@override_settings(DJANGO_ADMIN_AGENT=REWORDED)
+def test_a_card_whose_session_ended_says_to_sign_in_again(admin_page, live_server) -> None:  # noqa: ANN001
+    authors_widget(User.objects.get())
+    admin_page.clock.install()
+    admin_page.goto(f"{live_server.url}/admin/", wait_until="networkidle")
+    # Past the wait a card keeps between two refreshes, or the button asks nothing.
+    admin_page.clock.fast_forward("01:01")
+
+    admin_page.context.clear_cookies(name="sessionid")
+    with admin_page.expect_response(lambda answer: answer.url.endswith("/refresh/")) as refused:
+        _button(admin_page, "Refresh").click()
+    assert refused.value.status == 401
+
+    expect(_text(admin_page, SEVEN["refreshSignInExpired"])).to_be_visible()
+
+
+@pytest.mark.parametrize(
+    ("refused", "key"),
+    [pytest.param(False, "readAt", id="readAt"), pytest.param(True, "printedAt", id="printedAt")],
+)
+@override_settings(DJANGO_ADMIN_AGENT=REWORDED)
+def test_the_print_button_and_its_paper_use_the_sites_words(
+    refused,  # noqa: ANN001
+    key,  # noqa: ANN001
+    admin_page,  # noqa: ANN001
+    live_server,  # noqa: ANN001
+) -> None:
+    Author.objects.create(name="Ada Lovelace")
+    authors_widget(User.objects.get())
+    if refused:
+        admin_page.route(_A_REFRESH, lambda route: route.fulfill(status=500))
+    admin_page.add_init_script("window.print = () => dispatchEvent(new Event('beforeprint'));")
+    admin_page.goto(f"{live_server.url}/admin/", wait_until="networkidle")
+
+    _button(admin_page, SEVEN["print"]).click()
+
+    word = SEVEN[key].removesuffix(" {time}")
+    expect(admin_page.locator("ag-ui-print time")).to_contain_text(word)
+
+
 @override_settings(DJANGO_ADMIN_AGENT=ON)
 def test_only_a_page_with_the_list_fetches_its_files(admin_page, live_server) -> None:  # noqa: ANN001
     requested: list[str] = []
