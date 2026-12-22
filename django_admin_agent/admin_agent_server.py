@@ -12,7 +12,7 @@ from django_admin_agent.admin_client_tools import ADMIN_CLIENT_TOOLS
 from django_admin_agent.bundled_guides import bundled_guides as load_bundled_guides
 from django_admin_agent.staff_required import staff_required
 from django_admin_agent.tools.build_admin_deps import build_admin_deps
-from django_admin_agent.tools.register import build_default_registry
+from django_admin_agent.tools.build_default_registry import build_default_registry
 
 DEFAULT_URL_NAMESPACE = "admin_agent"
 
@@ -67,7 +67,7 @@ class AdminAgentServer(AGUIServer):
     Args:
         registry: The server-side tool registry. ``None`` uses the built-in admin
             tools
-            ([`build_default_registry`][django_admin_agent.tools.register.build_default_registry]).
+            ([`build_default_registry`][django_admin_agent.tools.build_default_registry.build_default_registry]).
         require_authenticated: Answer ``401`` to an anonymous request.
         authorize: Per-request gate answering ``403`` when it returns ``False``,
             as JSON rather than an HTML login redirect. The default admits active

@@ -5,7 +5,7 @@ help:
 	@echo "  init             Sync deps (all groups) and install pre-commit hooks"
 	@echo "  test             Run pytest with coverage (100% required)"
 	@echo "  test-e2e         Run the Playwright browser suite against a live admin"
-	@echo "  lint             Run ruff check + ty check"
+	@echo "  lint             Run ruff check + ty check + import-linter"
 	@echo "  lint-fix         Auto-fix lint issues with ruff"
 	@echo "  format           Format with ruff"
 	@echo "  format-check     Verify formatting"
@@ -40,6 +40,7 @@ test-e2e:
 lint:
 	uv run ruff check .
 	uv run ty check django_admin_agent
+	uv run lint-imports
 
 lint-fix:
 	uv run ruff check --fix .

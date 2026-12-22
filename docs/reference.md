@@ -10,13 +10,13 @@ The public Python surface re-exported from `django_admin_agent`.
 
 ::: django_admin_agent.bundled_guides.bundled_guides
 
-::: django_admin_agent.tools.register.build_default_registry
+::: django_admin_agent.tools.build_default_registry.build_default_registry
 
-::: django_admin_agent.tools.register.register_admin_tools
+::: django_admin_agent.tools.register_admin_tools.register_admin_tools
 
-::: django_admin_agent.tools.shell.register.register_shell_tools
+::: django_admin_agent.tools.shell.register_shell_tools.register_shell_tools
 
-::: django_admin_agent.tools.introspect.register.register_introspect_tools
+::: django_admin_agent.tools.introspect.register_introspect_tools.register_introspect_tools
 
 ## Permission parity
 

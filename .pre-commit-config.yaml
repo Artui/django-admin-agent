@@ -35,46 +35,45 @@ repos:
         language: system
         stages: [pre-commit]
 
-      - id: forbid-local-paths
-        name: "forbid local filesystem paths / personal handles"
-        entry: "/Users/|arturveres"
-        language: pygrep
-        types: [text]
-        exclude: '^\.pre-commit-config\.yaml$'
-
-      - id: forbid-plan-labels
-        name: "forbid internal plan-step labels"
-        entry: '(?<![A-Za-z0-9])(SPEC|SURF|DISP|KEY|FILT|BULK|NEST|NAME|THINK|VOICE|THEME|WELL|PAGE|CARD|REST|I18N|CUST|TOOL|PAI|AUTHZ|CONF|AGH|OAS|WCH|HYG|ADOPT|ANNO|ASYNC|ERR|DUP|PROTO|SEC|VER|GATE|STATE|SESS|CTX|AUDIT|HITL|CODE|STEP|SHARE|SKILL|CAP|MOUNT|SAN|PF|PROV|SCH|LIFE|SUB|CI|DOC|EX|HOST|WIN|REL|CONV|COMM|LINT|PURGE|MCPX|A2A|ATT|ADMIN|MULTI|OFFK|QP|DEPS|CORE|NAV|TSET|MRTR|BOUND|CHAT|NICE|PRE|PIPE|EMIT|SEED|POOL)-\d|(?<![A-Za-z0-9])(Phase|Wave)\s\d'
-        language: pygrep
-        types: [text]
-        exclude: '^(\.pre-commit-config\.yaml|django_admin_agent/static/django_admin_agent/agents-web-components\..*)$'
-
-      # Scoped to the package, because that is exactly what ty checks. Under
-      # tests/ no checker reads either pragma, while an editor running mypy or
-      # pyright does honour the mypy one -- rewriting those would turn something
-      # that still works into a no-op everywhere. The lookbehind spares prose
-      # that names the mypy pragma inside backticks.
-      - id: forbid-mypy-type-ignore
-        name: "forbid mypy-style '# type: ignore' (the package type-checks with ty)"
-        entry: '(?<!`)# type:\s*ignore'
+      # The names an ``__init__.py`` re-exports, and the modules that only re-export, are for
+      # consumers. At column zero, because a docstring shows a consumer's import, indented;
+      # ruff's PLC0415 holds an import inside a function.
+      - id: import-from-the-defining-module
+        name: "inside the package, import a name from the module that defines it"
+        entry: '^(from\s+django_admin_agent(\.(tools\.((introspect|shell)\.)?register|(?!(admin_agent_server|admin_client_tools|bundled_guides|conf|staff_required|version)\b)\w+))?\s+import|import\s+django_admin_agent\b)'
         language: pygrep
         files: '^django_admin_agent/.*\.py$'
 
-      - id: forbid-marker-glyphs
-        name: "forbid emoji / marker glyphs in code, docs and changelogs"
-        entry: '⚠|⭐|⛔|✅|❌|❗|❓|⭕|⚡|☑|✔|✖|✨|❤|⏸|⏰|⌛|⁉|‼|️|\xf0\x9f[\x80-\xbf][\x80-\xbf]'
+      - id: forbid-no-cover
+        name: "no '# pragma: no cover': restructure the branch that cannot be reached"
+        entry: '(?i)#\s*pragma[:\s]?\s*no\s*(cover|branch)'
         language: pygrep
-        types: [text]
-        exclude: '^(\.pre-commit-config\.yaml|django_admin_agent/static/django_admin_agent/agents-web-components\..*)$'
+        types: [python]
 
-      # Structural rather than a pattern, so it is a script where the guards
-      # above are pygrep. A merge or a rebase can rearrange this file without
-      # conflicting: a released heading and an unreleased entry insert after the
-      # same line, git resolves them silently, and shipped work ends up filed
-      # under a version already published. It has happened four times across two
-      # repositories and every catch was a habit rather than a gate.
+      - id: import-contracts
+        name: "import layers and forbidden imports (import-linter, contracts in pyproject.toml)"
+        entry: uv run lint-imports
+        pass_filenames: false
+        language: system
+        types: [python]
+
+  - repo: https://github.com/Artui/convention-checks
+    rev: v0.3.0
+    hooks:
+      - id: comment-budget
+      # ``django_admin_agent.conf`` is the documented import path of both the settings
+      # record and its reader.
+      - id: one-export
+        args: [--exempt=django_admin_agent/conf.py]
+      # The tool that lists a host's signals has to import them; it connects to none.
+      - id: no-django-signals
+        args: [--exempt=django_admin_agent/tools/introspect/list_signals.py]
+      - id: pinned-actions
       - id: check-changelog
-        name: "check CHANGELOG structure (merge and rebase leave it silently wrong)"
-        entry: scripts/check-changelog
-        language: script
-        files: '^CHANGELOG\.md$'
+      - id: forbid-local-paths
+      # The vendored bundles are the published bytes, whatever they hold.
+      - id: forbid-plan-labels
+        exclude: '^(\.pre-commit-config\.yaml|django_admin_agent/static/django_admin_agent/agents-web-components\..*)$'
+      - id: forbid-marker-glyphs
+        exclude: '^(\.pre-commit-config\.yaml|django_admin_agent/static/django_admin_agent/agents-web-components\..*)$'
+      - id: forbid-mypy-type-ignore

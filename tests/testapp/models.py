@@ -115,7 +115,7 @@ class Skill(AbstractSkill):
 
     @classmethod
     def skill_policy(cls) -> SkillPolicy[Skill]:
-        from tests.testapp.skill_policy import TestSkillPolicy
+        from tests.testapp.skill_policy import TestSkillPolicy  # noqa: PLC0415
 
         return TestSkillPolicy()
 
@@ -143,6 +143,6 @@ class Routine(AbstractRoutine):
 
     @classmethod
     def routine_policy(cls) -> RoutinePolicy[Routine]:
-        from tests.testapp.routine_policy import OwnRoutinesPolicy
+        from tests.testapp.routine_policy import OwnRoutinesPolicy  # noqa: PLC0415
 
         return OwnRoutinesPolicy()
