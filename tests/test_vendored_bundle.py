@@ -98,6 +98,24 @@ def test_the_widget_entry_is_vendored_and_exports_its_elements() -> None:
     assert wanted <= _exports(_WIDGET)
 
 
+def _words(entry: Path) -> set[str]:
+    """The keys of the list's English table, which a host's ``strings`` are merged over."""
+    table = entry.read_text().split('{loading:"Loading the widget...",', 1)[1]
+    return {
+        "loading",
+        *re.findall(r"""(?:^|,)(\w+):["'`]""", table.split("{title} is deleted.", 1)[0]),
+    }
+
+
+@pytest.mark.parametrize(
+    "word",
+    ["print", "readAt", "printedAt", "retrying", "refreshRetrying"]
+    + ["signInExpired", "refreshSignInExpired"],
+)
+def test_the_widget_entry_reads_each_word_the_docs_name(word: str) -> None:
+    assert word in _words(_WIDGET)
+
+
 @pytest.mark.parametrize("entry", [_A2UI, _WIDGET], ids=lambda entry: entry.name)
 def test_a_self_contained_entry_is_substantial(entry: Path) -> None:
     # A truncated copy would still satisfy a filename check.
