@@ -183,7 +183,9 @@ release-bump:
 	@echo "review with 'git diff', then run 'make release-publish'."
 
 # Release pipeline. Version lives in django_admin_agent/version.py
-# (pyproject pulls it in via [tool.hatch.version] dynamic).
+# (pyproject pulls it in via [tool.hatch.version] dynamic). CI runs `prepare` on every
+# push to main; it no-ops unless the version was bumped past the most recent vX.Y.Z tag,
+# or this is a re-run on the tagged commit.
 RELEASE_PACKAGE_NAME := django-admin-agent
 RELEASE_VERSION_FILES := django_admin_agent/version.py|^__version__[^=]*= *
 
