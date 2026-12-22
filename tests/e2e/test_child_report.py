@@ -82,6 +82,19 @@ def test_a_childs_report_is_drawn_as_text_and_opens_and_closes(
     assert view.bounding_box()["height"] == cut
 
 
+@pytest.mark.parametrize("part", ["child-report-toggle", "child-report-link"])
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_a_reports_links_are_as_readable_as_its_text(scheme, part, admin_page, live_server) -> None:  # noqa: ANN001
+    _seed(User.objects.get())
+    admin_page.emulate_media(color_scheme=scheme)
+
+    chat = _open_thread(admin_page, live_server)
+
+    colour = "(element) => getComputedStyle(element).color"
+    text = chat.locator('[part~="child-report-body"]').evaluate(colour)
+    assert chat.locator(f'[part~="{part}"]').evaluate(colour) == text
+
+
 @override_settings(
     DJANGO_ADMIN_AGENT={"STRINGS": {"childReportMore": "Mehr", "childReportLess": "Weniger"}}
 )
