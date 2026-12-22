@@ -4,13 +4,12 @@ import pytest
 from playwright.sync_api import expect
 
 from tests.e2e.conftest import send_message
+from tests.testapp.models import Author
 
 pytestmark = [pytest.mark.e2e, pytest.mark.django_db(transaction=True)]
 
 
 def test_a_superuser_gets_the_count(admin_page, live_server):  # noqa: ANN001, ANN201
-    from tests.testapp.models import Author
-
     Author.objects.create(name="Bea")
     admin_page.goto(f"{live_server.url}/admin/")
 
@@ -23,8 +22,6 @@ def test_a_superuser_gets_the_count(admin_page, live_server):  # noqa: ANN001, A
 
 def test_staff_without_model_permissions_gets_nothing(limited_page, live_server):  # noqa: ANN001, ANN201
     """``is_staff`` opened the sidebar; it does not open the table."""
-    from tests.testapp.models import Author
-
     Author.objects.create(name="Bea")
     limited_page.goto(f"{live_server.url}/admin/")
 

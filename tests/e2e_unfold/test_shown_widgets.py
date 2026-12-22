@@ -15,12 +15,19 @@ from tests.e2e.test_shown_widgets import (  # noqa: F401
     _no_refresh_is_held_back,
     authors_widget,
     pytestmark,
+    test_a_card_whose_session_ended_says_to_sign_in_again,
     test_a_listed_widget_is_refreshed_then_gone_with_the_token_in_the_session,
     test_a_listed_widget_says_what_the_strings_setting_says,
     test_a_widget_saved_in_the_chat_is_listed_pinned_and_unpinned,
     test_an_image_on_another_site_is_never_requested_by_a_widget,
+    test_an_unanswered_widget_says_so_in_the_sites_words,
     test_only_a_page_with_the_list_fetches_its_files,
     test_the_page_still_works_when_the_widget_entry_does_not_load,
+    test_the_print_button_and_its_paper_use_the_sites_words,
+)
+from tests.e2e.test_widget_print import (  # noqa: F401
+    test_a_cards_buttons_fit_a_narrow_screen,
+    test_print_puts_one_widget_alone_on_the_paper,
 )
 
 

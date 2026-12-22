@@ -16,14 +16,18 @@ def _runs(job: str, command: str) -> bool:
 
 @pytest.mark.parametrize(
     ("job", "command"),
-    [("e2e", "make test-e2e"), ("bundle", "make vendor-bundle-verify")],
+    [
+        ("e2e", "make test-e2e"),
+        ("bundle", "make vendor-bundle-verify"),
+        ("pre-commit", "pre-commit run --all-files"),
+    ],
 )
 def test_the_workflow_defines_the_job(job: str, command: str) -> None:
     assert job in _JOBS, f"tests.yml no longer defines a {job} job"
     assert _runs(job, command), f"the {job} job no longer runs `{command}`"
 
 
-@pytest.mark.parametrize("job", ["e2e", "bundle"])
+@pytest.mark.parametrize("job", ["e2e", "bundle", "pre-commit"])
 def test_the_job_blocks_the_merge_gate(job: str) -> None:
     assert job in _JOBS[_GATE]["needs"]
 

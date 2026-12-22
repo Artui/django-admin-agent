@@ -1,20 +1,23 @@
 from __future__ import annotations
 
+import weakref
 from typing import Any
 
 import pytest
+from django.contrib import admin
 from django.core.exceptions import PermissionDenied
 from django.db.models.signals import post_save
 from django.test import override_settings
 
 from django_admin_agent.tools.introspect.get_settings_summary import get_settings_summary
-from django_admin_agent.tools.introspect.inspect_modeladmin import inspect_modeladmin
+from django_admin_agent.tools.introspect.inspect_modeladmin import _coerce, inspect_modeladmin
 from django_admin_agent.tools.introspect.list_admin_models import list_admin_models
 from django_admin_agent.tools.introspect.list_installed_apps import list_installed_apps
 from django_admin_agent.tools.introspect.list_models import list_models
 from django_admin_agent.tools.introspect.list_signals import _describe_receiver, list_signals
 from django_admin_agent.tools.introspect.list_urls import list_urls
 from tests.conftest import acting_as
+from tests.testapp.admin import AuthorAdmin
 from tests.testapp.models import Author
 
 
@@ -85,8 +88,6 @@ def test_list_signals_enumerates_and_lists_receivers() -> None:
 
 
 def test_describe_receiver_strong_and_dead_weakref() -> None:
-    import weakref
-
     def fn() -> None: ...
 
     assert "fn" in _describe_receiver(fn)
@@ -132,18 +133,12 @@ def test_inspect_modeladmin_reads_options_fieldsets_inlines_actions(as_superuser
 
 @pytest.mark.django_db
 def test_inspect_modeladmin_unregistered_model_is_refused(as_superuser: Any) -> None:
-    from django.contrib import admin
-
-    from tests.testapp.models import Author as AuthorModel
-
-    admin.site.unregister(AuthorModel)
+    admin.site.unregister(Author)
     try:
         with pytest.raises(PermissionDenied, match="not readable by this user"):
             inspect_modeladmin("testapp", "Author")
     finally:
-        from tests.testapp.admin import AuthorAdmin
-
-        admin.site.register(AuthorModel, AuthorAdmin)
+        admin.site.register(Author, AuthorAdmin)
 
 
 @pytest.mark.django_db
@@ -154,8 +149,6 @@ def test_inspect_modeladmin_is_refused_without_view_permission(make_staff_user: 
 
 
 def test_inspect_modeladmin_coerce_handles_non_primitive() -> None:
-    from django_admin_agent.tools.introspect.inspect_modeladmin import _coerce
-
     assert _coerce(None) is None
     assert _coerce(["a", 1, True]) == ["a", 1, True]
     assert _coerce({"k": "v"}) == {"k": "v"}

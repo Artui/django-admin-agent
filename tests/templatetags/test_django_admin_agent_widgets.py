@@ -60,6 +60,17 @@ def test_the_list_carries_the_replaced_words() -> None:
     assert json.loads(words or "") == {"refresh": 'Read "again"'}
 
 
+def test_the_list_carries_the_words_for_printing_retrying_and_an_ended_sign_in() -> None:
+    keys = ["print", "readAt", "printedAt", "retrying", "refreshRetrying"]
+    keys += ["signInExpired", "refreshSignInExpired"]
+    words = {key: gettext_lazy(f"own {key}") for key in keys}
+
+    with override_settings(DJANGO_ADMIN_AGENT={**ON, "SAVED_WIDGETS_STRINGS": words}):
+        carried = _element(_render())["data-widgets-strings"]
+
+    assert json.loads(carried or "") == {key: f"own {key}" for key in keys}
+
+
 @pytest.mark.parametrize(
     "user",
     [

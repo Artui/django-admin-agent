@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.76.0] — 2026-12-22
+
+### Added
+
+- **Each saved widget has a Print button, on by default.** It opens the browser's print dialog, or its PDF,
+  with that widget alone, dark on white in either theme. To have none, override
+  `django_admin_agent/widgets.html` and add `data-print-button="false"` to its `<ag-ui-widgets>`. It sends
+  no request, so `AdminWidgetPolicy` does not decide it. See
+  [Printing and retrying](https://artui.github.io/django-admin-agent/saved-widgets/#printing-and-retrying).
+
+### Changed
+
+- **The vendored web component is 0.49.0.** The entries below come with it.
+- **A widget tries again by itself when the server does not answer.** A load or a refresh that gets no
+  answer, a 502, 503 or 504 is sent up to four more times. A script of yours that listens to
+  `ag-ui-widget-error` can hear it up to five times where it heard it once.
+- **A widget whose viewer's session has ended says that the sign-in expired**, where it said they may not
+  see it. If you put words for that into `forbidden`, move them to `signInExpired` and
+  `refreshSignInExpired`.
+- **`SAVED_WIDGETS_STRINGS` takes seven new keys**, in English until you set them: `print`, `readAt`,
+  `printedAt`, `retrying`, `refreshRetrying`, `signInExpired` and `refreshSignInExpired`. Keep `{time}` in
+  `readAt` and `printedAt`.
+- **A child session's report in the chat is drawn as formatted text**, and a long one is cut behind
+  **Show more**. `childReportMore` and `childReportLess` in `STRINGS` change the words. The links
+  in and under the report take the text's colour, as the admin's accent is too faint to read there.
+- **A file a model makes shows in the chat** if your project turns django-ag-ui's `PRESERVE_FILE_DATA` on
+  (it is off by default). With a `Content-Security-Policy`, a picture then needs `data:` in `img-src`.
+  `STRINGS` takes its words: `modelFileImage`, `modelFileDownload`, `modelFileDownloadLabel`,
+  `modelFileUploaded`, `modelFileRemoved` and `modelFileUnreadable`.
+- **The Pin button is centred on its label.**
+- **Two features of the component are not turned on.** Charts in a saved widget (`chartComponent()`) are not
+  offered to the agent, and the sidebar has no menu for mentioning a record in a message.
+
 ### Fixed
 
 - **The documented model ID is one the Claude API serves.** The README and the docs now use
@@ -3428,7 +3461,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.75.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.76.0...HEAD
+[0.76.0]: https://github.com/Artui/django-admin-agent/compare/v0.75.0...v0.76.0
 [0.75.0]: https://github.com/Artui/django-admin-agent/compare/v0.74.0...v0.75.0
 [0.74.0]: https://github.com/Artui/django-admin-agent/compare/v0.73.0...v0.74.0
 [0.73.0]: https://github.com/Artui/django-admin-agent/compare/v0.72.0...v0.73.0

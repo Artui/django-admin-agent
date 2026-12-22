@@ -50,26 +50,12 @@ def test_no_document_advertises_a_ceiling(package: str, path: Path) -> None:
     assert ceilings == [], f"{path.name} advertises a {package} ceiling of <{ceilings[0]}"
 
 
-@pytest.mark.parametrize("package", _PACKAGES)
-def test_the_compatibility_table_matches_the_declared_floor(package: str) -> None:
-    """``CLAUDE.md``'s table states the same claim to a second audience."""
-    row = re.search(
-        rf"^\| {re.escape(package)}[^|]*\| ([0-9.]+) \|", (_ROOT / "CLAUDE.md").read_text(), re.M
-    )
-    assert row is not None, f"CLAUDE.md's compatibility table no longer lists {package}"
-    assert row.group(1) == _declared_floor(package)
+@pytest.mark.parametrize("extra", ["django-ag-ui[mcp]", "django-ag-ui[a2ui,harness]"])
+def test_an_extra_has_the_floor_of_the_dependency(extra: str) -> None:
+    assert _declared_floor(extra) == _declared_floor("django-ag-ui")
 
 
-@pytest.mark.parametrize("package", _PACKAGES)
-def test_the_compatibility_row_agrees_with_itself(package: str) -> None:
-    """The row states the floor twice -- a version column and a parenthetical."""
-    row = re.search(
-        rf"^\| {re.escape(package)}[^|]*\| ([0-9.]+) \|([^|]*)\|",
-        (_ROOT / "CLAUDE.md").read_text(),
-        re.M,
-    )
-    assert row is not None, f"CLAUDE.md's compatibility table no longer lists {package}"
-    restated = re.findall(r">=([0-9.]+)", row.group(2))
-    assert restated == [row.group(1)], (
-        f"CLAUDE.md's {package} row says {restated} beside a column of {row.group(1)}"
-    )
+@pytest.mark.parametrize("package", ["django-ag-ui", "django-spec-agents"])
+def test_the_installation_page_states_the_floor(package: str) -> None:
+    page = (_ROOT / "docs" / "installation.md").read_text()
+    assert f"`{package}>={_declared_floor(package)}`" in page

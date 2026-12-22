@@ -250,7 +250,7 @@ no setting, the sidebar's HTML is what it was, and the browser fetches nothing m
 
 ### What it costs
 
-- **Each admin page with the sidebar** loads one more script, 57 KB gzipped. The sidebar appears once it has
+- **Each admin page with the sidebar** loads one more script, 60 KB gzipped. The sidebar appears once it has
   loaded. If it fails to load, the browser console says so and the chat works without drawings.
 - **Each chat request** carries the list of components the agent may draw with: 12,143 characters. The
   agent reads at most 20,000 characters of what the page sends, the map of its fields and buttons included.
@@ -427,9 +427,20 @@ with the keys of the component's
 `chatAbout` or `noPinnedWidgets`. The words of the chip are the sidebar's, so they go in `STRINGS`, with the
 keys that start with `reference`.
 
+### Printing and retrying
+
+Each widget has a **Print** button, which prints that widget alone, dark on white in either theme. To have
+none, copy the package's `django_admin_agent/widgets.html` into a folder of `TEMPLATES["DIRS"]` and add
+`data-print-button="false"` to its `<ag-ui-widgets>`.
+
+A load or a refresh that gets no answer, a 502, 503 or 504 is sent again up to four times. A viewer whose
+session has ended is told to sign in again. `SAVED_WIDGETS_STRINGS` holds the words for both: `print`,
+`readAt`, `printedAt`, `retrying`, `refreshRetrying`, `signInExpired` and `refreshSignInExpired`. Keep
+`{time}` in `readAt` and `printedAt`.
+
 ### What a list costs
 
-A page with the tag loads 63 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
+A page with the tag loads 69 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
 did. Each widget sends its own requests, so a long list is many of them. If the script that draws the
 widgets fails to load, the browser console says so and the rest of the page works.
 

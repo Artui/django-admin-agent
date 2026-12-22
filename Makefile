@@ -5,7 +5,7 @@ help:
 	@echo "  init             Sync deps (all groups) and install pre-commit hooks"
 	@echo "  test             Run pytest with coverage (100% required)"
 	@echo "  test-e2e         Run the Playwright browser suite against a live admin"
-	@echo "  lint             Run ruff check + ty check"
+	@echo "  lint             Run ruff check + ty check + import-linter"
 	@echo "  lint-fix         Auto-fix lint issues with ruff"
 	@echo "  format           Format with ruff"
 	@echo "  format-check     Verify formatting"
@@ -40,6 +40,7 @@ test-e2e:
 lint:
 	uv run ruff check .
 	uv run ty check django_admin_agent
+	uv run lint-imports
 
 lint-fix:
 	uv run ruff check --fix .
@@ -68,7 +69,7 @@ docs-build:
 # published wheel ships exactly the bytes that were reviewed, tested and driven
 # in a browser here.
 WEB_COMPONENT_PKG := @artooi/agents-web-components
-WEB_COMPONENT_VERSION := 0.47.0
+WEB_COMPONENT_VERSION := 0.49.0
 VENDOR_DIR := django_admin_agent/static/django_admin_agent
 BUNDLE_DEST := $(VENDOR_DIR)/agents-web-components.bundle.js
 # The chat entry imports its chunks from the folder beside it; the root file carries
@@ -183,7 +184,9 @@ release-bump:
 	@echo "review with 'git diff', then run 'make release-publish'."
 
 # Release pipeline. Version lives in django_admin_agent/version.py
-# (pyproject pulls it in via [tool.hatch.version] dynamic).
+# (pyproject pulls it in via [tool.hatch.version] dynamic). CI runs `prepare` on every
+# push to main; it no-ops unless the version was bumped past the most recent vX.Y.Z tag,
+# or this is a re-run on the tagged commit.
 RELEASE_PACKAGE_NAME := django-admin-agent
 RELEASE_VERSION_FILES := django_admin_agent/version.py|^__version__[^=]*= *
 
