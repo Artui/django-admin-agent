@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.78.0] — 2026-12-23
+
+### Added
+
+- **A list of saved widgets has a Print all button, on by default.** It prints every widget the list shows as
+  one report, or saves it as one PDF. To have none, override `django_admin_agent/widgets.html` and add
+  `data-print-all-button="false"` to its `<ag-ui-widgets>`; `data-print-button="false"` takes off only the
+  Print button of each widget. See
+  [Printing and retrying](https://artui.github.io/django-admin-agent/saved-widgets/#printing-and-retrying).
+
+### Changed
+
+- **The vendored web component is 0.52.0.** The entries here come with it.
+- **A tool call's nested arguments can be read in the chat.** The filter of a query was drawn as "Fields (2)".
+  Now it is a labelled group, with each lookup and its value, and a list shows its items. This is also what a
+  person reads before they approve a call that `TOOL_GUARD` holds. For a tool of your own, titles and choice
+  labels inside a nested argument need django-spec-agents 0.54.0 or later. The question the sidebar asks before
+  it changes the page still shows the arguments as JSON. See
+  [Tools](https://artui.github.io/django-admin-agent/tools/#shell-orm-queries-read-only).
+- **A saved widget keeps Pin beside its title, and its other buttons are in a row under it.** For the earlier
+  layout, override `django_admin_agent/widgets.html` and add
+  `data-header-buttons="pin refresh print chat-about share delete"` to its `<ag-ui-widgets>`. If your CSS styles
+  the row of buttons with `::part(header)`, add `::part(footer)`.
+- **If a script of yours gives the list a chart component**, through its `catalog`, each widget with a chart has
+  an Export button, for CSV or TSV. `data-export-button="false"` on the `<ag-ui-widgets>` takes it off. Without
+  such a script there is no Export button.
+- **A list of saved widgets that gets no answer tries again by itself**, up to four times, as each widget in it
+  does. If the viewer's session has ended, the list says so.
+- **`SAVED_WIDGETS_STRINGS` takes new keys**, in English until you set them: `printAll`, `report`,
+  `reportPinned`, `notReady`, `listRetrying` and `listSignInExpired`. `STRINGS` takes `toolPayloadItemOf`; keep
+  `{index}` and `{count}` in it.
+
+### Fixed
+
+- **The `/` menu shows which row Enter takes.** The active row had no background of its own. It is drawn with
+  `--ag-ui-hover`; if you coloured it through `--ag-ui-assistant-bg`, set that instead.
+- **Enter no longer sends a message while an input method is composing**, as when writing Japanese or Chinese.
+- **The choices in the Save as a widget form are level with their buttons.**
+
 ## [0.77.0] — 2026-12-23
 
 ### Added
@@ -3493,7 +3532,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.77.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.78.0...HEAD
+[0.78.0]: https://github.com/Artui/django-admin-agent/compare/v0.77.0...v0.78.0
 [0.77.0]: https://github.com/Artui/django-admin-agent/compare/v0.76.0...v0.77.0
 [0.76.0]: https://github.com/Artui/django-admin-agent/compare/v0.75.0...v0.76.0
 [0.75.0]: https://github.com/Artui/django-admin-agent/compare/v0.74.0...v0.75.0

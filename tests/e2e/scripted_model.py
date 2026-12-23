@@ -22,6 +22,10 @@ from pydantic_ai.models.function import (
 from tests.e2e.chart_tool import CHART_REPLY
 
 _AUTHOR_ARGS = '{"app_label": "testapp", "model": "Author"}'
+_FILTERED_ARGS = (
+    '{"app_label": "testapp", "model": "Author",'
+    ' "filter": {"name__in": ["Ada", "Grace"], "email__contains": "example"}}'
+)
 _MISSING_MODEL_ARGS = '{"app_label": "testapp", "model": "Gadget"}'
 _OBJECT_PK_ARGS = '{"app_label": "testapp", "model": "Author", "pk": {"id": 1}}'
 
@@ -75,6 +79,10 @@ def _decision(messages: Sequence[ModelMessage], info: AgentInfo) -> tuple[str, s
         if "get_model_instance" not in returned:
             return ("tool", "get_model_instance", _OBJECT_PK_ARGS)
         return ("text", "Fetched the author.", "")
+    if "narrow" in text:
+        if "count_model" not in returned:
+            return ("tool", "count_model", _FILTERED_ARGS)
+        return ("text", "Narrowed the count.", "")
     if "how many" in text or "count" in text:
         if "count_model" not in returned:
             return ("tool", "count_model", _AUTHOR_ARGS)

@@ -465,22 +465,39 @@ keys that start with `reference`.
 
 ### Printing and retrying
 
-Each widget has a **Print** button, which prints that widget alone, dark on white in either theme. To have
-none, copy the package's `django_admin_agent/widgets.html` into a folder of `TEMPLATES["DIRS"]` and add
-`data-print-button="false"` to its `<ag-ui-widgets>`.
+Each widget has a **Print** button, which prints that widget alone, dark on white in either theme. Above the
+list, **Print all** prints every widget the list shows as one report, in the list's order. On a page that
+lists only pinned widgets, that is the pinned ones. A widget that could not be loaded is named in the report,
+with the reason.
 
-A load or a refresh that gets no answer, a 502, 503 or 504 is sent again up to four times. A viewer whose
-session has ended is told to sign in again. `SAVED_WIDGETS_STRINGS` holds the words for both: `print`,
-`readAt`, `printedAt`, `retrying`, `refreshRetrying`, `signInExpired` and `refreshSignInExpired`. Keep
-`{time}` in `readAt` and `printedAt`.
+To have either button gone, copy the package's `django_admin_agent/widgets.html` into a folder of
+`TEMPLATES["DIRS"]` and add `data-print-button="false"` or `data-print-all-button="false"` to its
+`<ag-ui-widgets>`. Each takes off its own button only.
+
+When the list, a widget or a refresh gets no answer, a 502, 503 or 504, it is asked for again up to four
+times. A viewer whose session has ended is told to sign in again.
+
+`SAVED_WIDGETS_STRINGS` holds the words for all of this: `print`, `readAt`, `printedAt`, `printAll`, `report`,
+`reportPinned` and `notReady` for printing, and `retrying`, `refreshRetrying`, `listRetrying`,
+`signInExpired`, `refreshSignInExpired` and `listSignInExpired` for the rest. Keep `{time}` in `readAt` and
+`printedAt`.
 
 ### What a list costs
 
-A page with the tag loads 70 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
+A page with the tag loads 75 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
 did. Each widget sends its own requests, so a long list is many of them. If the script that draws the
 widgets fails to load, the browser console says so and the rest of the page works.
 
 ### How it looks
+
+Pin is beside a widget's title, and its other buttons are in a row under what the agent drew. To choose which
+buttons stand beside the title, copy the package's `django_admin_agent/widgets.html` as
+[above](#printing-and-retrying) and name them in `data-header-buttons` on its `<ag-ui-widgets>`. This puts all
+of them there:
+
+```html
+data-header-buttons="pin refresh print chat-about share delete"
+```
 
 The list takes the admin's accent and font, and follows its light and dark theme. It has as many columns as
 fit, each at least 320 pixels wide where there is room. That is one on the home page of Django's admin, whose

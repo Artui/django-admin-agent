@@ -196,8 +196,8 @@ def test_a_listed_widget_says_what_the_strings_setting_says(admin_page, live_ser
     expect(_button(admin_page, "Pin")).to_be_visible()
 
 
-# The words 0.48.0 of the component added to the list, each replaced by one of its own.
-SEVEN = {
+# Words the component's 0.48.0 and 0.51.0 added to the list, each replaced by one of its own.
+WORDS = {
     "print": "Drucken",
     "readAt": "Gelesen {time}",
     "printedAt": "Gedruckt {time}",
@@ -205,8 +205,11 @@ SEVEN = {
     "refreshRetrying": "Noch ein Versuch zu lesen",
     "signInExpired": "Bitte neu anmelden",
     "refreshSignInExpired": "Zum Lesen neu anmelden",
+    "listRetrying": "Liste kommt noch",
+    "listSignInExpired": "Liste: neu anmelden",
 }
-REWORDED = {**ON, "SAVED_WIDGETS_STRINGS": SEVEN}
+REWORDED = {**ON, "SAVED_WIDGETS_STRINGS": WORDS}
+_THE_LIST = re.compile(r"/widgets/(\?.*)?$")
 _A_WIDGET = re.compile(r"/widgets/[^/]+/$")
 _A_REFRESH = re.compile(r"/widgets/[^/]+/refresh/$")
 
@@ -214,6 +217,8 @@ _A_REFRESH = re.compile(r"/widgets/[^/]+/refresh/$")
 @pytest.mark.parametrize(
     ("asked", "status", "key"),
     [
+        pytest.param(_THE_LIST, 503, "listRetrying", id="listRetrying"),
+        pytest.param(_THE_LIST, 401, "listSignInExpired", id="listSignInExpired"),
         pytest.param(_A_WIDGET, 503, "retrying", id="retrying"),
         pytest.param(_A_WIDGET, 401, "signInExpired", id="signInExpired"),
         pytest.param(_A_REFRESH, 503, "refreshRetrying", id="refreshRetrying"),
@@ -232,7 +237,7 @@ def test_an_unanswered_widget_says_so_in_the_sites_words(
     admin_page.route(asked, lambda route: route.fulfill(status=status))
     admin_page.goto(f"{live_server.url}/admin/")
 
-    expect(_text(admin_page, SEVEN[key])).to_be_visible()
+    expect(_text(admin_page, WORDS[key])).to_be_visible()
 
 
 @override_settings(DJANGO_ADMIN_AGENT=REWORDED)
@@ -248,7 +253,7 @@ def test_a_card_whose_session_ended_says_to_sign_in_again(admin_page, live_serve
         _button(admin_page, "Refresh").click()
     assert refused.value.status == 401
 
-    expect(_text(admin_page, SEVEN["refreshSignInExpired"])).to_be_visible()
+    expect(_text(admin_page, WORDS["refreshSignInExpired"])).to_be_visible()
 
 
 @pytest.mark.parametrize(
@@ -269,9 +274,9 @@ def test_the_print_button_and_its_paper_use_the_sites_words(
     admin_page.add_init_script("window.print = () => dispatchEvent(new Event('beforeprint'));")
     admin_page.goto(f"{live_server.url}/admin/", wait_until="networkidle")
 
-    _button(admin_page, SEVEN["print"]).click()
+    _button(admin_page, WORDS["print"]).click()
 
-    word = SEVEN[key].removesuffix(" {time}")
+    word = WORDS[key].removesuffix(" {time}")
     expect(admin_page.locator("ag-ui-print time")).to_contain_text(word)
 
 
