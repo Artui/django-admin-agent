@@ -276,7 +276,9 @@ dependencies = [
     # ``read_widget`` to a run about a saved widget.
     # 0.113.0 carries ``DrawnSurfaces``, which puts drawings back after a reload and
     # a fork, and ``AGUIServer(routine_authoring=)``, both of which the docs name.
-    "django-ag-ui>=0.113.0",
+    # 0.114.0 lets a saved widget be shared after it was made and taken back, and lets a
+    # person stop any running delegation, which the vendored component's buttons need.
+    "django-ag-ui>=0.114.0",
     # The one exception, and so a declared dependency rather than a transitive
     # one: ``AgentDeps`` is imported directly to bind the acting admin request
     # onto the run's deps, and django-ag-ui takes that type and hands it back
@@ -318,7 +320,9 @@ dependencies = [
     # so a save writes only the turns that changed. Raised to 0.49.0 with the row
     # above, which requires it. Raised to 0.51.0 with the row above, which requires
     # it: ``DjangoSessionConversationStore``, which the docs recommend, keeps a rename.
-    "django-spec-agents>=0.51.0",
+    # Raised to 0.52.0 with the row above, which requires it: it asks
+    # ``WidgetPolicy.keeps_viewer``, which ``AdminWidgetPolicy`` answers.
+    "django-spec-agents>=0.52.0",
     # ``ToolFailed`` is imported directly: it is what a tool raises for the model to
     # read its sentence under the default failure policy. The range is the one
     # django-spec-agents declares.
@@ -335,10 +339,10 @@ dependencies = [
 # Floored with the base dependency above, because one lock holds one
 # version.
 # 0.73.0 is the first taking ``mcp_server=``.
-mcp = ["django-ag-ui[mcp]>=0.113.0"]
+mcp = ["django-ag-ui[mcp]>=0.114.0"]
 # For ``AdminAgentServer(widgets=...)``: ``a2ui`` draws the surfaces a widget is
 # saved from, and the stock step store does not import without ``harness``.
-widgets = ["django-ag-ui[a2ui,harness]>=0.113.0"]
+widgets = ["django-ag-ui[a2ui,harness]>=0.114.0"]
 
 [project.urls]
 Homepage = "https://github.com/Artui/django-admin-agent"

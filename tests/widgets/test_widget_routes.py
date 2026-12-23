@@ -28,7 +28,7 @@ VIEW_BOOK = "testapp.view_book"
 REFUSED = {"paths": [{"path": "/names", "status": "refused"}]}
 METHODS = {
     "widgets": ("get", "post"),
-    "widget": ("get", "delete"),
+    "widget": ("get", "patch", "delete"),
     "widget_refresh": ("post",),
     "widget_actions": ("post",),
     "widget_pin": ("put", "delete"),
@@ -237,6 +237,78 @@ async def test_a_saver_who_lost_the_share_permission_cannot_delete_what_they_sha
     await ana.user_permissions.aremove(await Permission.objects.aget(codename="share_widget"))
 
     assert (await send(client, "delete", "widget", widget)).status_code == 403
+
+
+async def _scopes(client: AsyncClient) -> list[list[str]]:
+    rows = (await send(client, "get", "widgets")).json()["widgets"]
+    return [row["scopes"] for row in rows]
+
+
+async def _move(client: AsyncClient, widget: str, scope: str) -> Any:
+    return await send(client, "patch", "widget", widget, body={"scope": scope})
+
+
+async def test_a_saver_with_the_permission_shares_a_widget_and_takes_it_back(
+    person: Person, mounted: Mounted, author: Author
+) -> None:
+    mounted(serving(NAME))
+    sharer = await _drawn(await signed_in(await person("sharer", perms=(VIEW, SHARE))))
+    other = await signed_in(await person("other", perms=(VIEW,)))
+    widget = (await save(sharer)).json()["id"]
+    assert (await _scopes(sharer), await _scopes(other)) == ([["shared"]], [])
+
+    assert (await _move(sharer, widget, "shared")).status_code == 200
+    assert (await _scopes(sharer), await _scopes(other)) == ([["personal"]], [[]])
+
+    assert (await _move(sharer, widget, "personal")).status_code == 200
+    assert (await _scopes(sharer), await _scopes(other)) == ([["shared"]], [])
+
+
+async def test_a_saver_without_the_permission_neither_shares_a_widget_nor_takes_it_back(
+    person: Person, mounted: Mounted, author: Author
+) -> None:
+    mounted(serving(NAME))
+    ana = await _drawn(await signed_in(await person("ana", perms=(VIEW,))))
+    widget = (await save(ana)).json()["id"]
+    assert await _scopes(ana) == [[]]
+    assert (await _move(ana, widget, "shared")).status_code == 403
+
+    await Widget.objects.filter(pk=widget).aupdate(scope="shared")
+
+    assert await _scopes(ana) == [[]]
+    assert (await _move(ana, widget, "personal")).status_code == 403
+
+
+async def test_another_sharer_gives_a_widget_back_to_its_saver(
+    person: Person, mounted: Mounted, author: Author
+) -> None:
+    mounted(serving(NAME))
+    ana = await _drawn(await signed_in(await person("ana", perms=(VIEW, SHARE))))
+    other = await signed_in(await person("other", perms=(SHARE,)))
+    widget = (await save(ana, scope="shared")).json()["id"]
+
+    assert (await _move(other, widget, "personal")).status_code == 200
+
+    assert (await _scopes(ana), await _scopes(other)) == ([["shared"]], [])
+
+
+async def test_a_shared_widget_whose_saver_is_gone_is_deleted_and_not_taken_back(
+    person: Person, mounted: Mounted, author: Author
+) -> None:
+    mounted(serving(NAME))
+    ana = await person("ana", perms=(VIEW, SHARE))
+    widget = (await save(await _drawn(await signed_in(ana)), scope="shared")).json()["id"]
+    other = await signed_in(await person("other", perms=(SHARE,)))
+    assert await _scopes(other) == [["personal"]]
+    await ana.adelete()
+
+    refused = await _move(other, widget, "personal")
+
+    assert (refused.status_code, refused.json()["field"]) == (400, "scope")
+    assert "delete it instead" in refused.content.decode()
+    assert await _scopes(other) == [[]]
+    assert (await Widget.objects.aget()).scope == "shared"
+    assert (await send(other, "delete", "widget", widget)).status_code == 204
 
 
 async def test_a_personal_widget_is_its_savers_alone(

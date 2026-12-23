@@ -28,9 +28,10 @@ class AdminWidgetPolicy(WidgetPolicy[_WidgetT]):
                 return AdminWidgetPolicy(cls)
 
     A personal widget belongs to the person who saved it. Everyone this policy is
-    asked about sees every shared widget, and writing one, which is saving it or
-    deleting it, takes the ``share_<model name>`` permission. A superuser has that
-    permission even where the model does not declare it.
+    asked about sees every shared widget, and writing one, which is saving it,
+    sharing it later, taking it back or deleting it, takes the ``share_<model name>``
+    permission. A superuser has that permission even where the model does not
+    declare it.
 
     It does not ask for ``is_staff``, which is the mount's own gate, so it fits a
     mount you gave another ``authorize``. Someone who is signed out, or whose
@@ -55,7 +56,7 @@ class AdminWidgetPolicy(WidgetPolicy[_WidgetT]):
         return widgets.filter(Q(scope=WidgetScope.SHARED) | Q(saved_by=user.pk))
 
     def can_write(self, request: HttpRequest, widget: _WidgetT) -> bool:
-        """Whether the caller may save or delete ``widget``.
+        """Whether the caller may save, share, take back or delete ``widget``.
 
         The saver, for a personal one. For a shared one, whoever has the share
         permission, whether or not they saved it.
@@ -76,6 +77,14 @@ class AdminWidgetPolicy(WidgetPolicy[_WidgetT]):
     def allows_shared_snapshot(self, request: HttpRequest, widget: _WidgetT) -> bool:
         """``False`` for everyone: a shared snapshot shows all viewers the saver's own data."""
         return False
+
+    def keeps_viewer(self, request: HttpRequest, widget: _WidgetT) -> bool:
+        """Whether ``widget`` still has its saver, the only person who sees it once personal.
+
+        ``False`` once that account is deleted: the widget cannot be taken back, only deleted.
+        """
+        held: Any = widget
+        return held.saved_by_id is not None
 
 
 def _active_user(request: HttpRequest) -> Any:

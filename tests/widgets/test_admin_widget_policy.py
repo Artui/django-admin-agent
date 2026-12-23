@@ -137,6 +137,23 @@ def test_a_widget_whose_saver_was_deleted_is_nobodys(
         assert POLICY.can_write(request_for(user), orphan) is False
 
 
+def test_a_widget_keeps_a_viewer_once_personal_only_while_its_saver_exists(
+    superuser: Any, make_staff_user: Staff
+) -> None:
+    ana = make_staff_user("ana")
+    widget = _stored(ana)
+    assert POLICY.keeps_viewer(request_for(superuser), widget) is True
+    ana.is_active = False
+    ana.save()
+    widget.refresh_from_db()
+    assert POLICY.keeps_viewer(request_for(superuser), widget) is True
+
+    ana.delete()
+    widget.refresh_from_db()
+
+    assert POLICY.keeps_viewer(request_for(superuser), widget) is False
+
+
 def test_an_inactive_or_absent_user_sees_and_writes_nothing(make_staff_user: Staff) -> None:
     ana = make_staff_user("ana", perms=(SHARE,))
     personal, shared = _stored(ana), _stored(ana, "shared")
