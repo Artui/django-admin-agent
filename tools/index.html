@@ -908,6 +908,12 @@ metadata; it labels a tool and grants it nothing.</p>
 <p><code>filter</code> and <code>exclude</code> accept ORM lookup kwargs, e.g.
 <code>{"email__icontains": "@foo"}</code> — but not one that reads a redacted field, which
 is refused. When <code>fields</code> is omitted, every concrete field is projected.</p>
+<p>In the chat, the card of a call shows such an argument as a labelled group, with each lookup and its value,
+down to three levels. The keys are made readable: <code>name__in</code> reads "Name in". For a nested argument of a tool of
+your own, the card takes the titles, date formats and choice labels from the tool's schema, given
+django-spec-agents 0.54.0 or later. A <code>@tool</code> with a pydantic model as a parameter also needs
+<code>SchemaStrategy.PYDANTIC</code>. See
+<a href="https://artui.github.io/django-spec-agents/tools/#argument-display">Argument display</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Every model read goes through the acting user's admin</p>
 <p>A model has to be registered with the admin site, in <code>MODEL_SCOPE</code> if you

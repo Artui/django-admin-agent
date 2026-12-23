@@ -1520,22 +1520,34 @@ with the keys of the component's
 <code>chatAbout</code> or <code>noPinnedWidgets</code>. The words of the chip are the sidebar's, so they go in <code>STRINGS</code>, with the
 keys that start with <code>reference</code>.</p>
 <h3 id="printing-and-retrying">Printing and retrying<a class="headerlink" href="#printing-and-retrying" title="Permanent link">&para;</a></h3>
-<p>Each widget has a <strong>Print</strong> button, which prints that widget alone, dark on white in either theme. To have
-none, copy the package's <code>django_admin_agent/widgets.html</code> into a folder of <code>TEMPLATES["DIRS"]</code> and add
-<code>data-print-button="false"</code> to its <code>&lt;ag-ui-widgets&gt;</code>.</p>
-<p>A load or a refresh that gets no answer, a 502, 503 or 504 is sent again up to four times. A viewer whose
-session has ended is told to sign in again. <code>SAVED_WIDGETS_STRINGS</code> holds the words for both: <code>print</code>,
-<code>readAt</code>, <code>printedAt</code>, <code>retrying</code>, <code>refreshRetrying</code>, <code>signInExpired</code> and <code>refreshSignInExpired</code>. Keep
-<code>{time}</code> in <code>readAt</code> and <code>printedAt</code>.</p>
+<p>Each widget has a <strong>Print</strong> button, which prints that widget alone, dark on white in either theme. Above the
+list, <strong>Print all</strong> prints every widget the list shows as one report, in the list's order. On a page that
+lists only pinned widgets, that is the pinned ones. A widget that could not be loaded is named in the report,
+with the reason.</p>
+<p>To have either button gone, copy the package's <code>django_admin_agent/widgets.html</code> into a folder of
+<code>TEMPLATES["DIRS"]</code> and add <code>data-print-button="false"</code> or <code>data-print-all-button="false"</code> to its
+<code>&lt;ag-ui-widgets&gt;</code>. Each takes off its own button only.</p>
+<p>When the list, a widget or a refresh gets no answer, a 502, 503 or 504, it is asked for again up to four
+times. A viewer whose session has ended is told to sign in again.</p>
+<p><code>SAVED_WIDGETS_STRINGS</code> holds the words for all of this: <code>print</code>, <code>readAt</code>, <code>printedAt</code>, <code>printAll</code>, <code>report</code>,
+<code>reportPinned</code> and <code>notReady</code> for printing, and <code>retrying</code>, <code>refreshRetrying</code>, <code>listRetrying</code>,
+<code>signInExpired</code>, <code>refreshSignInExpired</code> and <code>listSignInExpired</code> for the rest. Keep <code>{time}</code> in <code>readAt</code> and
+<code>printedAt</code>.</p>
 <h3 id="what-a-list-costs">What a list costs<a class="headerlink" href="#what-a-list-costs" title="Permanent link">&para;</a></h3>
-<p>A page with the tag loads 70 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
+<p>A page with the tag loads 75 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
 did. Each widget sends its own requests, so a long list is many of them. If the script that draws the
 widgets fails to load, the browser console says so and the rest of the page works.</p>
 <h3 id="how-it-looks">How it looks<a class="headerlink" href="#how-it-looks" title="Permanent link">&para;</a></h3>
+<p>Pin is beside a widget's title, and its other buttons are in a row under what the agent drew. To choose which
+buttons stand beside the title, copy the package's <code>django_admin_agent/widgets.html</code> as
+<a href="#printing-and-retrying">above</a> and name them in <code>data-header-buttons</code> on its <code>&lt;ag-ui-widgets&gt;</code>. This puts all
+of them there:</p>
+<div class="language-html highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>data-header-buttons="pin refresh print chat-about share delete"
+</span></code></pre></div>
 <p>The list takes the admin's accent and font, and follows its light and dark theme. It has as many columns as
 fit, each at least 320 pixels wide where there is room. That is one on the home page of Django's admin, whose
 content is 600 pixels wide. Any plain rule in your own CSS wins over the package's:</p>
-<div class="language-css highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nt">ag-ui-widgets</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">--ag-ui-accent</span><span class="p">:</span><span class="w"> </span><span class="mh">#6d28d9</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<div class="language-css highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nt">ag-ui-widgets</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">--ag-ui-accent</span><span class="p">:</span><span class="w"> </span><span class="mh">#6d28d9</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
 </span></code></pre></div>
 
 
