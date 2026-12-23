@@ -796,6 +796,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#django_admin_agent.widgets.admin_widget_policy.AdminWidgetPolicy.keeps_viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        keeps_viewer
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1690,6 +1701,17 @@
     <span class="md-ellipsis">
       
         allows_shared_snapshot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#django_admin_agent.widgets.admin_widget_policy.AdminWidgetPolicy.keeps_viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        keeps_viewer
       
     </span>
   </a>
@@ -3127,9 +3149,10 @@ permission in the model's <code>Meta</code>:</p>
         return AdminWidgetPolicy(cls)
 </code></pre></div>
 <p>A personal widget belongs to the person who saved it. Everyone this policy is
-asked about sees every shared widget, and writing one, which is saving it or
-deleting it, takes the <code>share_&lt;model name&gt;</code> permission. A superuser has that
-permission even where the model does not declare it.</p>
+asked about sees every shared widget, and writing one, which is saving it,
+sharing it later, taking it back or deleting it, takes the <code>share_&lt;model name&gt;</code>
+permission. A superuser has that permission even where the model does not
+declare it.</p>
 <p>It does not ask for <code>is_staff</code>, which is the mount's own gate, so it fits a
 mount you gave another <code>authorize</code>. Someone who is signed out, or whose
 account is inactive, sees and writes nothing. Subclass it to change an answer,
@@ -3221,7 +3244,7 @@ such as <code>refresh_interval</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Whether the caller may save or delete <code>widget</code>.</p>
+        <p>Whether the caller may save, share, take back or delete <code>widget</code>.</p>
 <p>The saver, for a personal one. For a shared one, whoever has the share
 permission, whether or not they saved it.</p>
 
@@ -3264,6 +3287,27 @@ permission, whether or not they saved it.</p>
     <div class="doc doc-contents ">
 
         <p><code>False</code> for everyone: a shared snapshot shows all viewers the saver's own data.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="django_admin_agent.widgets.admin_widget_policy.AdminWidgetPolicy.keeps_viewer" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">keeps_viewer</span>
+
+
+<a href="#django_admin_agent.widgets.admin_widget_policy.AdminWidgetPolicy.keeps_viewer" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">keeps_viewer</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">HttpRequest</span><span class="p">,</span> <span class="n">widget</span><span class="p">:</span> <span class="n">_WidgetT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Whether <code>widget</code> still has its saver, the only person who sees it once personal.</p>
+<p><code>False</code> once that account is deleted: the widget cannot be taken back, only deleted.</p>
 
 
     </div>

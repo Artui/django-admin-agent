@@ -659,6 +659,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#sharing-a-widget-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sharing a widget later
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#what-the-tag-takes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1018,6 +1029,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#sharing-a-widget-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sharing a widget later
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#what-the-tag-takes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1095,8 +1117,8 @@
 <p>In a chat, the agent can draw a small interface, such as a table or a card. A <strong>saved widget</strong> is
 such a drawing, kept after the chat ends. Opened tomorrow, it reads its data again as the person who
 is looking, and no model runs.</p>
-<p><a href="../reference/"><code>AdminAgentServer</code></a> serves the routes that save, list, refresh, pin and delete
-widgets when you pass it <code>widgets=</code>. The routes and their bodies are django-ag-ui's, on its
+<p><a href="../reference/"><code>AdminAgentServer</code></a> serves the routes that save, list, refresh, pin, share
+and delete widgets when you pass it <code>widgets=</code>. The routes and their bodies are django-ag-ui's, on its
 <a href="https://artui.github.io/django-ag-ui/widgets/">Saved widgets</a> page. This page covers what the admin
 adds and what you set up.</p>
 <h2 id="what-you-add">What you add<a class="headerlink" href="#what-you-add" title="Permanent link">&para;</a></h2>
@@ -1215,6 +1237,11 @@ whose account is inactive, gets a <code>401</code>, and someone who is not staff
 <td>who has the share permission</td>
 </tr>
 <tr>
+<td>Share, or take back</td>
+<td>who saved it, with the share permission</td>
+<td>who has the share permission, whoever saved it</td>
+</tr>
+<tr>
 <td>Delete</td>
 <td>who saved it</td>
 <td>who has the share permission, whoever saved it</td>
@@ -1227,7 +1254,8 @@ whose account is inactive, gets a <code>401</code>, and someone who is not staff
 </tbody>
 </table>
 <p>A superuser has the share permission, but does not see other people's personal widgets. When a user is
-deleted, their personal widgets stay in the table and nobody sees them.</p>
+deleted, their personal widgets stay in the table and nobody sees them. A widget they shared stays shared,
+and can be deleted but not taken back.</p>
 <h3 id="what-a-viewer-gets">What a viewer gets<a class="headerlink" href="#what-a-viewer-gets" title="Permanent link">&para;</a></h3>
 <p><strong>A live widget</strong> reads its data as the viewer. Each read of a model goes through the same
 <a href="../configuration/#the-permission-gate-what-the-agent-may-read">permission gate</a> as the chat: their view
@@ -1418,6 +1446,37 @@ person who saved a personal widget, and anyone with the share permission for a s
 the button too. If they press it, the widget stays and the list says "You may not delete this widget."</p>
 <p>To have no Delete button, copy the package's <code>django_admin_agent/widgets.html</code> into a folder of
 <code>TEMPLATES["DIRS"]</code> and add <code>data-delete-button="false"</code> to its <code>&lt;ag-ui-widgets&gt;</code>.</p>
+<h3 id="sharing-a-widget-later">Sharing a widget later<a class="headerlink" href="#sharing-a-widget-later" title="Permanent link">&para;</a></h3>
+<p>A person can save a widget for themselves, try it, and share it afterwards. Where the
+<a href="#who-sees-and-may-do-what">policy</a> lets them, the widget has a <strong>Share</strong> button in a list, or <strong>Stop sharing</strong>
+once it is shared. Each asks first. The widget is moved, not copied, so it keeps its saver and everyone's pins.</p>
+<ul>
+<li><strong>Sharing needs the share permission, and so does everything after it.</strong> Someone who shared a widget and then
+  lost the permission sees neither button on it. They can no longer take it back or delete it.</li>
+<li><strong>Anyone with the share permission may take a widget back</strong>, whoever saved it. It is then its saver's alone,
+  so it leaves everyone else's list, that of the person who took it back included.</li>
+<li><strong>A shared widget is listed, not pinned.</strong> The others find it in a list with <code>pinned=False</code> and pin it for
+  themselves. A page that lists only pinned widgets, such as the home page above, does not show it to them
+  before that.</li>
+<li><strong>A widget whose saver's account was deleted has no Stop sharing button</strong>, since nobody would see it as a
+  personal one. A page opened before the account went still has the button, and pressing it says to delete the
+  widget instead. A deactivated account still counts as the saver.</li>
+<li><strong>A viewer needs the permissions of the tools behind it.</strong> A widget that reads through the admin's own tools
+  does not refresh for someone who may not view those models, on this mount or on
+  <a href="#another-mount">another</a>. See <a href="#what-a-viewer-gets">What a viewer gets</a>.</li>
+<li><strong>A button can stop the share.</strong> When one of the widget's buttons would not work for the others, the press is
+  refused and the answer names the button. Saving the widget again as shared, from the chat, may bind it another
+  way.</li>
+<li><strong>The question is the only review.</strong> Nobody is shown which tools a widget calls. A snapshot has no Share
+  button, unless your policy <a href="#what-a-viewer-gets">allows one</a>.</li>
+</ul>
+<p>To have no such button, copy the package's <code>django_admin_agent/widgets.html</code> into a folder of
+<code>TEMPLATES["DIRS"]</code> and add <code>data-share-button="false"</code> to its <code>&lt;ag-ui-widgets&gt;</code>. The route still answers, and
+the policy still decides.</p>
+<p><code>SAVED_WIDGETS_STRINGS</code> holds the words: <code>share</code>, <code>sharePrompt</code>, <code>shareWho</code>, <code>shareCheck</code>, <code>shareSnapshot</code>,
+<code>sharing</code>, <code>shared</code>, <code>shareForbidden</code> and <code>shareFailed</code> for sharing, <code>unshare</code>, <code>unsharePrompt</code>, <code>unshareWho</code>,
+<code>unsharing</code>, <code>unshared</code>, <code>unshareForbidden</code> and <code>unshareFailed</code> for taking back, and <code>shareCancel</code> and
+<code>shareGone</code> for both. Keep <code>{title}</code> where the English has it.</p>
 <h3 id="what-the-tag-takes">What the tag takes<a class="headerlink" href="#what-the-tag-takes" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -1469,7 +1528,7 @@ session has ended is told to sign in again. <code>SAVED_WIDGETS_STRINGS</code> h
 <code>readAt</code>, <code>printedAt</code>, <code>retrying</code>, <code>refreshRetrying</code>, <code>signInExpired</code> and <code>refreshSignInExpired</code>. Keep
 <code>{time}</code> in <code>readAt</code> and <code>printedAt</code>.</p>
 <h3 id="what-a-list-costs">What a list costs<a class="headerlink" href="#what-a-list-costs" title="Permanent link">&para;</a></h3>
-<p>A page with the tag loads 69 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
+<p>A page with the tag loads 70 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
 did. Each widget sends its own requests, so a long list is many of them. If the script that draws the
 widgets fails to load, the browser console says so and the rest of the page works.</p>
 <h3 id="how-it-looks">How it looks<a class="headerlink" href="#how-it-looks" title="Permanent link">&para;</a></h3>

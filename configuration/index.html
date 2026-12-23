@@ -2006,17 +2006,24 @@ appears.</p>
 index, which takes a <code>conversation_store</code> (see above): without it, the fork shows,
 and later sends, only what was said since the fork.</p>
 <h3 id="delegated-tasks">Delegated tasks<a class="headerlink" href="#delegated-tasks" title="Permanent link">&para;</a></h3>
-<p>When the agent delegates to a sub-agent through django-ag-ui's task control
+<p>When the agent delegates to a sub-agent that django-ag-ui observes, and the server has a
+<code>run_store</code> and the chat-history drawer is mounted (<code>data-threads-url</code>), the row has a
+<strong>Stop</strong> while the sub-agent runs. It stops that delegation and the agent goes on. The admin
+turns nothing on. The words <code>subAgentStop</code> and <code>subAgentControlStopping</code> go in <code>STRINGS</code>.
+Keep <code>{agent}</code> in the first. See
+<a href="https://artui.github.io/django-ag-ui/subagents/#stopping-a-delegation">Stopping a delegation</a>.</p>
+<p>When the delegation goes through django-ag-ui's task control
 (0.90.0 and later), the sidebar draws the task's life on its row. With the
 chat-history drawer mounted (<code>data-threads-url</code>), a live task's row also offers
 <strong>Steer</strong>, <strong>Answer</strong> and <strong>Cancel</strong>. They post to the task routes django-ag-ui
 0.91.0 mounts when the server has a <code>run_store</code>, which <code>AdminAgentServer</code> passes
 through to it like any other <code>AGUIServer</code> argument. On an older server, or
-without a <code>run_store</code>, the controls still show and every press is refused, so
-hide them there:</p>
-<div class="language-css highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nt">ag-ui-chat</span><span class="p">#</span><span class="nn">django-admin-agent</span><span class="p">::</span><span class="nd">part</span><span class="o">(</span><span class="nt">subagent-controls</span><span class="o">)</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="p">;</span>
-</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="p">}</span>
+without a <code>run_store</code>, the controls and the task's Stop still show and every press is
+refused, so hide them there:</p>
+<div class="language-css highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nt">ag-ui-chat</span><span class="p">#</span><span class="nn">django-admin-agent</span><span class="p">::</span><span class="nd">part</span><span class="o">(</span><span class="nt">subagent-controls</span><span class="o">),</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="nt">ag-ui-chat</span><span class="p">#</span><span class="nn">django-admin-agent</span><span class="p">::</span><span class="nd">part</span><span class="o">(</span><span class="nt">tool-group-stop</span><span class="o">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="p">;</span>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="p">}</span>
 </span></code></pre></div>
 <h3 id="routines">Routines<a class="headerlink" href="#routines" title="Permanent link">&para;</a></h3>
 <p>When <code>AdminAgentServer(routine_model=..., id=...)</code> is given a django-spec-agents
