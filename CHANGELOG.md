@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   layout, override `django_admin_agent/widgets.html` and add
   `data-header-buttons="pin refresh print chat-about share delete"` to its `<ag-ui-widgets>`. If your CSS styles
   the row of buttons with `::part(header)`, add `::part(footer)`.
+- **If a script of yours gives the list a chart component**, through its `catalog`, each widget with a chart has
+  an Export button, for CSV or TSV. `data-export-button="false"` on the `<ag-ui-widgets>` takes it off. Without
+  such a script there is no Export button.
 - **A list of saved widgets that gets no answer tries again by itself**, up to four times, as each widget in it
   does. If the viewer's session has ended, the list says so.
 - **`SAVED_WIDGETS_STRINGS` takes new keys**, in English until you set them: `printAll`, `report`,

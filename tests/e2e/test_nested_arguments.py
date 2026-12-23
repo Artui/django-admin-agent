@@ -18,6 +18,20 @@ def test_a_nested_argument_is_drawn_as_a_labelled_group(admin_page, live_server)
     call = admin_page.locator("ag-ui-chat .tool-group .tool-call")
     call.locator(".tool-call-toggle").click()
 
+    _expect_the_filter_as_a_group(call)
+
+
+@pytest.mark.urls("tests.e2e.urls_guarded")
+def test_a_held_call_shows_its_nested_argument_beside_approve(admin_page, live_server) -> None:  # noqa: ANN001
+    admin_page.goto(f"{live_server.url}/admin/testapp/author/")
+    send_message(admin_page, "narrow it by name and email")
+
+    chat = admin_page.locator("ag-ui-chat")
+    expect(chat.get_by_role("button", name="Approve")).to_be_visible(timeout=15000)
+    _expect_the_filter_as_a_group(chat.locator(".tool-call"))
+
+
+def _expect_the_filter_as_a_group(call) -> None:  # noqa: ANN001
     argument = call.locator('[part~="tool-card-fields"] > [data-key="filter"]')
     expect(argument.locator("> dt")).to_have_text("Filter")
     group = argument.locator('[part~="tool-card-field-group"]')
