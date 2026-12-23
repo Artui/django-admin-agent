@@ -415,6 +415,9 @@ once it is shared. Each asks first. The widget is moved, not copied, so it keeps
 - **A viewer needs the permissions of the tools behind it.** A widget that reads through the admin's own tools
   does not refresh for someone who may not view those models, on this mount or on
   [another](#another-mount). See [What a viewer gets](#what-a-viewer-gets).
+- **A button can stop the share.** When one of the widget's buttons would not work for the others, the press is
+  refused and the answer names the button. Saving the widget again as shared, from the chat, may bind it another
+  way.
 - **The question is the only review.** Nobody is shown which tools a widget calls. A snapshot has no Share
   button, unless your policy [allows one](#what-a-viewer-gets).
 

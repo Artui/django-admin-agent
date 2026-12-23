@@ -729,7 +729,8 @@ and later sends, only what was said since the fork.
 When the agent delegates to a sub-agent that django-ag-ui observes, and the server has a
 `run_store` and the chat-history drawer is mounted (`data-threads-url`), the row has a
 **Stop** while the sub-agent runs. It stops that delegation and the agent goes on. The admin
-turns nothing on. The words `subAgentStop` and `subAgentControlStopping` go in `STRINGS`. See
+turns nothing on. The words `subAgentStop` and `subAgentControlStopping` go in `STRINGS`.
+Keep `{agent}` in the first. See
 [Stopping a delegation](https://artui.github.io/django-ag-ui/subagents/#stopping-a-delegation).
 
 When the delegation goes through django-ag-ui's task control

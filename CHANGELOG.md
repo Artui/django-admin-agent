@@ -25,7 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **The floors are `django-ag-ui>=0.114.0` and `django-spec-agents>=0.52.0`**, the first with sharing and with
-  the stop.
+  the stop. **If you use `django_spec_agents.contrib.store`, run `migrate`**: django-spec-agents 0.52.0 adds
+  migration `0015_widget_attachment`, and deleting an uploaded file fails without it.
 - **The vendored web component is 0.50.0.** The entries below come with it.
 - **`SAVED_WIDGETS_STRINGS` takes new keys**, in English until you set them: `share`, `sharePrompt`,
   `shareWho`, `shareCheck`, `shareSnapshot`, `sharing`, `shared`, `shareForbidden`, `shareFailed`,

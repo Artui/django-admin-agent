@@ -244,7 +244,7 @@ async def _scopes(client: AsyncClient) -> list[list[str]]:
     return [row["scopes"] for row in rows]
 
 
-async def _move(client: AsyncClient, widget: str, scope: str) -> Any:
+async def _move(client: AsyncClient, widget: object, scope: str) -> Any:
     return await send(client, "patch", "widget", widget, body={"scope": scope})
 
 
@@ -375,6 +375,36 @@ async def test_not_even_a_superuser_shares_a_snapshot(
     assert (shared.status_code, await Widget.objects.acount()) == (403, 0)
 
 
+async def test_a_saved_snapshot_cannot_be_shared_later(
+    person: Person, mounted: Mounted, author: Author
+) -> None:
+    mounted(serving(NAME))
+    client = await _drawn(await signed_in(await person("ana", perms=(VIEW, SHARE))))
+    snapshot = (await save(client, mode="snapshot")).json()["id"]
+
+    refused = await _move(client, snapshot, "shared")
+
+    assert await _scopes(client) == [[]]
+    assert (refused.status_code, (await Widget.objects.aget()).scope) == (403, "personal")
+
+
+async def test_a_button_the_others_could_not_press_stops_the_share_and_is_named(
+    person: Person, mounted: Mounted, author: Author
+) -> None:
+    ana = await person("ana", perms=(VIEW, SHARE))
+    gone = {"tool": "no_such_tool", "toolset": "<agent>", "fixed": {}, "context": {}}
+    widget = await _with_a_button(gone, title="Rename", scope="personal", saved_by=ana)
+    mounted(serving(NAME))
+    client = await signed_in(ana)
+
+    assert await _scopes(client) == [["shared"]]
+    refused = await _move(client, widget.pk, "shared")
+
+    assert (refused.status_code, refused.json()["field"]) == (400, "scope")
+    assert 'The button "rename" would stop working once shared' in refused.json()["error"]
+    assert (await Widget.objects.aget()).scope == "personal"
+
+
 async def test_a_tool_the_guard_holds_for_approval_does_not_refresh(
     person: Person, mounted: Mounted, author: Author
 ) -> None:
@@ -393,25 +423,13 @@ async def test_a_tool_the_guard_holds_for_approval_does_not_refresh(
     assert await refreshed(held) == REFUSED
 
 
-async def test_a_button_runs_the_hosts_tool_with_no_permission_asked(
-    person: Person, mounted: Mounted
-) -> None:
-    registry, ran = ToolRegistry(), []
-
-    @tool(registry)
-    def rename(to: str) -> str:
-        """Write, asking nobody."""
-        ran.append(to)
-        return "done"
-
-    binding = {"tool": "rename", "toolset": "<agent>", "fixed": {}, "context": {"to": "/to"}}
+async def _with_a_button(binding: dict[str, Any], **fields: Any) -> Widget:
+    """A live widget whose one button, ``rename``, calls what ``binding`` names."""
     event = {"event": {"name": "rename", "context": {"to": "x"}}}
     button = {"id": "root", "component": "Button", "child": "root", "action": event}
     surface = {"surfaceId": "s", "catalogId": "c", "components": [button]}
     call = {"id": "c1", "tool": "query_model", "toolset": "<agent>", "side": "server"}
-    widget = await Widget.objects.acreate(
-        title="Rename",
-        scope="shared",
+    return await Widget.objects.acreate(
         mode="live",
         catalog_id="c",
         operations=[{"version": "1.0", "createSurface": surface | {"dataModel": {"names": NAME}}}],
@@ -424,7 +442,23 @@ async def test_a_button_runs_the_hosts_tool_with_no_permission_asked(
             "paths": {"/names": {"calls": ["c1"], "expr": NAMES}},
         },
         actions={"rename": binding},
+        **fields,
     )
+
+
+async def test_a_button_runs_the_hosts_tool_with_no_permission_asked(
+    person: Person, mounted: Mounted
+) -> None:
+    registry, ran = ToolRegistry(), []
+
+    @tool(registry)
+    def rename(to: str) -> str:
+        """Write, asking nobody."""
+        ran.append(to)
+        return "done"
+
+    binding = {"tool": "rename", "toolset": "<agent>", "fixed": {}, "context": {"to": "/to"}}
+    widget = await _with_a_button(binding, title="Rename", scope="shared")
     mounted(
         serving(
             registry=registry,
