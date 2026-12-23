@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.78.0] — 2026-12-23
+
 ### Added
 
 - **A list of saved widgets has a Print all button, on by default.** It prints every widget the list shows as
@@ -3530,7 +3532,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.77.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.78.0...HEAD
+[0.78.0]: https://github.com/Artui/django-admin-agent/compare/v0.77.0...v0.78.0
 [0.77.0]: https://github.com/Artui/django-admin-agent/compare/v0.76.0...v0.77.0
 [0.76.0]: https://github.com/Artui/django-admin-agent/compare/v0.75.0...v0.76.0
 [0.75.0]: https://github.com/Artui/django-admin-agent/compare/v0.74.0...v0.75.0
