@@ -726,17 +726,25 @@ and later sends, only what was said since the fork.
 
 ### Delegated tasks
 
-When the agent delegates to a sub-agent through django-ag-ui's task control
+When the agent delegates to a sub-agent that django-ag-ui observes, and the server has a
+`run_store` and the chat-history drawer is mounted (`data-threads-url`), the row has a
+**Stop** while the sub-agent runs. It stops that delegation and the agent goes on. The admin
+turns nothing on. The words `subAgentStop` and `subAgentControlStopping` go in `STRINGS`.
+Keep `{agent}` in the first. See
+[Stopping a delegation](https://artui.github.io/django-ag-ui/subagents/#stopping-a-delegation).
+
+When the delegation goes through django-ag-ui's task control
 (0.90.0 and later), the sidebar draws the task's life on its row. With the
 chat-history drawer mounted (`data-threads-url`), a live task's row also offers
 **Steer**, **Answer** and **Cancel**. They post to the task routes django-ag-ui
 0.91.0 mounts when the server has a `run_store`, which `AdminAgentServer` passes
 through to it like any other `AGUIServer` argument. On an older server, or
-without a `run_store`, the controls still show and every press is refused, so
-hide them there:
+without a `run_store`, the controls and the task's Stop still show and every press is
+refused, so hide them there:
 
 ```css
-ag-ui-chat#django-admin-agent::part(subagent-controls) {
+ag-ui-chat#django-admin-agent::part(subagent-controls),
+ag-ui-chat#django-admin-agent::part(tool-group-stop) {
   display: none;
 }
 ```

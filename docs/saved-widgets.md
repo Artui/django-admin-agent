@@ -4,8 +4,8 @@ In a chat, the agent can draw a small interface, such as a table or a card. A **
 such a drawing, kept after the chat ends. Opened tomorrow, it reads its data again as the person who
 is looking, and no model runs.
 
-[`AdminAgentServer`](reference.md) serves the routes that save, list, refresh, pin and delete
-widgets when you pass it `widgets=`. The routes and their bodies are django-ag-ui's, on its
+[`AdminAgentServer`](reference.md) serves the routes that save, list, refresh, pin, share
+and delete widgets when you pass it `widgets=`. The routes and their bodies are django-ag-ui's, on its
 [Saved widgets](https://artui.github.io/django-ag-ui/widgets/) page. This page covers what the admin
 adds and what you set up.
 
@@ -130,11 +130,13 @@ whose account is inactive, gets a `401`, and someone who is not staff a `403`. T
 | --- | --- | --- |
 | See, refresh and pin | who saved it | all staff |
 | Save | yourself | who has the share permission |
+| Share, or take back | who saved it, with the share permission | who has the share permission, whoever saved it |
 | Delete | who saved it | who has the share permission, whoever saved it |
 | Save as a snapshot | allowed | refused to everyone, superusers too |
 
 A superuser has the share permission, but does not see other people's personal widgets. When a user is
-deleted, their personal widgets stay in the table and nobody sees them.
+deleted, their personal widgets stay in the table and nobody sees them. A widget they shared stays shared,
+and can be deleted but not taken back.
 
 ### What a viewer gets
 
@@ -394,6 +396,40 @@ the button too. If they press it, the widget stays and the list says "You may no
 To have no Delete button, copy the package's `django_admin_agent/widgets.html` into a folder of
 `TEMPLATES["DIRS"]` and add `data-delete-button="false"` to its `<ag-ui-widgets>`.
 
+### Sharing a widget later
+
+A person can save a widget for themselves, try it, and share it afterwards. Where the
+[policy](#who-sees-and-may-do-what) lets them, the widget has a **Share** button in a list, or **Stop sharing**
+once it is shared. Each asks first. The widget is moved, not copied, so it keeps its saver and everyone's pins.
+
+- **Sharing needs the share permission, and so does everything after it.** Someone who shared a widget and then
+  lost the permission sees neither button on it. They can no longer take it back or delete it.
+- **Anyone with the share permission may take a widget back**, whoever saved it. It is then its saver's alone,
+  so it leaves everyone else's list, that of the person who took it back included.
+- **A shared widget is listed, not pinned.** The others find it in a list with `pinned=False` and pin it for
+  themselves. A page that lists only pinned widgets, such as the home page above, does not show it to them
+  before that.
+- **A widget whose saver's account was deleted has no Stop sharing button**, since nobody would see it as a
+  personal one. A page opened before the account went still has the button, and pressing it says to delete the
+  widget instead. A deactivated account still counts as the saver.
+- **A viewer needs the permissions of the tools behind it.** A widget that reads through the admin's own tools
+  does not refresh for someone who may not view those models, on this mount or on
+  [another](#another-mount). See [What a viewer gets](#what-a-viewer-gets).
+- **A button can stop the share.** When one of the widget's buttons would not work for the others, the press is
+  refused and the answer names the button. Saving the widget again as shared, from the chat, may bind it another
+  way.
+- **The question is the only review.** Nobody is shown which tools a widget calls. A snapshot has no Share
+  button, unless your policy [allows one](#what-a-viewer-gets).
+
+To have no such button, copy the package's `django_admin_agent/widgets.html` into a folder of
+`TEMPLATES["DIRS"]` and add `data-share-button="false"` to its `<ag-ui-widgets>`. The route still answers, and
+the policy still decides.
+
+`SAVED_WIDGETS_STRINGS` holds the words: `share`, `sharePrompt`, `shareWho`, `shareCheck`, `shareSnapshot`,
+`sharing`, `shared`, `shareForbidden` and `shareFailed` for sharing, `unshare`, `unsharePrompt`, `unshareWho`,
+`unsharing`, `unshared`, `unshareForbidden` and `unshareFailed` for taking back, and `shareCancel` and
+`shareGone` for both. Keep `{title}` where the English has it.
+
 ### What the tag takes
 
 | Argument | Default | What it does |
@@ -440,7 +476,7 @@ session has ended is told to sign in again. `SAVED_WIDGETS_STRINGS` holds the wo
 
 ### What a list costs
 
-A page with the tag loads 69 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
+A page with the tag loads 70 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
 did. Each widget sends its own requests, so a long list is many of them. If the script that draws the
 widgets fails to load, the browser console says so and the rest of the page works.
 

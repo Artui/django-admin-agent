@@ -28,7 +28,7 @@ VIEW_BOOK = "testapp.view_book"
 REFUSED = {"paths": [{"path": "/names", "status": "refused"}]}
 METHODS = {
     "widgets": ("get", "post"),
-    "widget": ("get", "delete"),
+    "widget": ("get", "patch", "delete"),
     "widget_refresh": ("post",),
     "widget_actions": ("post",),
     "widget_pin": ("put", "delete"),
@@ -239,6 +239,78 @@ async def test_a_saver_who_lost_the_share_permission_cannot_delete_what_they_sha
     assert (await send(client, "delete", "widget", widget)).status_code == 403
 
 
+async def _scopes(client: AsyncClient) -> list[list[str]]:
+    rows = (await send(client, "get", "widgets")).json()["widgets"]
+    return [row["scopes"] for row in rows]
+
+
+async def _move(client: AsyncClient, widget: object, scope: str) -> Any:
+    return await send(client, "patch", "widget", widget, body={"scope": scope})
+
+
+async def test_a_saver_with_the_permission_shares_a_widget_and_takes_it_back(
+    person: Person, mounted: Mounted, author: Author
+) -> None:
+    mounted(serving(NAME))
+    sharer = await _drawn(await signed_in(await person("sharer", perms=(VIEW, SHARE))))
+    other = await signed_in(await person("other", perms=(VIEW,)))
+    widget = (await save(sharer)).json()["id"]
+    assert (await _scopes(sharer), await _scopes(other)) == ([["shared"]], [])
+
+    assert (await _move(sharer, widget, "shared")).status_code == 200
+    assert (await _scopes(sharer), await _scopes(other)) == ([["personal"]], [[]])
+
+    assert (await _move(sharer, widget, "personal")).status_code == 200
+    assert (await _scopes(sharer), await _scopes(other)) == ([["shared"]], [])
+
+
+async def test_a_saver_without_the_permission_neither_shares_a_widget_nor_takes_it_back(
+    person: Person, mounted: Mounted, author: Author
+) -> None:
+    mounted(serving(NAME))
+    ana = await _drawn(await signed_in(await person("ana", perms=(VIEW,))))
+    widget = (await save(ana)).json()["id"]
+    assert await _scopes(ana) == [[]]
+    assert (await _move(ana, widget, "shared")).status_code == 403
+
+    await Widget.objects.filter(pk=widget).aupdate(scope="shared")
+
+    assert await _scopes(ana) == [[]]
+    assert (await _move(ana, widget, "personal")).status_code == 403
+
+
+async def test_another_sharer_gives_a_widget_back_to_its_saver(
+    person: Person, mounted: Mounted, author: Author
+) -> None:
+    mounted(serving(NAME))
+    ana = await _drawn(await signed_in(await person("ana", perms=(VIEW, SHARE))))
+    other = await signed_in(await person("other", perms=(SHARE,)))
+    widget = (await save(ana, scope="shared")).json()["id"]
+
+    assert (await _move(other, widget, "personal")).status_code == 200
+
+    assert (await _scopes(ana), await _scopes(other)) == ([["shared"]], [])
+
+
+async def test_a_shared_widget_whose_saver_is_gone_is_deleted_and_not_taken_back(
+    person: Person, mounted: Mounted, author: Author
+) -> None:
+    mounted(serving(NAME))
+    ana = await person("ana", perms=(VIEW, SHARE))
+    widget = (await save(await _drawn(await signed_in(ana)), scope="shared")).json()["id"]
+    other = await signed_in(await person("other", perms=(SHARE,)))
+    assert await _scopes(other) == [["personal"]]
+    await ana.adelete()
+
+    refused = await _move(other, widget, "personal")
+
+    assert (refused.status_code, refused.json()["field"]) == (400, "scope")
+    assert "delete it instead" in refused.content.decode()
+    assert await _scopes(other) == [[]]
+    assert (await Widget.objects.aget()).scope == "shared"
+    assert (await send(other, "delete", "widget", widget)).status_code == 204
+
+
 async def test_a_personal_widget_is_its_savers_alone(
     person: Person, mounted: Mounted, author: Author, superuser: Any
 ) -> None:
@@ -303,6 +375,36 @@ async def test_not_even_a_superuser_shares_a_snapshot(
     assert (shared.status_code, await Widget.objects.acount()) == (403, 0)
 
 
+async def test_a_saved_snapshot_cannot_be_shared_later(
+    person: Person, mounted: Mounted, author: Author
+) -> None:
+    mounted(serving(NAME))
+    client = await _drawn(await signed_in(await person("ana", perms=(VIEW, SHARE))))
+    snapshot = (await save(client, mode="snapshot")).json()["id"]
+
+    refused = await _move(client, snapshot, "shared")
+
+    assert await _scopes(client) == [[]]
+    assert (refused.status_code, (await Widget.objects.aget()).scope) == (403, "personal")
+
+
+async def test_a_button_the_others_could_not_press_stops_the_share_and_is_named(
+    person: Person, mounted: Mounted, author: Author
+) -> None:
+    ana = await person("ana", perms=(VIEW, SHARE))
+    gone = {"tool": "no_such_tool", "toolset": "<agent>", "fixed": {}, "context": {}}
+    widget = await _with_a_button(gone, title="Rename", scope="personal", saved_by=ana)
+    mounted(serving(NAME))
+    client = await signed_in(ana)
+
+    assert await _scopes(client) == [["shared"]]
+    refused = await _move(client, widget.pk, "shared")
+
+    assert (refused.status_code, refused.json()["field"]) == (400, "scope")
+    assert 'The button "rename" would stop working once shared' in refused.json()["error"]
+    assert (await Widget.objects.aget()).scope == "personal"
+
+
 async def test_a_tool_the_guard_holds_for_approval_does_not_refresh(
     person: Person, mounted: Mounted, author: Author
 ) -> None:
@@ -321,25 +423,13 @@ async def test_a_tool_the_guard_holds_for_approval_does_not_refresh(
     assert await refreshed(held) == REFUSED
 
 
-async def test_a_button_runs_the_hosts_tool_with_no_permission_asked(
-    person: Person, mounted: Mounted
-) -> None:
-    registry, ran = ToolRegistry(), []
-
-    @tool(registry)
-    def rename(to: str) -> str:
-        """Write, asking nobody."""
-        ran.append(to)
-        return "done"
-
-    binding = {"tool": "rename", "toolset": "<agent>", "fixed": {}, "context": {"to": "/to"}}
+async def _with_a_button(binding: dict[str, Any], **fields: Any) -> Widget:
+    """A live widget whose one button, ``rename``, calls what ``binding`` names."""
     event = {"event": {"name": "rename", "context": {"to": "x"}}}
     button = {"id": "root", "component": "Button", "child": "root", "action": event}
     surface = {"surfaceId": "s", "catalogId": "c", "components": [button]}
     call = {"id": "c1", "tool": "query_model", "toolset": "<agent>", "side": "server"}
-    widget = await Widget.objects.acreate(
-        title="Rename",
-        scope="shared",
+    return await Widget.objects.acreate(
         mode="live",
         catalog_id="c",
         operations=[{"version": "1.0", "createSurface": surface | {"dataModel": {"names": NAME}}}],
@@ -352,7 +442,23 @@ async def test_a_button_runs_the_hosts_tool_with_no_permission_asked(
             "paths": {"/names": {"calls": ["c1"], "expr": NAMES}},
         },
         actions={"rename": binding},
+        **fields,
     )
+
+
+async def test_a_button_runs_the_hosts_tool_with_no_permission_asked(
+    person: Person, mounted: Mounted
+) -> None:
+    registry, ran = ToolRegistry(), []
+
+    @tool(registry)
+    def rename(to: str) -> str:
+        """Write, asking nobody."""
+        ran.append(to)
+        return "done"
+
+    binding = {"tool": "rename", "toolset": "<agent>", "fixed": {}, "context": {"to": "/to"}}
+    widget = await _with_a_button(binding, title="Rename", scope="shared")
     mounted(
         serving(
             registry=registry,

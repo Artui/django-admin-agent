@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.77.0] — 2026-12-23
+
+### Added
+
+- **A saved widget can be shared after it was made, and taken back.** Each widget in a list has a **Share**
+  button, or **Stop sharing**, where the person may move it: sharing takes the `share_<model>` permission, and
+  so does taking back, whoever saved it. It is on by default. To have none, override
+  `django_admin_agent/widgets.html` and add `data-share-button="false"` to its `<ag-ui-widgets>`. A shared
+  widget is listed for the others, not pinned. See
+  [Sharing a widget later](https://artui.github.io/django-admin-agent/saved-widgets/#sharing-a-widget-later).
+- **`AdminWidgetPolicy.keeps_viewer`** refuses to take back a widget whose saver's account was deleted, since
+  nobody would see it as a personal one. Such a widget has no Stop sharing button, and can still be deleted.
+- **A running sub-agent can be stopped from its row in the chat**, and the agent goes on. It needs a
+  delegation that django-ag-ui observes, a `run_store` and the chat-history drawer; there is nothing to turn
+  on. If you hide the task controls because your server has no `run_store`, hide `tool-group-stop` too. See
+  [Delegated tasks](https://artui.github.io/django-admin-agent/configuration/#delegated-tasks).
+
+### Changed
+
+- **The floors are `django-ag-ui>=0.114.0` and `django-spec-agents>=0.52.0`**, the first with sharing and with
+  the stop. **If you use `django_spec_agents.contrib.store`, run `migrate`**: django-spec-agents 0.52.0 adds
+  migration `0015_widget_attachment`, and deleting an uploaded file fails without it.
+- **The vendored web component is 0.50.0.** The entries below come with it.
+- **`SAVED_WIDGETS_STRINGS` takes new keys**, in English until you set them: `share`, `sharePrompt`,
+  `shareWho`, `shareCheck`, `shareSnapshot`, `sharing`, `shared`, `shareForbidden`, `shareFailed`,
+  `shareCancel`, `shareGone`, `unshare`, `unsharePrompt`, `unshareWho`, `unsharing`, `unshared`,
+  `unshareForbidden` and `unshareFailed`. `STRINGS` takes `subAgentStop` and `subAgentControlStopping`.
+- **A question written on several lines is drawn on several lines** in the approval and confirmation cards.
+- **The back and add buttons of the Skills, Routines and Connectors panels take the panel's ink.** If you set
+  `--ag-ui-header-fg` to colour them, style their parts instead: `back-button`, `new-skill-button`,
+  `new-routine-button` and `new-connector-button`.
+
 ## [0.76.0] — 2026-12-22
 
 ### Added
@@ -3461,7 +3493,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.76.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.77.0...HEAD
+[0.77.0]: https://github.com/Artui/django-admin-agent/compare/v0.76.0...v0.77.0
 [0.76.0]: https://github.com/Artui/django-admin-agent/compare/v0.75.0...v0.76.0
 [0.75.0]: https://github.com/Artui/django-admin-agent/compare/v0.74.0...v0.75.0
 [0.74.0]: https://github.com/Artui/django-admin-agent/compare/v0.73.0...v0.74.0
