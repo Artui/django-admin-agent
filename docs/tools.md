@@ -39,6 +39,13 @@ translations flattened via `DjangoJSONEncoder`).
 `{"email__icontains": "@foo"}` — but not one that reads a redacted field, which
 is refused. When `fields` is omitted, every concrete field is projected.
 
+In the chat, the card of a call shows such an argument as a labelled group, with each lookup and its value,
+down to three levels. The keys are made readable: `name__in` reads "Name in". For a nested argument of a tool of
+your own, the card takes the titles, date formats and choice labels from the tool's schema, given
+django-spec-agents 0.54.0 or later. A `@tool` with a pydantic model as a parameter also needs
+`SchemaStrategy.PYDANTIC`. See
+[Argument display](https://artui.github.io/django-spec-agents/tools/#argument-display).
+
 !!! warning "Every model read goes through the acting user's admin"
     A model has to be registered with the admin site, in `MODEL_SCOPE` if you
     set one, and one the acting staff user has view permission for; the rows
