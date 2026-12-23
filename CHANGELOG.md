@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.77.0] — 2026-12-23
+
 ### Added
 
 - **A saved widget can be shared after it was made, and taken back.** Each widget in a list has a **Share**
@@ -3491,7 +3493,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.76.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.77.0...HEAD
+[0.77.0]: https://github.com/Artui/django-admin-agent/compare/v0.76.0...v0.77.0
 [0.76.0]: https://github.com/Artui/django-admin-agent/compare/v0.75.0...v0.76.0
 [0.75.0]: https://github.com/Artui/django-admin-agent/compare/v0.74.0...v0.75.0
 [0.74.0]: https://github.com/Artui/django-admin-agent/compare/v0.73.0...v0.74.0
