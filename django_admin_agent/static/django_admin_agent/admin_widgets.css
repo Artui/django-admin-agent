@@ -12,21 +12,6 @@
   --ag-ui-font: var(--font-family-primary);
 }
 
-/*
- * Black or white on the accent, whichever reads better, as the chat picks it for itself.
- * The widgets would put white on the admin's light primary, at 2.41:1.
- */
-@supports (color: color(from red srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) 0 0)) {
-  :where(.django-admin-agent-widgets) {
-    --ag-ui-on-accent: color(
-      from var(--ag-ui-accent) srgb-linear
-      clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)
-      clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)
-      clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)
-    );
-  }
-}
-
 /* View raw, on the question a widget's button asks: see the same rule in admin_agent.css. */
 :where(.django-admin-agent-widgets)::part(consent-raw-toggle) {
   color: inherit;

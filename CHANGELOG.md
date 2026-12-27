@@ -73,6 +73,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `SkillModelAdmin` would have answered it with a server error.
 - **View raw can be read in the admin's colours**, on a tool card and on every question, in the sidebar and in a list
   of saved widgets. It was drawn in the admin's accent, which is too close to the background as text.
+- **The accent can be read wherever the sidebar writes in it**, in light and dark: *1 waiting for you*, *New chat* in the
+  conversation list, the commands of the `/` menu and its way to the skill editor, *Undo* on a moved panel, *Details*
+  on a tool card, and the links of an answer under `soft` and `ledger`. They were 1.7:1 to 3.4:1, and are 4.5:1 or
+  more. The stylesheet sets `--ag-ui-accent-ink` for it, made from `--ag-ui-accent`, so a project that sets its own
+  accent has a readable one too. Set the token to choose the colour yourself. Buttons filled with the accent keep it.
 
 ## [0.78.0] — 2026-12-23
 

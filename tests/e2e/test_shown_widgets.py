@@ -12,6 +12,7 @@ from playwright.sync_api import expect
 
 from tests.e2e.conftest import send_message
 from tests.e2e.drawing_model import DRAWN_REPLY, OWN_IMAGE, REMOTE_IMAGE, SURFACE_TITLE
+from tests.e2e.text_contrast import text_contrast
 from tests.testapp.models import Author, Widget, WidgetPin
 
 pytestmark = [
@@ -308,9 +309,7 @@ def test_the_page_still_works_when_the_widget_entry_does_not_load(admin_page, li
 
 
 @override_settings(DJANGO_ADMIN_AGENT=ON)
-def test_the_list_follows_the_admins_theme_and_its_accent_stays_readable(
-    admin_page, live_server
-) -> None:  # noqa: ANN001
+def test_the_list_follows_the_admins_theme_and_a_projects_accent(admin_page, live_server) -> None:  # noqa: ANN001
     """The page says light throughout, as before Django 5.1, which had no ``color-scheme``."""
     admin_page.goto(f"{live_server.url}/admin/")
     read = """(theme) => {
@@ -319,12 +318,11 @@ def test_the_list_follows_the_admins_theme_and_its_accent_stays_readable(
         root.style.colorScheme = "light";
         const list = document.querySelector("ag-ui-widgets");
         const primary = getComputedStyle(root).getPropertyValue("--primary");
-        list.style.color = "var(--ag-ui-on-accent)";
         const drawn = getComputedStyle(list);
         const accent = drawn.getPropertyValue("--ag-ui-accent");
         const font = getComputedStyle(root).getPropertyValue("--font-family-primary");
         const same = accent === primary && drawn.getPropertyValue("--ag-ui-font") === font;
-        return [drawn.colorScheme, same, drawn.color];
+        return [drawn.colorScheme, same];
     }"""
 
     admin_page.emulate_media(color_scheme="dark")
@@ -332,8 +330,7 @@ def test_the_list_follows_the_admins_theme_and_its_accent_stays_readable(
     admin_page.emulate_media(color_scheme="light")
     light_system = {theme: admin_page.evaluate(read, theme) for theme in ("auto", "light", "dark")}
 
-    black_on_it, white_on_it = "color(srgb-linear 0 0 0)", "color(srgb-linear 1 1 1)"
-    light, dark = ["light", True, black_on_it], ["dark", True, white_on_it]
+    light, dark = ["light", True], ["dark", True]
     assert dark_system == {"auto": dark, "light": light, "dark": dark}
     assert light_system == {"auto": light, "light": light, "dark": dark}
 
@@ -343,7 +340,26 @@ def test_the_list_follows_the_admins_theme_and_its_accent_stays_readable(
         " { textContent: rule }))",
         plain_rule,
     )
-    assert admin_page.evaluate(read, "light") == ["light", False, white_on_it]
+    assert admin_page.evaluate(read, "light") == ["light", False]
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@override_settings(DJANGO_ADMIN_AGENT=ON)
+def test_a_pressed_pin_is_readable_on_the_admins_accent(scheme, admin_page, live_server) -> None:  # noqa: ANN001
+    Author.objects.create(name="Ada Lovelace")
+    authors_widget(User.objects.get())
+    admin_page.emulate_media(color_scheme=scheme)
+    admin_page.goto(f"{live_server.url}/admin/")
+    pin = admin_page.locator(LIST).locator('[part~="pin"]')
+    expect(pin).to_have_attribute("aria-pressed", "true")
+    filled = """(pin) => {
+        const drawn = getComputedStyle(pin).backgroundColor;
+        const primary = getComputedStyle(document.documentElement).getPropertyValue("--primary");
+        pin.style.backgroundColor = primary;
+        return getComputedStyle(pin).backgroundColor === drawn;
+    }"""
+    assert pin.evaluate(filled)
+    assert text_contrast(pin) >= 4.5
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
