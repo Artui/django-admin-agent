@@ -8,7 +8,7 @@ from django.contrib import admin
 from django.contrib.auth.models import Permission, User
 from django.core.exceptions import ImproperlyConfigured
 from django.test import Client, RequestFactory
-from django_spec_agents.skills import SkillWriteRefusedError
+from django_spec_agents.skills import SkillWriteRefusedError, update_skill
 
 from tests.testapp.models import Skill
 
@@ -134,6 +134,22 @@ def test_a_refused_toggle_rolls_the_change_back(
     assert "may not be written" in _errors(response)["__all__"][0]
     skill.refresh_from_db()
     assert (skill.description, skill.enabled) == ("Group.", True)
+
+
+def test_a_skill_deleted_while_its_form_was_open_is_a_form_error(
+    client: Client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    skill = _skill()
+
+    def deleted_first(*args: Any) -> Skill:
+        Skill.objects.all().delete()
+        return update_skill(*args)
+
+    monkeypatch.setattr("django_admin_agent.admin.skill_model_admin.update_skill", deleted_first)
+    response = client.post(f"{_CHANGELIST}{skill.pk}/change/", _form(description="New."))
+    assert response.status_code == 200
+    assert _errors(response) == {"__all__": ["This skill has been deleted."]}
+    assert b"New." in response.content
 
 
 def test_a_row_the_policy_refuses_is_read_only(client: Client) -> None:

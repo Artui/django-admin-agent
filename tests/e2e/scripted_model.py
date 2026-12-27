@@ -28,6 +28,7 @@ _FILTERED_ARGS = (
 )
 _MISSING_MODEL_ARGS = '{"app_label": "testapp", "model": "Gadget"}'
 _OBJECT_PK_ARGS = '{"app_label": "testapp", "model": "Author", "pk": {"id": 1}}'
+_NAME_ARGS = '{"field_name": "name", "value": "Ada Lovelace"}'
 
 
 def _latest_user_text(messages: Sequence[ModelMessage]) -> str:
@@ -91,6 +92,10 @@ def _decision(messages: Sequence[ModelMessage], info: AgentInfo) -> tuple[str, s
         if "click_dom_element" not in returned:
             return ("tool", "click_dom_element", '{"selector_or_label": "#nothing-here"}')
         return ("text", "Left the page alone.", "")
+    if "name the author" in text and "fill_field" in offered:
+        if "fill_field" not in returned:
+            return ("tool", "fill_field", _NAME_ARGS)
+        return ("text", "Filled the name.", "")
     if ("move" in text or "out of the way" in text) and "move_chat" in offered:
         if "move_chat" not in returned:
             return ("tool", "move_chat", '{"corner": "top-left"}')

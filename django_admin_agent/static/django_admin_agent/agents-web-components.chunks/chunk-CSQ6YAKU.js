@@ -1,0 +1,1 @@
+function a(t){let n=t;for(;n!==null;){let e=n.closest("[lang]");if(e!==null)return o(e.lang)?e.lang:navigator.language;let l=n.getRootNode();n=l instanceof ShadowRoot?l.host:null}return navigator.language}function o(t){try{return Intl.getCanonicalLocales(t).length>0}catch{return!1}}export{a};

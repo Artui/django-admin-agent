@@ -1,0 +1,1 @@
+function r(t,e){let i=e.map(({text:n})=>n).filter(n=>n!=="");if(i.length===0)return[t];let o=i.sort((n,s)=>s.length-n.length).map(n=>n.replace(/[\\^$.*+?()[\]{}|]/g,"\\$&")).join("|");return t.split(new RegExp(`(${o})`))}function l(t,e){let i=new Set(r(t,e).filter((o,n)=>n%2===1));return e.filter(({text:o})=>i.has(o))}export{r as a,l as b};

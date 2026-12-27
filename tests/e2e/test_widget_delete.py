@@ -33,7 +33,7 @@ def _part(page: Any, part: str) -> Any:
     return page.locator(f'{LIST} [part~="{part}"]')
 
 
-def _sign_in_as_staff_without_share(page: Any, client: Any, live_server: Any) -> None:
+def _sign_in_as_staff_without_share(page: Any, client: Any, live_server: Any) -> User:
     viewer = User.objects.create_user("ben", password="password", is_staff=True)
     viewer.user_permissions.add(
         *Permission.objects.filter(codename__in=["view_author", "view_book"])
@@ -41,6 +41,7 @@ def _sign_in_as_staff_without_share(page: Any, client: Any, live_server: Any) ->
     client.force_login(viewer)
     session = {"name": "sessionid", "value": client.cookies["sessionid"].value}
     page.context.add_cookies([session | {"url": live_server.url}])
+    return viewer
 
 
 @ON
@@ -65,19 +66,40 @@ def test_a_person_deletes_their_own_widget_after_being_asked(admin_page, live_se
 
 
 @ON
-def test_a_person_without_the_share_permission_keeps_a_shared_widget_and_reads_why(
+def test_a_person_without_the_share_permission_has_no_delete_button_on_a_shared_widget(
     admin_page,  # noqa: ANN001
     live_server,  # noqa: ANN001
     client,  # noqa: ANN001
 ) -> None:
     Author.objects.create(name="Ada Lovelace")
     authors_widget(User.objects.get(), scope="shared")
-    _sign_in_as_staff_without_share(admin_page, client, live_server)
+    viewer = _sign_in_as_staff_without_share(admin_page, client, live_server)
+    admin_page.goto(f"{live_server.url}/admin/testapp/")
+    expect(admin_page.locator(LIST).get_by_text("Ada Lovelace")).to_be_visible()
+    expect(_part(admin_page, "delete")).to_be_hidden()
+
+    viewer.user_permissions.add(Permission.objects.get(codename="share_widget"))
+    admin_page.reload()
+    expect(_part(admin_page, "delete")).to_be_visible()
+
+
+@ON
+def test_a_person_who_lost_the_share_permission_since_the_page_opened_reads_why(
+    admin_page,  # noqa: ANN001
+    live_server,  # noqa: ANN001
+    client,  # noqa: ANN001
+) -> None:
+    Author.objects.create(name="Ada Lovelace")
+    authors_widget(User.objects.get(), scope="shared")
+    viewer = _sign_in_as_staff_without_share(admin_page, client, live_server)
+    share = Permission.objects.get(codename="share_widget")
+    viewer.user_permissions.add(share)
     admin_page.goto(f"{live_server.url}/admin/testapp/")
     expect(admin_page.locator(LIST).get_by_text("Ada Lovelace")).to_be_visible()
 
     _part(admin_page, "delete").click()
     expect(_part(admin_page, "delete-shared")).to_be_visible()
+    viewer.user_permissions.remove(share)
     with admin_page.expect_response(lambda a: a.request.method == "DELETE") as refused:
         _part(admin_page, "delete-agree").click()
 
