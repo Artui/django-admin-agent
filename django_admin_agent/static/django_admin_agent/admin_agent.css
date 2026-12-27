@@ -31,6 +31,17 @@
 }
 
 /*
+ * View raw, on a tool card and on a question, takes the panel's text colour.
+ *
+ * The component draws it in the accent, and as text the admin's light primary is
+ * 2.41:1. The underline says that it can be pressed.
+ */
+:where(ag-ui-chat#django-admin-agent)::part(tool-card-raw-toggle) {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/*
  * The panel's light and dark follow the admin's, unless THEME names a scheme.
  *
  * The component draws every colour with light-dark() and picks the half from

@@ -62,6 +62,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Saving a skill that someone deleted while its form was open is an error on the form.** With the new floor,
   `SkillModelAdmin` would have answered it with a server error.
+- **View raw can be read in the admin's colours**, on a tool card and on every question, in the sidebar and in a list
+  of saved widgets. It was drawn in the admin's accent, which is too close to the background as text.
 - **A report a sub-agent sends to its parent takes its colours from the component.** The package's own rules for it
   are gone from `admin_agent.css`.
 

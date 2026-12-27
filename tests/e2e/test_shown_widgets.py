@@ -344,3 +344,37 @@ def test_the_list_follows_the_admins_theme_and_its_accent_stays_readable(
         plain_rule,
     )
     assert admin_page.evaluate(read, "light") == ["light", False, white_on_it]
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@override_settings(DJANGO_ADMIN_AGENT=ON)
+def test_the_question_of_a_widgets_button_lists_its_arguments_readably(
+    scheme,  # noqa: ANN001
+    admin_page,  # noqa: ANN001
+    live_server,  # noqa: ANN001
+) -> None:
+    admin_page.emulate_media(color_scheme=scheme)
+    press = {"event": {"name": "rename", "context": {}}}
+    label = {"id": "label", "component": "Text", "text": "Rename"}
+    button = {"id": "go", "component": "Button", "child": "label", "action": press}
+    widget = authors_widget(User.objects.get())
+    components = widget.operations[1]["updateComponents"]["components"]
+    components[0]["children"].append("go")
+    components += [button, label]
+    widget.actions = {"rename": {"tool": "rename_author", "toolset": "<agent>"}}
+    widget.save()
+    asked = {"token": "t", "tool": "rename_author", "arguments": {"new_name": "Ada"}}
+    answer = {"status": "consent", "consent": asked}
+    admin_page.route("**/widgets/*/actions/", lambda route: route.fulfill(json=answer))
+    admin_page.goto(f"{live_server.url}/admin/")
+    shown = admin_page.locator(LIST)
+
+    shown.get_by_role("button", name="Rename").click()
+
+    expect(shown.locator('[part~="tool-card-field-label"]')).to_have_text("New name")
+    colour = "(element) => getComputedStyle(element).color"
+    text = shown.locator('[part~="consent"]').evaluate(colour)
+    toggle = shown.locator('[part~="consent-raw-toggle"]')
+    assert toggle.evaluate(colour) == text
+    toggle.click()
+    expect(shown.locator('[part~="consent-arguments"]')).to_contain_text('"new_name": "Ada"')

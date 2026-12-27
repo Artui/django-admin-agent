@@ -27,6 +27,11 @@
   }
 }
 
+/* View raw, on the question a widget's button asks: see the same rule in admin_agent.css. */
+:where(.django-admin-agent-widgets)::part(consent-raw-toggle) {
+  color: inherit;
+}
+
 /*
  * The component picks light or dark from color-scheme, which it takes from the page.
  * Django declares it on html only from 5.1, so before that its data-theme says which.
