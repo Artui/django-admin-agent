@@ -79,10 +79,11 @@
 }
 
 /*
- * View raw, on a tool card and on a question, takes the panel's text colour.
+ * View raw, on a tool card and on a question, takes the colour of the text around it.
  *
  * The component draws it in the accent, and as text the admin's light primary is
- * 2.41:1. The underline says that it can be pressed.
+ * 2.41:1. The underline says that it can be pressed. On a tool card, "classic" and "code"
+ * can write the text around it in the accent too, and there it stays in the accent.
  */
 :where(ag-ui-chat#django-admin-agent)::part(tool-card-raw-toggle) {
   color: inherit;

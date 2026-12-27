@@ -217,7 +217,8 @@ reaches the sidebar. Set the ring token there too: the rings read the chat's
 
 Django Unfold defines none of `--primary`, `--link-fg` or
 `--font-family-primary`. There those declarations are invalid when the
-browser computes them and the component keeps its own Quiet colours and font;
+browser computes them and the component keeps its own Quiet colours and font
+(*New chat*, a `/` command, *Undo* and *Details* take the text's colour);
 set the tokens on the element as above to give it Unfold's. Unfold's dark mode
 writes no `html[data-theme]` either, since it keeps its theme in Alpine. So there
 the panel stays light with `THEME` unset or naming only a theme, `"auto"` follows
