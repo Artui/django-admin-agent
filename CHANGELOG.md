@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.79.0] — 2026-12-27
+
 ### Changed
 
 - **The floors are `django-ag-ui>=0.134.0` and `django-spec-agents>=0.69.0`.** The `[mcp]` and `[widgets]` extras
@@ -3597,7 +3599,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.78.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.79.0...HEAD
+[0.79.0]: https://github.com/Artui/django-admin-agent/compare/v0.78.0...v0.79.0
 [0.78.0]: https://github.com/Artui/django-admin-agent/compare/v0.77.0...v0.78.0
 [0.77.0]: https://github.com/Artui/django-admin-agent/compare/v0.76.0...v0.77.0
 [0.76.0]: https://github.com/Artui/django-admin-agent/compare/v0.75.0...v0.76.0
