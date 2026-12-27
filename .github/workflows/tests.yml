@@ -168,6 +168,11 @@ jobs:
           print("BASE IMPORT OK", django.get_version(), django_admin_agent.__version__)
           PY
 
+      # The import above runs nothing, and the full suite installs extras that can hold a
+      # shared dependency above its floor. So serve a turn on the install just made.
+      - name: Serve a turn on the package installed alone, at its floors
+        run: .venv-floor/bin/python scripts/serve_at_floors.py
+
   test:
     name: ${{ matrix.python-version }} / Django ${{ matrix.django-version }}
     runs-on: ubuntu-latest
