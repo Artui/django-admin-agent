@@ -7,6 +7,82 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.79.0] — 2026-12-27
+
+### Changed
+
+- **The floors are `django-ag-ui>=0.134.0` and `django-spec-agents>=0.69.0`.** The `[mcp]` and `[widgets]` extras
+  need the same django-ag-ui. Before you upgrade, check what your project has:
+  - **A routine model needs a migration written by hand.** `principal` is now `requester`, `actor` is new, and
+    `can_run` takes `(chain, routine)`. A model for named agents or work items needs a migration too. See the
+    [django-spec-agents changelog](https://github.com/Artui/django-spec-agents/blob/main/CHANGELOG.md), 0.59.0 and
+    0.60.0.
+  - **Your own calls to `update_skill`, `enable_skill` and `disable_skill`** should go on with the row they return.
+    They raise `DoesNotExist` when the row was deleted.
+  - **A saved connector refuses a change of its `url` or `shared_credential`.**
+  - **A run log now holds a copy of its conversation.** If you set a `run_store`, schedule
+    `agent_store_prune_run_logs`.
+
+  - **Some names are now reserved in a spec you give to `service_specs=`.** A field of its Validator called `request`
+    or `view`, and a parameter, filter, context argument or seed called `impersonator`, are refused. Rename them.
+  - **A test of yours that patches a module of either package** may need the module's new path.
+
+  For the rest, read the changelogs of
+  [django-ag-ui](https://github.com/Artui/django-ag-ui/blob/main/CHANGELOG.md), 0.115.0 to 0.134.0, and
+  [django-spec-agents](https://github.com/Artui/django-spec-agents/blob/main/CHANGELOG.md), 0.53.0 to 0.69.0.
+- **The vendored web component is 0.78.0.** The entries below come with it. The admin itself needed no change for
+  the releases from 0.53.0 to 0.78.0.
+- **The question the sidebar asks before it changes the page lists the arguments**, each under its own label, and
+  View raw shows the exact call. 0.78.0 of this package still showed them as JSON, and said so. The question a saved
+  widget asks before an action does the same. If a script of yours sets `formatToolPayload`, it is now asked about
+  these cards too, with `asked: true`. See
+  [Destructive confirmation](https://artui.github.io/django-admin-agent/tools/#destructive-confirmation).
+- **A card that asks a question no longer takes the keyboard focus**, so a second Enter after sending a message does
+  not approve it.
+- **A saved widget has a Delete button only for those who may delete it.** Everyone had the button, and was refused
+  after pressing it.
+- **A shared widget has the word "Shared" beside its title.** Set `sharedMark` to an empty string in
+  `SAVED_WIDGETS_STRINGS` to take it off, or put your own mark there. See
+  [Sharing a widget later](https://artui.github.io/django-admin-agent/saved-widgets/#sharing-a-widget-later).
+- **Buttons have three common heights, 24, 30 and 36 pixels**, and icons replace the characters some of them had. A
+  `::part()` rule of yours that made a button shorter with `padding` now needs `min-height` as well, or set
+  `--ag-ui-control-size-sm`, `-md` or `-lg`. If your `--ag-ui-accent` is a gradient, set `--ag-ui-on-accent` too. If your
+  `--ag-ui-danger` is light or a gradient, set `--ag-ui-on-danger`.
+- **A browser test of yours that finds an element by its whole `part`**, as `[part="confirm-args"]`, needs
+  `[part~="confirm-args"]`. `::part()` rules are not affected.
+- **Dates and numbers follow the `lang` of the page.**
+- **`STRINGS` takes new keys**, in English until you set them:
+  - for the questions and their arguments, `announceAwaitingAnswer`, `approvalToolAsks`, `toolPayloadEmptyList`,
+    `toolPayloadEmptyObject` and `toolPayloadEmptyText`;
+  - for signing out of a shared connector, `connectorSignOutPrompt` and `connectorSignOutShared`;
+  - for sharing a skill, `skillShare`, `skillShareAgent`, `skillShareCheck`, `skillShareFailed`, `skillSharePrompt`,
+    `skillShareWho`, `skillShared`, `skillSharing`, `skillUnshare`, `skillUnshareFailed`, `skillUnsharePrompt`,
+    `skillUnshareWho`, `skillUnshared`, `skillUnsharing` and `skillMoveUnsaved`.
+- **`SAVED_WIDGETS_STRINGS` takes new keys**, in English until you set them:
+  - for sharing, `sharedMark`, `shareFrozenPath` and `saveFrozenPath`;
+  - for the arguments of a question, `toolPayloadEmpty`, `toolPayloadEmptyList`, `toolPayloadEmptyObject`,
+    `toolPayloadEmptyText`, `toolPayloadFields`, `toolPayloadHideRaw`, `toolPayloadItemOf`, `toolPayloadItems`,
+    `toolPayloadNo`, `toolPayloadViewRaw` and `toolPayloadYes`. `STRINGS` has keys of the same names for the
+    sidebar, so a translated site sets both.
+
+  Keep `{name}`, `{count}` and `{index}` where the English has them.
+
+### Fixed
+
+- **A skill that someone deletes while it is being saved is an error on the form.** With the new floor,
+  `SkillModelAdmin` would have answered it with a server error.
+- **View raw can be read in the admin's colours**, on every question, in the sidebar and in a list of saved widgets, and
+  on a tool card under `quiet`, `soft` and `ledger`. It was drawn in the admin's accent, which is too close to the
+  background as text.
+- **More of what the sidebar writes in the accent can be read**, in light and dark: *1 waiting for you*, *New chat* in the
+  conversation list, the commands of the `/` menu and its way to the skill editor, *Undo* on a moved panel, *Details*
+  on a tool card, and the links of an answer under `soft` and `ledger`. They were 1.7:1 to 3.4:1, and are 4.5:1 or
+  more. The stylesheet sets `--ag-ui-accent-ink` for it, made from `--ag-ui-accent`, so a project that sets its own
+  accent has a readable one too. Set the token to choose the colour yourself. Buttons filled with the accent keep it.
+
+  Under `classic` and `code` the links of an answer, the name on a tool card and its View raw can still be in the
+  accent itself, as low as 1.6:1 with the admin's colours.
+
 ## [0.78.0] — 2026-12-23
 
 ### Added
@@ -3532,7 +3608,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.78.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.79.0...HEAD
+[0.79.0]: https://github.com/Artui/django-admin-agent/compare/v0.78.0...v0.79.0
 [0.78.0]: https://github.com/Artui/django-admin-agent/compare/v0.77.0...v0.78.0
 [0.77.0]: https://github.com/Artui/django-admin-agent/compare/v0.76.0...v0.77.0
 [0.76.0]: https://github.com/Artui/django-admin-agent/compare/v0.75.0...v0.76.0

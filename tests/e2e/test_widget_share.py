@@ -95,12 +95,13 @@ def test_a_saver_without_the_permission_has_no_control_on_a_shared_widget(
     authors_widget(saver, scope="shared")
 
     _open_as(admin_page, client, live_server, saver)
-    expect(_part(admin_page, "delete")).to_be_visible()
+    expect(_part(admin_page, "delete")).to_be_hidden()
     expect(_part(admin_page, "share")).to_be_hidden()
 
     saver.user_permissions.add(Permission.objects.get(codename="share_widget"))
     admin_page.reload()
     expect(_part(admin_page, "share")).to_have_text("Stop sharing")
+    expect(_part(admin_page, "delete")).to_be_visible()
 
 
 @ON

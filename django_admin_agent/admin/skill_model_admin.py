@@ -42,6 +42,8 @@ class _SkillAdminForm(forms.ModelForm):
             self.add_error(error.field if error.field in self.fields else None, str(error))
         except SkillWriteRefusedError as error:
             self.add_error(None, str(error))
+        except type(self.instance).DoesNotExist:
+            self.add_error(None, "This skill has been deleted.")
         else:
             self.instance = skill
 

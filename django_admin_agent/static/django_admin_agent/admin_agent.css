@@ -31,20 +31,63 @@
 }
 
 /*
+ * The accent as text: the brand's hue, dark enough on a light panel and light enough
+ * on a dark one.
+ *
+ * The admin's primaries are 2.41:1 and 1.93:1 on the panel, and the component's own mix
+ * reaches 3.4:1. light-dark() is resolved inside the panel, so a panel that THEME pins to
+ * the other scheme gets the right half. Made from the accent, so a project sets only that.
+ */
+@supports (color: oklch(from red min(l, 0.5) c h)) {
+  :where(ag-ui-chat#django-admin-agent) {
+    --ag-ui-accent-ink: light-dark(
+      oklch(from var(--ag-ui-accent) min(l, 0.5) c h),
+      oklch(from var(--ag-ui-accent) max(l, 0.76) c h)
+    );
+  }
+}
+
+/* What the component writes in the accent itself. Without the token, the text's colour. */
+:where(ag-ui-chat#django-admin-agent)::part(drawer-new),
+:where(ag-ui-chat#django-admin-agent)::part(run-notice-undo),
+:where(ag-ui-chat#django-admin-agent)::part(skill-item-token),
+:where(ag-ui-chat#django-admin-agent)::part(skill-manage) {
+  color: var(--ag-ui-accent-ink);
+}
+
+/* Only where a call is a card: in a step group this is muted text, and stays so. */
+:where(ag-ui-chat#django-admin-agent:not([data-tool-display="grouped"]))::part(tool-card-toggle) {
+  color: var(--ag-ui-accent-ink);
+}
+
+/*
  * The links in and under a child's report take the panel's text colour.
  *
- * The component draws them in the accent, and the light primary is 2.41:1 as
- * text. --link-fg would follow the page, not a panel that THEME pins to the
- * other scheme. The underline still says that they are links. A link the report
- * itself holds is no part, so only the component's own accent variable reaches it.
+ * Every theme but the default draws them in the accent or a mix of it, and the
+ * light primary is 2.41:1 as text. --link-fg would follow the page, not a panel that
+ * THEME pins to the other scheme. The underline still says that they are links. A link
+ * the report itself holds is no part, so only the component's own variables reach it.
  */
 :where(ag-ui-chat#django-admin-agent)::part(child-report-body) {
   --_accent: currentColor;
+  --_accent-ink: currentColor;
 }
 
 :where(ag-ui-chat#django-admin-agent)::part(child-report-toggle),
 :where(ag-ui-chat#django-admin-agent)::part(child-report-link) {
   color: inherit;
+}
+
+/*
+ * View raw, on a tool card and on a question, takes the colour of the text around it.
+ *
+ * The component draws it in the accent, and as text the admin's light primary is
+ * 2.41:1. The underline says that it can be pressed. On a tool card, "classic" and "code"
+ * can write the text around it in the accent too, and there it stays in the accent.
+ */
+:where(ag-ui-chat#django-admin-agent)::part(tool-card-raw-toggle) {
+  color: inherit;
+  text-decoration: underline;
 }
 
 /*

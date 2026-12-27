@@ -172,12 +172,18 @@ the matching extension keys:
 
 The Web Component reads `x-destructive` client-side and shows an **inline
 confirmation card** *before* dispatching to the local handler; when `x-confirm`
-is present it uses that wording. Accepting runs the handler with its animation;
+is present it uses that wording. The card lists each argument under its own
+label, and **View raw** shows the exact call. Accepting runs the handler with its animation;
 rejecting posts a "user declined" tool result so the agent acknowledges it on
 its next turn. `x-summary` (when set) gives the tool-call card a readable title.
 The two highest-stakes admin tools, `submit_form` and `run_admin_action`, set
 both `confirm` and `summary`. Setting [`AUTO_CONFIRM`](configuration.md) to
 `True` skips the confirmation — the autopilot toggle.
+
+If a script of yours sets `formatToolPayload` on the `<ag-ui-chat>`, it is asked
+about this card too, with `asked: true` in what it receives. Return the values
+unrounded there, since a person decides on them. **View raw** stays beside
+whatever it draws.
 
 ## Navigating tools and the resumable loop
 

@@ -91,11 +91,20 @@ def test_a_childs_report_is_drawn_as_text_and_opens_and_closes(
     ],
 )
 @pytest.mark.parametrize("scheme", ["light", "dark"])
-def test_a_reports_links_are_as_readable_as_its_text(scheme, link, admin_page, live_server) -> None:  # noqa: ANN001
+@pytest.mark.parametrize("theme", ["quiet", "soft", "ledger", "classic", "code"])
+def test_a_reports_links_are_as_readable_as_its_text(
+    theme,  # noqa: ANN001
+    scheme,  # noqa: ANN001
+    link,  # noqa: ANN001
+    admin_page,  # noqa: ANN001
+    live_server,  # noqa: ANN001
+) -> None:
     _seed(User.objects.get())
     admin_page.emulate_media(color_scheme=scheme)
 
-    chat = _open_thread(admin_page, live_server)
+    with override_settings(DJANGO_ADMIN_AGENT={"THEME": theme}):
+        chat = _open_thread(admin_page, live_server)
+        expect(chat).to_have_attribute("theme", theme)
 
     colour = "(element) => getComputedStyle(element).color"
     text = chat.locator('[part~="child-report-body"]').evaluate(colour)

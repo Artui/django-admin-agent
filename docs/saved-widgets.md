@@ -252,7 +252,7 @@ no setting, the sidebar's HTML is what it was, and the browser fetches nothing m
 
 ### What it costs
 
-- **Each admin page with the sidebar** loads one more script, 60 KB gzipped. The sidebar appears once it has
+- **Each admin page with the sidebar** loads one more script, 63 KB gzipped. The sidebar appears once it has
   loaded. If it fails to load, the browser console says so and the chat works without drawings.
 - **Each chat request** carries the list of components the agent may draw with: 12,143 characters. The
   agent reads at most 20,000 characters of what the page sends, the map of its fields and buttons included.
@@ -390,8 +390,9 @@ sidebar of a page that has a list appears there once the page is loaded again.
 
 Each widget in a list also has a **Delete** button. It asks first, and says so when the widget is shared,
 since deleting it takes it away from everyone. The [policy](#who-sees-and-may-do-what) decides who may: the
-person who saved a personal widget, and anyone with the share permission for a shared one. Anyone else sees
-the button too. If they press it, the widget stays and the list says "You may not delete this widget."
+person who saved a personal widget, and anyone with the share permission for a shared one. Nobody else has the
+button. A page opened before someone lost the permission still shows it: pressing it leaves the widget, and the
+list says "You may not delete this widget."
 
 To have no Delete button, copy the package's `django_admin_agent/widgets.html` into a folder of
 `TEMPLATES["DIRS"]` and add `data-delete-button="false"` to its `<ag-ui-widgets>`.
@@ -403,7 +404,7 @@ A person can save a widget for themselves, try it, and share it afterwards. Wher
 once it is shared. Each asks first. The widget is moved, not copied, so it keeps its saver and everyone's pins.
 
 - **Sharing needs the share permission, and so does everything after it.** Someone who shared a widget and then
-  lost the permission sees neither button on it. They can no longer take it back or delete it.
+  lost the permission has no Stop sharing and no Delete button on it. They can no longer take it back or delete it.
 - **Anyone with the share permission may take a widget back**, whoever saved it. It is then its saver's alone,
   so it leaves everyone else's list, that of the person who took it back included.
 - **A shared widget is listed, not pinned.** The others find it in a list with `pinned=False` and pin it for
@@ -418,6 +419,8 @@ once it is shared. Each asks first. The widget is moved, not copied, so it keeps
 - **A button can stop the share.** When one of the widget's buttons would not work for the others, the press is
   refused and the answer names the button. Saving the widget again as shared, from the chat, may bind it another
   way.
+- **A live widget that keeps some data as it was saved cannot be shared.** The card says so where the button would
+  be: "It cannot be shared: some of its data stays as it was saved."
 - **The question is the only review.** Nobody is shown which tools a widget calls. A snapshot has no Share
   button, unless your policy [allows one](#what-a-viewer-gets).
 
@@ -425,8 +428,27 @@ To have no such button, copy the package's `django_admin_agent/widgets.html` int
 `TEMPLATES["DIRS"]` and add `data-share-button="false"` to its `<ag-ui-widgets>`. The route still answers, and
 the policy still decides.
 
+A shared widget has the word "Shared" beside its title. An empty `sharedMark` in `SAVED_WIDGETS_STRINGS` takes the
+word off. To show something of your own instead, such as an icon, have a script add an element to the
+`<ag-ui-widgets>` with `slot="shared-mark-<widget id>"`, and style it in your own CSS. The list's `widgets` property
+has the `id`, `title` and `shared` of each widget, once its `ag-ui-widgets-loaded` event has fired:
+
+```js
+const list = document.querySelector("ag-ui-widgets");
+list.addEventListener("ag-ui-widgets-loaded", () => {
+  for (const { id, shared } of list.widgets) {
+    const slot = `shared-mark-${id}`;
+    if (!shared || list.querySelector(`[slot="${slot}"]`)) continue;
+    const mark = document.createElement("span");
+    mark.slot = slot;
+    mark.textContent = "Team";
+    list.append(mark);
+  }
+});
+```
+
 `SAVED_WIDGETS_STRINGS` holds the words: `share`, `sharePrompt`, `shareWho`, `shareCheck`, `shareSnapshot`,
-`sharing`, `shared`, `shareForbidden` and `shareFailed` for sharing, `unshare`, `unsharePrompt`, `unshareWho`,
+`shareFrozenPath`, `sharing`, `shared`, `sharedMark`, `shareForbidden` and `shareFailed` for sharing, `unshare`, `unsharePrompt`, `unshareWho`,
 `unsharing`, `unshared`, `unshareForbidden` and `unshareFailed` for taking back, and `shareCancel` and
 `shareGone` for both. Keep `{title}` where the English has it.
 
@@ -463,6 +485,17 @@ with the keys of the component's
 `chatAbout` or `noPinnedWidgets`. The words of the chip are the sidebar's, so they go in `STRINGS`, with the
 keys that start with `reference`.
 
+### What a button asks first
+
+Before a button on a widget runs its action, the list asks, and shows each argument under its own label. **View
+raw** shows the exact call. The words around the arguments are the `toolPayload` keys of
+`SAVED_WIDGETS_STRINGS`. The sidebar has keys of the same names in `STRINGS`, so a site in another language sets
+both.
+
+A script of yours can set two properties on the `<ag-ui-widgets>`: `argumentDisplays`, a `Map` of tool name to the
+labels and formats of its arguments, and `formatToolPayload`, a function that draws the arguments itself. The
+component's [docs](https://artui.github.io/agents-web-components/widget/) describe them.
+
 ### Printing and retrying
 
 Each widget has a **Print** button, which prints that widget alone, dark on white in either theme. Above the
@@ -484,7 +517,7 @@ times. A viewer whose session has ended is told to sign in again.
 
 ### What a list costs
 
-A page with the tag loads 75 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
+A page with the tag loads 82 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
 did. Each widget sends its own requests, so a long list is many of them. If the script that draws the
 widgets fails to load, the browser console says so and the rest of the page works.
 

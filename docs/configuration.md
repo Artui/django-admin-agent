@@ -154,12 +154,13 @@ panel stays on its dock at the bar's end. The bar itself never moves.
 ### Colours
 
 The sidebar links one stylesheet of its own,
-`django_admin_agent/admin_agent.css`, which maps three of the component's tokens
+`django_admin_agent/admin_agent.css`, which maps four of the component's tokens
 onto Django admin's:
 
 | Token | Set to | Why |
 | --- | --- | --- |
 | `--ag-ui-accent` | `var(--primary)` | The panel takes the admin's brand colour. |
+| `--ag-ui-accent-ink` | the accent, darker on a light panel and lighter on a dark one | The accent written as text: what waits for you, *New chat*, a `/` command, and a link in an answer under `soft` and `ledger`. The primaries themselves are 2.41:1 (light) and 1.93:1 (dark) there. |
 | `--ag-ui-highlight-ring-color` | `var(--link-fg)` | The rings the agent draws around page elements sit on the page, where the light `--primary` is 2.41:1 against white; `--link-fg` is Django's colour for text on that background (4.85:1 light, 11.36:1 dark). |
 | `--ag-ui-font` | `var(--font-family-primary)` | The admin's font rather than the theme's own stack. |
 
@@ -206,14 +207,18 @@ ag-ui-chat#django-admin-agent {
 }
 ```
 
-Set it on the element, not on `:root` or a wrapper. A value set on the element
+The accent as text is made from the accent, so it follows yours. Set
+`--ag-ui-accent-ink` as well to choose it yourself.
+
+Set them on the element, not on `:root` or a wrapper. A value set on the element
 always beats one it would inherit, so an accent themed on an ancestor no longer
 reaches the sidebar. Set the ring token there too: the rings read the chat's
 `--ag-ui-highlight-ring-color` ahead of a page element's own `--ag-ui-accent`.
 
 Django Unfold defines none of `--primary`, `--link-fg` or
-`--font-family-primary`. There those three declarations are invalid when the
-browser computes them and the component keeps its own Quiet colours and font;
+`--font-family-primary`. There those declarations are invalid when the
+browser computes them and the component keeps its own Quiet colours and font
+(*New chat*, a `/` command, *Undo* and *Details* take the text's colour);
 set the tokens on the element as above to give it Unfold's. Unfold's dark mode
 writes no `html[data-theme]` either, since it keeps its theme in Alpine. So there
 the panel stays light with `THEME` unset or naming only a theme, `"auto"` follows
@@ -348,7 +353,8 @@ name the policy reserves, a description or body its scanner flags) is an error
 on its field; a write `can_write` refuses is an error on the form, and nothing
 is saved. An add takes its scope (tenant, owner) from `policy.new_skill(request)`,
 so the form shows only the skill's own fields. A row `can_write` refuses is
-read-only and cannot be deleted, one at a time or in a bulk delete. The
+read-only and cannot be deleted, one at a time or in a bulk delete. A row
+that someone deletes while it is being saved is an error on the form too. The
 changelist lists every row of the model; override `get_queryset` to narrow it.
 The skill is written while the form validates, so in a subclass with inlines a
 failing inline leaves the skill saved.
