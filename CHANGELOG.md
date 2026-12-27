@@ -21,7 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **A run log now holds a copy of its conversation.** If you set a `run_store`, schedule
     `agent_store_prune_run_logs`.
 
-  Nothing else between django-ag-ui 0.114.0 and 0.134.0, or django-spec-agents 0.52.0 and 0.69.0, asks for a change.
+  - **Some names are now reserved in a spec you give to `service_specs=`.** A field of its Validator called `request`
+    or `view`, and a parameter, filter, context argument or seed called `impersonator`, are refused. Rename them.
+  - **A test of yours that patches a module of either package** may need the module's new path.
+
+  For the rest, read the changelogs of
+  [django-ag-ui](https://github.com/Artui/django-ag-ui/blob/main/CHANGELOG.md), 0.115.0 to 0.134.0, and
+  [django-spec-agents](https://github.com/Artui/django-spec-agents/blob/main/CHANGELOG.md), 0.53.0 to 0.69.0.
 - **The vendored web component is 0.78.0.** The entries below come with it. The admin itself needed no change for
   the releases from 0.53.0 to 0.78.0.
 - **The question the sidebar asks before it changes the page lists the arguments**, each under its own label, and
@@ -38,7 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [Sharing a widget later](https://artui.github.io/django-admin-agent/saved-widgets/#sharing-a-widget-later).
 - **Buttons have three common heights, 24, 30 and 36 pixels**, and icons replace the characters some of them had. A
   `::part()` rule of yours that made a button shorter with `padding` now needs `min-height` as well, or set
-  `--ag-ui-control-size-sm`, `-md` or `-lg`. If your `--ag-ui-accent` is a gradient, set `--ag-ui-on-accent` too.
+  `--ag-ui-control-size-sm`, `-md` or `-lg`. If your `--ag-ui-accent` is a gradient, set `--ag-ui-on-accent` too. If your
+  `--ag-ui-danger` is light or a gradient, set `--ag-ui-on-danger`.
 - **A browser test of yours that finds an element by its whole `part`**, as `[part="confirm-args"]`, needs
   `[part~="confirm-args"]`. `::part()` rules are not affected.
 - **Dates and numbers follow the `lang` of the page.**
@@ -60,12 +67,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **Saving a skill that someone deleted while its form was open is an error on the form.** With the new floor,
+- **A skill that someone deletes while it is being saved is an error on the form.** With the new floor,
   `SkillModelAdmin` would have answered it with a server error.
 - **View raw can be read in the admin's colours**, on a tool card and on every question, in the sidebar and in a list
   of saved widgets. It was drawn in the admin's accent, which is too close to the background as text.
-- **A report a sub-agent sends to its parent takes its colours from the component.** The package's own rules for it
-  are gone from `admin_agent.css`.
 
 ## [0.78.0] — 2026-12-23
 

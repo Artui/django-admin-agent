@@ -136,7 +136,7 @@ def test_a_refused_toggle_rolls_the_change_back(
     assert (skill.description, skill.enabled) == ("Group.", True)
 
 
-def test_a_skill_deleted_while_its_form_was_open_is_a_form_error(
+def test_a_skill_deleted_while_it_is_being_saved_is_a_form_error(
     client: Client, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     skill = _skill()

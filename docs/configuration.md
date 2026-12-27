@@ -348,8 +348,8 @@ name the policy reserves, a description or body its scanner flags) is an error
 on its field; a write `can_write` refuses is an error on the form, and nothing
 is saved. An add takes its scope (tenant, owner) from `policy.new_skill(request)`,
 so the form shows only the skill's own fields. A row `can_write` refuses is
-read-only and cannot be deleted, one at a time or in a bulk delete. Saving a
-row that someone deleted in the meantime is an error on the form too. The
+read-only and cannot be deleted, one at a time or in a bulk delete. A row
+that someone deletes while it is being saved is an error on the form too. The
 changelist lists every row of the model; override `get_queryset` to narrow it.
 The skill is written while the form validates, so in a subclass with inlines a
 failing inline leaves the skill saved.
