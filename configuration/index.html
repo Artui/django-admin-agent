@@ -1460,7 +1460,7 @@ default, the panel moves by its header and remembers its spot. With it off, the
 panel stays on its dock at the bar's end. The bar itself never moves.</p>
 <h3 id="colours">Colours<a class="headerlink" href="#colours" title="Permanent link">&para;</a></h3>
 <p>The sidebar links one stylesheet of its own,
-<code>django_admin_agent/admin_agent.css</code>, which maps three of the component's tokens
+<code>django_admin_agent/admin_agent.css</code>, which maps four of the component's tokens
 onto Django admin's:</p>
 <table>
 <thead>
@@ -1475,6 +1475,11 @@ onto Django admin's:</p>
 <td><code>--ag-ui-accent</code></td>
 <td><code>var(--primary)</code></td>
 <td>The panel takes the admin's brand colour.</td>
+</tr>
+<tr>
+<td><code>--ag-ui-accent-ink</code></td>
+<td>the accent, darker on a light panel and lighter on a dark one</td>
+<td>The accent written as text: what waits for you, <em>New chat</em>, a <code>/</code> command, and a link in an answer under <code>soft</code> and <code>ledger</code>. The primaries themselves are 2.41:1 (light) and 1.93:1 (dark) there.</td>
 </tr>
 <tr>
 <td><code>--ag-ui-highlight-ring-color</code></td>
@@ -1524,13 +1529,16 @@ rule naming the element wins:</p>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nv">--ag-ui-highlight-ring-color</span><span class="p">:</span><span class="w"> </span><span class="mh">#0b6e4f</span><span class="p">;</span>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">}</span>
 </span></code></pre></div>
-<p>Set it on the element, not on <code>:root</code> or a wrapper. A value set on the element
+<p>The accent as text is made from the accent, so it follows yours. Set
+<code>--ag-ui-accent-ink</code> as well to choose it yourself.</p>
+<p>Set them on the element, not on <code>:root</code> or a wrapper. A value set on the element
 always beats one it would inherit, so an accent themed on an ancestor no longer
 reaches the sidebar. Set the ring token there too: the rings read the chat's
 <code>--ag-ui-highlight-ring-color</code> ahead of a page element's own <code>--ag-ui-accent</code>.</p>
 <p>Django Unfold defines none of <code>--primary</code>, <code>--link-fg</code> or
-<code>--font-family-primary</code>. There those three declarations are invalid when the
-browser computes them and the component keeps its own Quiet colours and font;
+<code>--font-family-primary</code>. There those declarations are invalid when the
+browser computes them and the component keeps its own Quiet colours and font
+(<em>New chat</em>, a <code>/</code> command, <em>Undo</em> and <em>Details</em> take the text's colour);
 set the tokens on the element as above to give it Unfold's. Unfold's dark mode
 writes no <code>html[data-theme]</code> either, since it keeps its theme in Alpine. So there
 the panel stays light with <code>THEME</code> unset or naming only a theme, <code>"auto"</code> follows
@@ -1637,7 +1645,8 @@ name the policy reserves, a description or body its scanner flags) is an error
 on its field; a write <code>can_write</code> refuses is an error on the form, and nothing
 is saved. An add takes its scope (tenant, owner) from <code>policy.new_skill(request)</code>,
 so the form shows only the skill's own fields. A row <code>can_write</code> refuses is
-read-only and cannot be deleted, one at a time or in a bulk delete. The
+read-only and cannot be deleted, one at a time or in a bulk delete. A row
+that someone deletes while it is being saved is an error on the form too. The
 changelist lists every row of the model; override <code>get_queryset</code> to narrow it.
 The skill is written while the form validates, so in a subclass with inlines a
 failing inline leaves the skill saved.</p>

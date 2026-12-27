@@ -1171,12 +1171,17 @@ the matching extension keys:</p>
 </table>
 <p>The Web Component reads <code>x-destructive</code> client-side and shows an <strong>inline
 confirmation card</strong> <em>before</em> dispatching to the local handler; when <code>x-confirm</code>
-is present it uses that wording. Accepting runs the handler with its animation;
+is present it uses that wording. The card lists each argument under its own
+label, and <strong>View raw</strong> shows the exact call. Accepting runs the handler with its animation;
 rejecting posts a "user declined" tool result so the agent acknowledges it on
 its next turn. <code>x-summary</code> (when set) gives the tool-call card a readable title.
 The two highest-stakes admin tools, <code>submit_form</code> and <code>run_admin_action</code>, set
 both <code>confirm</code> and <code>summary</code>. Setting <a href="../configuration/"><code>AUTO_CONFIRM</code></a> to
 <code>True</code> skips the confirmation — the autopilot toggle.</p>
+<p>If a script of yours sets <code>formatToolPayload</code> on the <code>&lt;ag-ui-chat&gt;</code>, it is asked
+about this card too, with <code>asked: true</code> in what it receives. Return the values
+unrounded there, since a person decides on them. <strong>View raw</strong> stays beside
+whatever it draws.</p>
 <h2 id="navigating-tools-and-the-resumable-loop">Navigating tools and the resumable loop<a class="headerlink" href="#navigating-tools-and-the-resumable-loop" title="Permanent link">&para;</a></h2>
 <p>The Django admin is a multi-page application: a save, filter, or navigation is a
 full page reload. An agent turn is a <em>client-side loop</em> whose message history

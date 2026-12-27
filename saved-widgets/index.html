@@ -681,6 +681,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#what-a-button-asks-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a button asks first
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#printing-and-retrying" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1051,6 +1062,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#what-a-button-asks-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a button asks first
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#printing-and-retrying" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1341,7 +1363,7 @@ no setting, the sidebar's HTML is what it was, and the browser fetches nothing m
 <code>A2UI</code> off, you pay the cost below and the agent draws nothing.</p>
 <h3 id="what-it-costs">What it costs<a class="headerlink" href="#what-it-costs" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Each admin page with the sidebar</strong> loads one more script, 60 KB gzipped. The sidebar appears once it has
+<li><strong>Each admin page with the sidebar</strong> loads one more script, 63 KB gzipped. The sidebar appears once it has
   loaded. If it fails to load, the browser console says so and the chat works without drawings.</li>
 <li><strong>Each chat request</strong> carries the list of components the agent may draw with: 12,143 characters. The
   agent reads at most 20,000 characters of what the page sends, the map of its fields and buttons included.</li>
@@ -1442,8 +1464,9 @@ widgets they may see, to pin from. That is <code>pinned=False</code>. This puts 
 sidebar of a page that has a list appears there once the page is loaded again.</p>
 <p>Each widget in a list also has a <strong>Delete</strong> button. It asks first, and says so when the widget is shared,
 since deleting it takes it away from everyone. The <a href="#who-sees-and-may-do-what">policy</a> decides who may: the
-person who saved a personal widget, and anyone with the share permission for a shared one. Anyone else sees
-the button too. If they press it, the widget stays and the list says "You may not delete this widget."</p>
+person who saved a personal widget, and anyone with the share permission for a shared one. Nobody else has the
+button. A page opened before someone lost the permission still shows it: pressing it leaves the widget, and the
+list says "You may not delete this widget."</p>
 <p>To have no Delete button, copy the package's <code>django_admin_agent/widgets.html</code> into a folder of
 <code>TEMPLATES["DIRS"]</code> and add <code>data-delete-button="false"</code> to its <code>&lt;ag-ui-widgets&gt;</code>.</p>
 <h3 id="sharing-a-widget-later">Sharing a widget later<a class="headerlink" href="#sharing-a-widget-later" title="Permanent link">&para;</a></h3>
@@ -1452,7 +1475,7 @@ the button too. If they press it, the widget stays and the list says "You may no
 once it is shared. Each asks first. The widget is moved, not copied, so it keeps its saver and everyone's pins.</p>
 <ul>
 <li><strong>Sharing needs the share permission, and so does everything after it.</strong> Someone who shared a widget and then
-  lost the permission sees neither button on it. They can no longer take it back or delete it.</li>
+  lost the permission has no Stop sharing and no Delete button on it. They can no longer take it back or delete it.</li>
 <li><strong>Anyone with the share permission may take a widget back</strong>, whoever saved it. It is then its saver's alone,
   so it leaves everyone else's list, that of the person who took it back included.</li>
 <li><strong>A shared widget is listed, not pinned.</strong> The others find it in a list with <code>pinned=False</code> and pin it for
@@ -1467,14 +1490,32 @@ once it is shared. Each asks first. The widget is moved, not copied, so it keeps
 <li><strong>A button can stop the share.</strong> When one of the widget's buttons would not work for the others, the press is
   refused and the answer names the button. Saving the widget again as shared, from the chat, may bind it another
   way.</li>
+<li><strong>A live widget that keeps some data as it was saved cannot be shared.</strong> The card says so where the button would
+  be: "It cannot be shared: some of its data stays as it was saved."</li>
 <li><strong>The question is the only review.</strong> Nobody is shown which tools a widget calls. A snapshot has no Share
   button, unless your policy <a href="#what-a-viewer-gets">allows one</a>.</li>
 </ul>
 <p>To have no such button, copy the package's <code>django_admin_agent/widgets.html</code> into a folder of
 <code>TEMPLATES["DIRS"]</code> and add <code>data-share-button="false"</code> to its <code>&lt;ag-ui-widgets&gt;</code>. The route still answers, and
 the policy still decides.</p>
+<p>A shared widget has the word "Shared" beside its title. An empty <code>sharedMark</code> in <code>SAVED_WIDGETS_STRINGS</code> takes the
+word off. To show something of your own instead, such as an icon, have a script add an element to the
+<code>&lt;ag-ui-widgets&gt;</code> with <code>slot="shared-mark-&lt;widget id&gt;"</code>, and style it in your own CSS. The list's <code>widgets</code> property
+has the <code>id</code>, <code>title</code> and <code>shared</code> of each widget, once its <code>ag-ui-widgets-loaded</code> event has fired:</p>
+<div class="language-js highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kd">const</span><span class="w"> </span><span class="nx">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s2">"ag-ui-widgets"</span><span class="p">);</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nx">list</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s2">"ag-ui-widgets-loaded"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">shared</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">list</span><span class="p">.</span><span class="nx">widgets</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">slot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`shared-mark-</span><span class="si">${</span><span class="nx">id</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">shared</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">list</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="sb">`[slot="</span><span class="si">${</span><span class="nx">slot</span><span class="si">}</span><span class="sb">"]`</span><span class="p">))</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">mark</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s2">"span"</span><span class="p">);</span>
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="w">    </span><span class="nx">mark</span><span class="p">.</span><span class="nx">slot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">slot</span><span class="p">;</span>
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">    </span><span class="nx">mark</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Team"</span><span class="p">;</span>
+</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">    </span><span class="nx">list</span><span class="p">.</span><span class="nx">append</span><span class="p">(</span><span class="nx">mark</span><span class="p">);</span>
+</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="p">});</span>
+</span></code></pre></div>
 <p><code>SAVED_WIDGETS_STRINGS</code> holds the words: <code>share</code>, <code>sharePrompt</code>, <code>shareWho</code>, <code>shareCheck</code>, <code>shareSnapshot</code>,
-<code>sharing</code>, <code>shared</code>, <code>shareForbidden</code> and <code>shareFailed</code> for sharing, <code>unshare</code>, <code>unsharePrompt</code>, <code>unshareWho</code>,
+<code>shareFrozenPath</code>, <code>sharing</code>, <code>shared</code>, <code>sharedMark</code>, <code>shareForbidden</code> and <code>shareFailed</code> for sharing, <code>unshare</code>, <code>unsharePrompt</code>, <code>unshareWho</code>,
 <code>unsharing</code>, <code>unshared</code>, <code>unshareForbidden</code> and <code>unshareFailed</code> for taking back, and <code>shareCancel</code> and
 <code>shareGone</code> for both. Keep <code>{title}</code> where the English has it.</p>
 <h3 id="what-the-tag-takes">What the tag takes<a class="headerlink" href="#what-the-tag-takes" title="Permanent link">&para;</a></h3>
@@ -1509,7 +1550,7 @@ the policy still decides.</p>
 <p>The list does not need the sidebar on the page, but its <strong>Chat about this</strong> button does. The button appears
 once the sidebar has loaded, and only if the sidebar has the same <code>namespace</code> as the list. The agent of another
 mount is never asked. Like Pin, the button has no argument. To hide it, add a rule to your own CSS:</p>
-<div class="language-css highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nt">ag-ui-widgets</span><span class="p">::</span><span class="nd">part</span><span class="o">(</span><span class="nt">chat-about</span><span class="o">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<div class="language-css highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nt">ag-ui-widgets</span><span class="p">::</span><span class="nd">part</span><span class="o">(</span><span class="nt">chat-about</span><span class="o">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
 </span></code></pre></div>
 <p>Have the list on the page when it loads. One that a script adds later gets no <strong>Chat about this</strong> button, and
 none of the words in <code>SAVED_WIDGETS_STRINGS</code>.</p>
@@ -1519,6 +1560,14 @@ with the keys of the component's
 <a href="https://artui.github.io/agents-web-components/widget/#text-and-styling"><code>WidgetStrings</code></a>, such as <code>refresh</code>,
 <code>chatAbout</code> or <code>noPinnedWidgets</code>. The words of the chip are the sidebar's, so they go in <code>STRINGS</code>, with the
 keys that start with <code>reference</code>.</p>
+<h3 id="what-a-button-asks-first">What a button asks first<a class="headerlink" href="#what-a-button-asks-first" title="Permanent link">&para;</a></h3>
+<p>Before a button on a widget runs its action, the list asks, and shows each argument under its own label. <strong>View
+raw</strong> shows the exact call. The words around the arguments are the <code>toolPayload</code> keys of
+<code>SAVED_WIDGETS_STRINGS</code>. The sidebar has keys of the same names in <code>STRINGS</code>, so a site in another language sets
+both.</p>
+<p>A script of yours can set two properties on the <code>&lt;ag-ui-widgets&gt;</code>: <code>argumentDisplays</code>, a <code>Map</code> of tool name to the
+labels and formats of its arguments, and <code>formatToolPayload</code>, a function that draws the arguments itself. The
+component's <a href="https://artui.github.io/agents-web-components/widget/">docs</a> describe them.</p>
 <h3 id="printing-and-retrying">Printing and retrying<a class="headerlink" href="#printing-and-retrying" title="Permanent link">&para;</a></h3>
 <p>Each widget has a <strong>Print</strong> button, which prints that widget alone, dark on white in either theme. Above the
 list, <strong>Print all</strong> prints every widget the list shows as one report, in the list's order. On a page that
@@ -1534,7 +1583,7 @@ times. A viewer whose session has ended is told to sign in again.</p>
 <code>signInExpired</code>, <code>refreshSignInExpired</code> and <code>listSignInExpired</code> for the rest. Keep <code>{time}</code> in <code>readAt</code> and
 <code>printedAt</code>.</p>
 <h3 id="what-a-list-costs">What a list costs<a class="headerlink" href="#what-a-list-costs" title="Permanent link">&para;</a></h3>
-<p>A page with the tag loads 75 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
+<p>A page with the tag loads 82 KB more, gzipped, beside what the sidebar loads. Every other page loads what it
 did. Each widget sends its own requests, so a long list is many of them. If the script that draws the
 widgets fails to load, the browser console says so and the rest of the page works.</p>
 <h3 id="how-it-looks">How it looks<a class="headerlink" href="#how-it-looks" title="Permanent link">&para;</a></h3>
@@ -1542,12 +1591,12 @@ widgets fails to load, the browser console says so and the rest of the page work
 buttons stand beside the title, copy the package's <code>django_admin_agent/widgets.html</code> as
 <a href="#printing-and-retrying">above</a> and name them in <code>data-header-buttons</code> on its <code>&lt;ag-ui-widgets&gt;</code>. This puts all
 of them there:</p>
-<div class="language-html highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>data-header-buttons="pin refresh print chat-about share delete"
+<div class="language-html highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>data-header-buttons="pin refresh print chat-about share delete"
 </span></code></pre></div>
 <p>The list takes the admin's accent and font, and follows its light and dark theme. It has as many columns as
 fit, each at least 320 pixels wide where there is room. That is one on the home page of Django's admin, whose
 content is 600 pixels wide. Any plain rule in your own CSS wins over the package's:</p>
-<div class="language-css highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nt">ag-ui-widgets</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">--ag-ui-accent</span><span class="p">:</span><span class="w"> </span><span class="mh">#6d28d9</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<div class="language-css highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nt">ag-ui-widgets</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">--ag-ui-accent</span><span class="p">:</span><span class="w"> </span><span class="mh">#6d28d9</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
 </span></code></pre></div>
 
 
