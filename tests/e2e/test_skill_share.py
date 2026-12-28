@@ -85,8 +85,14 @@ def test_a_colleagues_skill_goes_back_to_the_colleague(admin_page, live_server) 
 
 
 @ON
-def test_a_shared_skill_nobody_made_cannot_be_taken_back(admin_page, live_server) -> None:  # noqa: ANN001
-    _stored(owner=None, creator=None)
+@pytest.mark.parametrize("deactivated", [True, False])
+def test_a_shared_skill_with_nobody_to_return_to_cannot_be_taken_back(  # noqa: ANN201
+    deactivated,  # noqa: ANN001
+    admin_page,  # noqa: ANN001
+    live_server,  # noqa: ANN001
+):
+    creator = User.objects.create_user("ana", is_active=False) if deactivated else None
+    _stored(owner=None, creator=creator)
     chat = _open_editor(admin_page, live_server)
     _open_skill(chat)
     expect(_part(chat, "skill-form")).to_contain_text("Company")
