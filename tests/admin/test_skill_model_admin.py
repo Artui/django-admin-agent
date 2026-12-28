@@ -224,3 +224,17 @@ def test_an_edit_that_keeps_a_skill_on_does_not_enable_it_again(client: Client) 
         response = client.post(f"{_CHANGELIST}{skill.pk}/change/", _form(description="New."))
     assert response.status_code == 302
     enable.assert_not_called()
+
+
+def test_a_name_the_policy_says_is_taken_is_an_error_on_the_name(
+    client: Client, operator: User
+) -> None:
+    _skill(owner=operator)
+    assert "already named" in _errors(client.post(_ADD, _form()))["name"][0]
+    assert Skill.objects.count() == 1
+
+
+def test_a_policy_that_can_place_a_skill_adds_no_share_action(client: Client) -> None:
+    _skill()
+    choices = client.get(_CHANGELIST).context["action_form"].fields["action"].choices
+    assert [name for name, _ in choices if name] == ["delete_selected"]

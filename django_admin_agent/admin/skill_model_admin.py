@@ -61,7 +61,8 @@ class _SkillAdminForm(forms.ModelForm):
 class SkillModelAdmin(admin.ModelAdmin):
     """The admin for a consumer's ``AbstractSkill`` model; every write goes through its policy.
 
-    An add takes its scope from ``policy.new_skill``; a row ``can_write`` refuses is read-only."""
+    An add takes its scope from ``policy.new_skill``; a row ``can_write`` refuses is read-only.
+    It moves no skill to another scope: the sidebar's skill editor shares one and takes it back."""
 
     form = _SkillAdminForm
     fields = (*_DRAFT_FIELDS, "enabled")

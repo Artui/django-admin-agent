@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.80.0] — 2026-12-28
+
+### Added
+
+- **Docs: how to let people share a stored skill from the sidebar, and take it back.** The editor
+  (`SKILL_EDITOR`) already has the control. It shows once your skill policy defines `scope` and `place`, with a
+  choice of scope on a new skill, and `name_taken` tells the person that a name is in use. A policy without them
+  keeps the editor as it was. `SkillModelAdmin` has no share action: its docs now point to the editor. See
+  [Sharing a skill from the editor](https://artui.github.io/django-admin-agent/configuration/#sharing-a-skill-from-the-editor).
+
 ## [0.79.0] — 2026-12-27
 
 ### Changed
@@ -3608,7 +3618,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.79.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.80.0...HEAD
+[0.80.0]: https://github.com/Artui/django-admin-agent/compare/v0.79.0...v0.80.0
 [0.79.0]: https://github.com/Artui/django-admin-agent/compare/v0.78.0...v0.79.0
 [0.78.0]: https://github.com/Artui/django-admin-agent/compare/v0.77.0...v0.78.0
 [0.77.0]: https://github.com/Artui/django-admin-agent/compare/v0.76.0...v0.77.0
