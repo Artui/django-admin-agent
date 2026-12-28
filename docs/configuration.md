@@ -331,6 +331,56 @@ A policy that defines `scope(request, skill)`, answering `"personal"` or
 your own draws a badge only once `STRINGS` names it with a `skillScope:<value>`
 key, which also renames the two built-in labels.
 
+#### Sharing a skill from the editor
+
+Two more optional methods on the same policy let people share a skill they
+have and take it back. The sidebar needs no setting for it beyond
+`SKILL_EDITOR`:
+
+- **`place(request, skill, scope)`**, beside `scope`, sets your own columns on
+  an unsaved copy, or raises `InvalidSkillError(..., field="scope")` to refuse.
+  With both, a stored skill's form has a **Share** or **Stop sharing** button
+  where the caller may make that move, and a new skill's form has a choice of
+  *Personal* or *Company* where the caller may create in either.
+- **`name_taken(request, skill)`** answers whether another row holds the name in
+  the scope `skill` is in. The person then reads that beside the name. Without
+  it, a clash is whatever your `can_write` or a database constraint makes of it.
+
+```python title="myapp/skill_policy.py"
+from django_spec_agents.skills import InvalidSkillError
+
+from myapp.models import Skill
+
+
+class SkillPolicy:
+    ...
+
+    def scope(self, request, skill):
+        return "shared" if skill.owner_id is None else "personal"
+
+    def place(self, request, skill, scope):
+        if scope == "shared":
+            skill.owner = None
+            return
+        if skill.created_by is None or not skill.created_by.is_active:
+            raise InvalidSkillError(
+                "Nobody would see this skill, so turn it off instead.", field="scope"
+            )
+        skill.owner = skill.created_by
+
+    def name_taken(self, request, skill):
+        same = Skill.objects.filter(owner=skill.owner, name=skill.name)
+        return same.exclude(pk=skill.pk).exists()
+```
+
+Here a skill taken back returns to the person who made it, whoever takes it
+back. Without `scope` and `place` the editor shows neither the button nor the
+choice. `can_write` decides who may share: it is asked about the stored skill,
+and about the shared one before a share. See django-ag-ui's
+[Sharing a skill and taking it back](https://artui.github.io/django-ag-ui/user-skills/#sharing-a-skill-and-taking-it-back)
+for the rules, and for the constraint that stops two requests taking one name
+at once.
+
 #### A ModelAdmin for the skill model
 
 [`SkillModelAdmin`][django_admin_agent.admin.skill_model_admin.SkillModelAdmin]
@@ -349,10 +399,13 @@ admin.site.register(Skill, SkillModelAdmin)
 An add or change runs django-spec-agents' `create_skill` or `update_skill`,
 then `enable_skill` or `disable_skill` when the Enabled box changed, in one
 transaction. A broken rule (a name that is not kebab-case, an empty body, a
-name the policy reserves, a description or body its scanner flags) is an error
-on its field; a write `can_write` refuses is an error on the form, and nothing
+name the policy reserves or says is taken, a description or body its scanner
+flags) is an error on its field; a write `can_write` refuses is an error on the
+form, and nothing
 is saved. An add takes its scope (tenant, owner) from `policy.new_skill(request)`,
-so the form shows only the skill's own fields. A row `can_write` refuses is
+so the form shows only the skill's own fields. There is no share action here:
+to share a skill or take it back, use
+[the sidebar's editor](#sharing-a-skill-from-the-editor). A row `can_write` refuses is
 read-only and cannot be deleted, one at a time or in a bulk delete. A row
 that someone deletes while it is being saved is an error on the form too. The
 changelist lists every row of the model; override `get_queryset` to narrow it.
