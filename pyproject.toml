@@ -370,6 +370,8 @@ dev = [
     "pytest-django>=4.11.1",
     "pytest-cov>=7.0.0",
     "pytest-asyncio>=0.24",
+    # ``make test-e2e`` runs the browser suites on four workers.
+    "pytest-xdist>=3.8",
     "httpx>=0.27",
     "flake8-tidy-imports>=4.12.0",
     "django-stubs>=5.0",
