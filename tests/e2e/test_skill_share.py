@@ -25,7 +25,7 @@ def _part(chat: Any, part: str) -> Any:
     return chat.locator(f'[part~="{part}"]')
 
 
-def _stored(owner: User | None, creator: User) -> Skill:
+def _stored(owner: User | None, creator: User | None) -> Skill:
     return Skill.objects.create(
         name=NAME, description="Group.", body="Group them.", owner=owner, created_by=creator
     )
@@ -71,6 +71,26 @@ def test_a_skill_is_shared_from_the_editor_and_taken_back(admin_page, live_serve
     assert _agree(admin_page, chat) == 200
     expect(_part(chat, "skill-row-button")).to_contain_text("Personal")
     assert Skill.objects.get().owner == admin
+
+
+@ON
+def test_a_colleagues_skill_goes_back_to_the_colleague(admin_page, live_server) -> None:  # noqa: ANN001
+    colleague = User.objects.create_user("ana")
+    _stored(owner=None, creator=colleague)
+    chat = _open_editor(admin_page, live_server)
+    _open_skill(chat)
+    _part(chat, "skill-share").click()
+    assert _agree(admin_page, chat) == 200
+    assert Skill.objects.get().owner == colleague
+
+
+@ON
+def test_a_shared_skill_nobody_made_cannot_be_taken_back(admin_page, live_server) -> None:  # noqa: ANN001
+    _stored(owner=None, creator=None)
+    chat = _open_editor(admin_page, live_server)
+    _open_skill(chat)
+    expect(_part(chat, "skill-form")).to_contain_text("Company")
+    expect(_part(chat, "skill-share")).to_have_count(0)
 
 
 @ON

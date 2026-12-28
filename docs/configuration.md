@@ -374,7 +374,9 @@ class SkillPolicy:
 ```
 
 Here a skill taken back returns to the person who made it, whoever takes it
-back. Without `scope` and `place` the editor shows neither the button nor the
+back. The editor asks `place` about every skill it lists, and this one reads
+`created_by`, so add `select_related("created_by")` to the queryset `visible`
+returns. Without `scope` and `place` the editor shows neither the button nor the
 choice. `can_write` decides who may share: it is asked about the stored skill,
 and about the shared one before a share. See django-ag-ui's
 [Sharing a skill and taking it back](https://artui.github.io/django-ag-ui/user-skills/#sharing-a-skill-and-taking-it-back)
