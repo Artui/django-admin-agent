@@ -429,6 +429,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../mentions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mentions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../admin-wiring/" class="md-nav__link">
         
   
@@ -1082,6 +1109,17 @@
     <span class="md-ellipsis">
       
         model_scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#django_admin_agent.conf.AdminAgentSettings.mention_models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mention_models
       
     </span>
   </a>
@@ -2000,6 +2038,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#django_admin_agent.conf.AdminAgentSettings.mention_models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mention_models
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#django_admin_agent.conf.AdminAgentSettings.mcp_apps_sandbox_proxy_url" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2414,7 +2463,7 @@ the toolsets and capabilities, the per-request model and instructions hooks,
 the throttle, and anything added there later. They are deliberately not
 enumerated here; the ones below are re-declared because this package
 overrides their defaults, merges them with its own (<code>guides</code>,
-<code>guide_client_tools</code>, <code>widgets</code>) or adds them (<code>bundled_guides</code>), and a test
+<code>guide_client_tools</code>, <code>widgets</code>, <code>mentions</code>) or adds them (<code>bundled_guides</code>), and a test
 asserts the rest keep flowing through. Construct it once the app registry
 is ready, as <code>urls.py</code> is: it reads the bundled guides when built.</p>
 
@@ -2632,6 +2681,25 @@ function, whatever its name there: one of yours that is called
             </td>
             <td>
                   <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mentions</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<span title="django_ag_ui.MentionSource">MentionSource</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Your own django-ag-ui <code>MentionSource</code>s, offered beside the admin's
+records, which <code>DJANGO_ADMIN_AGENT["MENTION_MODELS"]</code> turns on. That
+source takes the trigger <code>@</code> and the name <code>records</code>, and no two sources
+may share either. See <a href="../mentions/">Mentions</a>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>()</code>
             </td>
           </tr>
       </tbody>
@@ -4079,6 +4147,45 @@ matched case-insensitively:</p>
 <div class="language-text highlight"><pre><span></span><code>DJANGO_ADMIN_AGENT = {"MODEL_SCOPE": ["shop", "auth.User"]}
 </code></pre></div>
 <p>Reach for it when the admin is broad but the sidebar should not be.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="django_admin_agent.conf.AdminAgentSettings.mention_models" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">mention_models</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#django_admin_agent.conf.AdminAgentSettings.mention_models" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">mention_models</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The models whose records a person may name in the sidebar with <code>@</code>, each an
+<code>"app_label.ModelName"</code>, matched case-insensitively:</p>
+<div class="language-text highlight"><pre><span></span><code>DJANGO_ADMIN_AGENT = {"MENTION_MODELS": ["shop.Order", "auth.User"]}
+</code></pre></div>
+<p>The list is the switch: unset or empty (the default), the sidebar has no mention
+menu. Each model needs a <code>ModelAdmin</code> with <code>search_fields</code>, and
+<a class="autorefs autorefs-internal" title="AdminAgentServer" href="#django_admin_agent.admin_agent_server.AdminAgentServer"><code>AdminAgentServer</code></a> raises
+<code>ImproperlyConfigured</code> for one without when it is built, which is when the list is
+read. A person finds only what they may view in the admin, and
+<a class="autorefs autorefs-internal" title="model_scope
+
+
+  
+      instance-attribute
+  " href="#django_admin_agent.conf.AdminAgentSettings.model_scope"><code>model_scope</code></a> narrows this
+as it narrows the tools.</p>
 
     </div>
 

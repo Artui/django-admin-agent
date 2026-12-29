@@ -766,6 +766,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../mentions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mentions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../admin-wiring/" class="md-nav__link">
         
   
@@ -1316,6 +1343,11 @@ access, so test overrides and runtime changes take effect immediately.</p>
 <td><code>MODEL_SCOPE</code></td>
 <td><em>unset</em></td>
 <td>Narrow which models the tools may touch, below what the admin already allows. A list of <code>"app_label"</code> / <code>"app_label.ModelName"</code> entries. Unset means the admin registry is the scope. See <a href="#access-control">Access control</a>.</td>
+</tr>
+<tr>
+<td><code>MENTION_MODELS</code></td>
+<td><em>unset</em></td>
+<td>The models whose records a person may name in the sidebar with <code>@</code>, a list of <code>"app_label.ModelName"</code> entries. Unset or empty means no mention menu. Each model needs a <code>ModelAdmin</code> with <code>search_fields</code>, and a person finds only what they may view in the admin. See <a href="../mentions/">Mentions</a>.</td>
 </tr>
 </tbody>
 </table>
@@ -1882,6 +1914,7 @@ model their permissions deny:</p>
 </span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>    <span class="s2">"MODEL_SCOPE"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"shop"</span><span class="p">,</span> <span class="s2">"auth.User"</span><span class="p">],</span>
 </span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="p">}</span>
 </span></code></pre></div>
+<p>It narrows the records a person may <a href="../mentions/">mention</a> in the same way.</p>
 <h3 id="sensitive-field-redaction">Sensitive-field redaction<a class="headerlink" href="#sensitive-field-redaction" title="Permanent link">&para;</a></h3>
 <p>Redaction is <strong>data minimisation, not access control</strong>. What a user may read at
 all is settled by the permission gate above; this then keeps values they <em>are</em>

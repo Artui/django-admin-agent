@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://artui.github.io/django-admin-agent/admin-wiring/">
       
       
-        <link rel="prev" href="../saved-widgets/">
+        <link rel="prev" href="../mentions/">
       
       
         <link rel="next" href="../unfold/">
@@ -412,6 +412,33 @@
     
   
     Saved widgets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mentions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mentions
   
 
     
@@ -947,6 +974,11 @@ navigate, and the two attachment paths.</p>
 <td><code>routines_url</code></td>
 <td><code>reverse("&lt;namespace&gt;:routines")</code> (or <code>None</code>)</td>
 <td>URL of the routines editor, rendered as <code>data-routines-url</code>; the header's Routines view reads and writes it. <code>None</code> when no <code>routine_model</code> was passed (the sub-view is unmounted).</td>
+</tr>
+<tr>
+<td><code>mentions_url</code></td>
+<td><code>reverse("&lt;namespace&gt;:mentions")</code> (or <code>None</code>)</td>
+<td>URL of the mention search, rendered as <code>data-mentions-url</code>; the composer then opens a menu when a person types <code>@</code>. <code>None</code> when <code>MENTION_MODELS</code> is empty and the server has no <code>mentions=</code> (the sub-view is unmounted). See <a href="../mentions/">Mentions</a>.</td>
 </tr>
 <tr>
 <td><code>mcp_apps_url</code>, <code>mcp_apps_proxy_url</code></td>
