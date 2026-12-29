@@ -106,6 +106,8 @@ MCP server's tools through the `[mcp]` extra.
   `DJANGO_ADMIN_AGENT`, and surface a catalog of one-click skills as composer
   chips and a `/`-command palette. Built on `django-ag-ui>=0.134.0` and the matching
   `@artooi/agents-web-components`.
+- **Mentions** — a person types `@`, picks a record they may view, and the agent is told
+  which one. Off until you list the models in `MENTION_MODELS`.
 - **Voice & model thoughts** — set `DJANGO_AG_UI["TRANSCRIPTION_BACKEND"]` to add a
   mic to the composer (server-side transcription), and a reasoning model's
   streamed chain-of-thought renders in a collapsible "thoughts" region. Both ride

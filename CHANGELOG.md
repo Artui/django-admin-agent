@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A person can point the agent at a record: type `@` in the sidebar and pick it from a menu.** The agent is told the
+  model, the primary key and the name, also after a reload. It is off until you list the models in the new setting
+  `MENTION_MODELS`, for example `["shop.Order", "auth.User"]`. Each needs a `ModelAdmin` with `search_fields`;
+  without one, `AdminAgentServer` raises `ImproperlyConfigured`. A person finds only records they may view in the admin, and each run checks the picked
+  record again. See [Mentions](https://artui.github.io/django-admin-agent/mentions/).
+- **`AdminAgentServer(mentions=[...])` now reaches the sidebar.** The server already took django-ag-ui
+  `MentionSource`s, but the sidebar offered no menu for them. If your project passes some, the menu appears when you
+  upgrade.
+
 ## [0.80.0] — 2026-12-28
 
 ### Added

@@ -481,6 +481,7 @@ layers = [
     "templatetags",
     "admin",
     "admin_agent_server",
+    "mentions",
     "admin_client_tools | bundled_guides | tools | widgets",
     "conf | staff_required",
 ]

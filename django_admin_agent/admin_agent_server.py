@@ -6,10 +6,12 @@ from collections.abc import Callable, Collection, Sequence
 from typing import Any
 
 from django.http import HttpRequest
-from django_ag_ui import AGUIServer, ToolRegistry
+from django_ag_ui import AGUIServer, MentionSource, ToolRegistry
 
 from django_admin_agent.admin_client_tools import ADMIN_CLIENT_TOOLS
 from django_admin_agent.bundled_guides import bundled_guides as load_bundled_guides
+from django_admin_agent.conf import get_settings
+from django_admin_agent.mentions.admin_mention_source import admin_mention_source
 from django_admin_agent.staff_required import staff_required
 from django_admin_agent.tools.build_admin_deps import build_admin_deps
 from django_admin_agent.tools.build_default_registry import build_default_registry
@@ -60,7 +62,7 @@ class AdminAgentServer(AGUIServer):
     the throttle, and anything added there later. They are deliberately not
     enumerated here; the ones below are re-declared because this package
     overrides their defaults, merges them with its own (``guides``,
-    ``guide_client_tools``, ``widgets``) or adds them (``bundled_guides``), and a test
+    ``guide_client_tools``, ``widgets``, ``mentions``) or adds them (``bundled_guides``), and a test
     asserts the rest keep flowing through. Construct it once the app registry
     is ready, as ``urls.py`` is: it reads the bundled guides when built.
 
@@ -104,6 +106,10 @@ class AdminAgentServer(AGUIServer):
             ``query_model`` is not. Needs ``step_store=`` and the
             ``django-admin-agent[widgets]`` extra. See
             [Saved widgets](saved-widgets.md).
+        mentions: Your own django-ag-ui ``MentionSource``s, offered beside the admin's
+            records, which ``DJANGO_ADMIN_AGENT["MENTION_MODELS"]`` turns on. That
+            source takes the trigger ``@`` and the name ``records``, and no two sources
+            may share either. See [Mentions](mentions.md).
     """
 
     def __init__(
@@ -120,8 +126,10 @@ class AdminAgentServer(AGUIServer):
         bundled_guides: bool = True,
         guide_client_tools: Collection[str] = (),
         widgets: Any = None,
+        mentions: Sequence[MentionSource] = (),
         **kwargs: Any,
     ) -> None:
+        listed = get_settings().mention_models
         tools = registry if registry is not None else build_default_registry()
         super().__init__(
             tools,
@@ -134,6 +142,7 @@ class AdminAgentServer(AGUIServer):
             guides=_with_bundled(guides) if bundled_guides else tuple(guides),
             guide_client_tools=ADMIN_CLIENT_TOOLS | frozenset(guide_client_tools),
             widgets=None if widgets is None else _reading_through(widgets, tools),
+            mentions=(*mentions, admin_mention_source(listed)) if listed else mentions,
             **kwargs,
         )
 

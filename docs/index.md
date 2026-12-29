@@ -49,7 +49,10 @@ It is the admin-facing consumer in a three-package stack:
    configurable from settings, and a catalog of one-click **skills** appears as
    composer chips and a `/`-command palette. See
    [Configuration](configuration.md).
-7. **Stops on demand.** While the agent is working, the composer's Send button
+7. **Takes a record by name.** With [mentions](mentions.md) on, a person types
+   `@`, picks a record they may view, and the agent is told which one. Off until
+   you list the models.
+8. **Stops on demand.** While the agent is working, the composer's Send button
    becomes a **Stop** button — click it or press <kbd>Escape</kbd> (or start a
    new chat) to cancel the run mid-stream. Stopping aborts the streaming
    request, dismisses any open confirmation, and keeps the partial reply under a
@@ -65,6 +68,8 @@ It is the admin-facing consumer in a three-package stack:
   inherited `DJANGO_AG_UI` ones.
 - [Tool surface](tools.md) — every server-side and frontend tool, the
   destructive-confirmation flow, and the resumable navigation loop.
+- [Mentions](mentions.md): picking a record with `@`, what a search covers, and
+  what the agent is told.
 - [Admin wiring](admin-wiring.md) — the route map, page map, `SidebarAdminSite`,
   and template tag.
 - [Unfold & vanilla support](unfold.md) — how one driver covers both, and the
