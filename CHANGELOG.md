@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.81.0] — 2026-12-29
+
 ### Added
 
 - **A person can point the agent at a record: type `@` in the sidebar and pick it from a menu.** The agent is told the
@@ -3629,7 +3631,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.80.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.81.0...HEAD
+[0.81.0]: https://github.com/Artui/django-admin-agent/compare/v0.80.0...v0.81.0
 [0.80.0]: https://github.com/Artui/django-admin-agent/compare/v0.79.0...v0.80.0
 [0.79.0]: https://github.com/Artui/django-admin-agent/compare/v0.78.0...v0.79.0
 [0.78.0]: https://github.com/Artui/django-admin-agent/compare/v0.77.0...v0.78.0
