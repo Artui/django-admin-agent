@@ -26,6 +26,7 @@ def test_context_keys_and_values() -> None:
     assert context["attachment_max_bytes"] is None
     assert context["attachment_accept"] is None
     assert context["transcribe_url"] is None
+    assert context["mentions_url"] is None
     assert context["theme_toggle"] is False
     assert context["launcher_drag"] is True
     assert context["start_open"] is False

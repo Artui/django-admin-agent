@@ -481,6 +481,7 @@ layers = [
     "templatetags",
     "admin",
     "admin_agent_server",
+    "mentions",
     "admin_client_tools | bundled_guides | tools | widgets",
     "conf | staff_required",
 ]
@@ -507,7 +508,7 @@ line-ending = "auto"
 root = ["./django_admin_agent"]
 
 [tool.bumpversion]
-current_version = "0.80.0"
+current_version = "0.81.0"
 allow_dirty = false
 commit = false
 tag = false

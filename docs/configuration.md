@@ -37,6 +37,7 @@ Read by `django_admin_agent.conf.get_settings()` into a frozen
 | `SHELL_FIELD_REDACTION` | `True` | Mask sensitive-*named* fields in `shell.*` output, and refuse to filter or order on them. `True` uses the built-in denylist; `False` disables both halves; a regex `str` replaces the pattern. See [Sensitive-field redaction](#sensitive-field-redaction). |
 | `MCP_APPS_SANDBOX_PROXY_URL` | _unset_ | URL of the MCP Apps sandbox proxy page, on an origin other than the admin's. Set, the sidebar frames the view a bridged `mcp_server=` tool links, inside that proxy; unset, the component draws a notice in its place. See [MCP Apps views](#mcp-apps-views). |
 | `MODEL_SCOPE` | _unset_ | Narrow which models the tools may touch, below what the admin already allows. A list of `"app_label"` / `"app_label.ModelName"` entries. Unset means the admin registry is the scope. See [Access control](#access-control). |
+| `MENTION_MODELS` | _unset_ | The models whose records a person may name in the sidebar with `@`, a list of `"app_label.ModelName"` entries. Unset or empty means no mention menu. Each model needs a `ModelAdmin` with `search_fields`, and a person finds only what they may view in the admin. See [Mentions](mentions.md). |
 
 ```python title="settings.py"
 DJANGO_ADMIN_AGENT = {
@@ -573,6 +574,8 @@ DJANGO_ADMIN_AGENT = {
     "MODEL_SCOPE": ["shop", "auth.User"],
 }
 ```
+
+It narrows the records a person may [mention](mentions.md) in the same way.
 
 ### Sensitive-field redaction
 

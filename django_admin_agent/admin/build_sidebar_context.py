@@ -80,6 +80,7 @@ def build_sidebar_context(
         "user_key": _user_key(user),
         "user_name": _user_name(user),
         "routines_url": _routines_url(namespace),
+        "mentions_url": _mentions_url(namespace),
         "mcp_apps_url": _mcp_apps_url(namespace),
         "mcp_apps_proxy_url": config.mcp_apps_sandbox_proxy_url,
     }
@@ -181,6 +182,14 @@ def _routines_url(namespace: str) -> str | None:
     """Resolve the routines editor URL, or ``None`` when no ``routine_model`` was passed."""
     try:
         return reverse(f"{namespace}:routines")
+    except NoReverseMatch:
+        return None
+
+
+def _mentions_url(namespace: str) -> str | None:
+    """Resolve the mention search the composer asks, or ``None`` when the mount has no source."""
+    try:
+        return reverse(f"{namespace}:mentions")
     except NoReverseMatch:
         return None
 

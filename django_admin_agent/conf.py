@@ -244,6 +244,20 @@ class AdminAgentSettings:
 
     Reach for it when the admin is broad but the sidebar should not be."""
 
+    mention_models: list[str]
+    """The models whose records a person may name in the sidebar with ``@``, each an
+    ``"app_label.ModelName"``, matched case-insensitively:
+
+        DJANGO_ADMIN_AGENT = {"MENTION_MODELS": ["shop.Order", "auth.User"]}
+
+    The list is the switch: unset or empty (the default), the sidebar has no mention
+    menu. Each model needs a ``ModelAdmin`` with ``search_fields``, and
+    [`AdminAgentServer`][django_admin_agent.admin_agent_server.AdminAgentServer] raises
+    ``ImproperlyConfigured`` for one without when it is built, which is when the list is
+    read. A person finds only what they may view in the admin, and
+    [`model_scope`][django_admin_agent.conf.AdminAgentSettings.model_scope] narrows this
+    as it narrows the tools."""
+
     mcp_apps_sandbox_proxy_url: str | None
     """The URL of the MCP Apps sandbox proxy page, on an origin other than the
     admin's. Set, the sidebar shows the view a bridged ``mcp_server=`` tool links
@@ -285,6 +299,7 @@ def get_settings() -> AdminAgentSettings:
         theme_toggle=bool(raw.get("THEME_TOGGLE", False)),
         shell_field_redaction=raw.get("SHELL_FIELD_REDACTION", True),
         model_scope=raw.get("MODEL_SCOPE"),
+        mention_models=raw.get("MENTION_MODELS") or [],
         mcp_apps_sandbox_proxy_url=raw.get("MCP_APPS_SANDBOX_PROXY_URL") or None,
     )
 
