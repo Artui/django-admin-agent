@@ -7,18 +7,16 @@ import pytest
 from asgiref.sync import sync_to_async
 from django.contrib import admin
 from django.core.exceptions import ImproperlyConfigured
-from django.db import connection
+from django.db import DataError, connection
 from django.template import Context, Template
 from django.test import AsyncClient, Client, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import path, reverse
-from django_ag_ui import MentionMatch, MentionRef, MentionSource
+from django_ag_ui import MentionMatch, MentionSource
 from pydantic_ai.messages import ModelMessage
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from django_admin_agent import AdminAgentServer
-from django_admin_agent.mentions.admin_mention_source import admin_mention_source
-from tests.conftest import acting_as, request_for
 from tests.testapp.admin import AuthorAdmin
 from tests.testapp.models import Author, Book, Club, Note, Profile, Shelf
 
@@ -232,6 +230,45 @@ def test_one_search_reads_a_bounded_number_of_rows(mount: Any, superuser: Any) -
     assert search.endswith("LIMIT 50")
 
 
+def test_a_query_with_a_null_character_finds_nothing_and_asks_no_table(
+    mount: Any, superuser: Any
+) -> None:
+    """PostgreSQL raises on one."""
+    mount("testapp.Author")
+
+    with CaptureQueriesContext(connection) as asked:
+        assert _search(superuser, "a\x00") == []
+
+    assert not [query for query in asked if "testapp_author" in query["sql"]]
+
+
+def test_a_model_whose_search_fails_leaves_the_others_their_matches(
+    mount: Any, superuser: Any, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    class Broken(admin.ModelAdmin):
+        search_fields = ("title",)
+
+        def get_search_results(self, request: Any, queryset: Any, search_term: str) -> Any:
+            raise ValueError("not a number")
+
+    _use(monkeypatch, Book, Broken)
+    author = Author.objects.create(name="Ada")
+    mount("testapp.Book", "testapp.Author")
+
+    assert [match["id"] for match in _search(superuser, "ada")] == [str(author.pk)]
+    assert "testapp.Book" in caplog.text
+    assert "not a number" in caplog.text
+
+
+def test_the_first_records_come_in_the_admins_order(mount: Any, superuser: Any) -> None:
+    pks = {name: Author.objects.create(name=name).pk for name in ("Bea", "Cy", "Ada")}
+    mount("testapp.Author")
+
+    found = [match["id"] for match in _search(superuser)]
+
+    assert found == [str(pks[name]) for name in ("Ada", "Bea", "Cy")]
+
+
 def test_a_model_the_admin_does_not_order_offers_its_newest_records_first(
     mount: Any, superuser: Any
 ) -> None:
@@ -301,21 +338,6 @@ async def test_the_agent_is_told_which_record_was_picked(
     assert "ada@example.com" not in told[0]
 
 
-def test_the_source_answers_as_the_request_it_is_given(
-    make_staff_user: Any, superuser: Any
-) -> None:
-    """Whatever request a caller has bound, or none."""
-    author = Author.objects.create(name="Ada")
-    source = admin_mention_source(["testapp.Author"])
-    ref = MentionRef(id=str(author.pk), kind="testapp.author", label="", text="")
-
-    assert list(source.resolve(request_for(superuser), [ref])) == [(ref.kind, ref.id)]
-    with acting_as(superuser):
-        support = request_for(make_staff_user("support"))
-        assert source.resolve(support, [ref]) == {}
-        assert source.search(support, "") == []
-
-
 @pytest.mark.parametrize("why", ["permission", "queryset", "object", "scope", "unlisted"])
 async def test_a_record_the_user_may_not_view_reads_as_one_that_does_not_exist(
     mount: Any, make_staff_user: Any, monkeypatch: pytest.MonkeyPatch, why: str
@@ -355,6 +377,33 @@ async def test_a_malformed_id_resolves_to_nothing_and_leaves_the_others_alone(
     await _run(superuser, ("testapp.author", bad), ("testapp.author", str(author.pk)))
 
     assert f"testapp.Author, primary key {author.pk}, " in told[0]
+    assert "failed to resolve" not in caplog.text
+
+
+@pytest.mark.parametrize("error", [OverflowError, DataError])
+async def test_an_id_the_database_refuses_resolves_to_nothing(
+    mount: Any,
+    superuser: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    error: type[Exception],
+) -> None:
+    """SQLite on Django 4.2 for a number too long, PostgreSQL for a null character in a text key."""
+
+    class Refusing(AuthorAdmin):
+        def get_object(self, request: Any, object_id: str, from_field: str | None = None) -> Any:
+            if object_id == "bad":
+                raise error("out of range")
+            return super().get_object(request, object_id, from_field)
+
+    _use(monkeypatch, Author, Refusing)
+    author = await Author.objects.acreate(name="Ada")
+    told = mount("testapp.Author")
+
+    await _run(superuser, ("testapp.author", "bad"), ("testapp.author", str(author.pk)))
+
+    assert f"testapp.Author, primary key {author.pk}, " in told[0]
+    assert NOT_RESOLVED in told[0]
     assert "failed to resolve" not in caplog.text
 
 

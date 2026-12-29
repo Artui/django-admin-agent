@@ -43,6 +43,9 @@ the first records in the admin's order, or the newest where neither the `ModelAd
 One search offers up to 10 records of each model and 50 in all, shared evenly when you list more than five
 models. Each entry shows the record's name, which is its `__str__`, and the model.
 
+If the search of one model raises, the menu still offers the records of the others. The error is logged with the
+model's name.
+
 !!! note "What a search costs"
     The menu searches while the person types, with one query for each listed model that they may view. Each reads
     at most 50 rows. List the models people talk about, not all of them. To limit how often one person
