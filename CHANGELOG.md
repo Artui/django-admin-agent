@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.83.0] — 2026-12-30
+
+### Added
+
+- **In the sidebar's chat about a saved widget, the agent can change the widget, once the person approves.** The
+  widget keeps its place, its pins and who can see it, so nobody saves and pins a second one. The old one is not kept,
+  which the card says. There is nothing to turn on, and `AdminWidgetPolicy` decides as before: the person who saved a
+  personal widget, and anyone with the share permission for a shared one. **A shared widget that a colleague updated is
+  the colleague's once it is taken back**, and its first author no longer sees it. The card says so first. For a card
+  that is still there after the page is loaded again, give the mount a `conversation_store=` and a `run_store=`. See
+  [Updating it from the chat](https://artui.github.io/django-admin-agent/saved-widgets/#updating-it-from-the-chat).
+- **Three new options of django-ag-ui work on `AdminAgentServer`.** All are off until you use them:
+  - `before_run=` refuses a run a person starts, with a response of yours, such as a `402`.
+  - `headless_throttle=` limits the runs that nobody posted, such as those of routines. `throttle=` never counted them.
+  - `unavailable_reason(request, connector)` on your connector policy stops a connector from being used, and says why.
+
+### Changed
+
+- **The floor is `django-ag-ui>=0.140.0`**, for the `[mcp]` and `[widgets]` extras too. `django-spec-agents>=0.74.0`
+  stays. No migration is needed. Before you upgrade, check what your project has:
+  - **A tool of your own called `update_widget`.** Rename it if a wrapped toolset, a function that returns a toolset or
+    a capability holds it. Otherwise a chat about a widget ends with an error. One in the registry or in a plain
+    `FunctionToolset` keeps the name, and the agent then cannot update widgets.
+  - **A policy of your own for widgets.** Its `can_write` now also decides who may update a widget from the chat.
+    `saved_by` becomes the person who approved.
+
+  For the rest, read the
+  [django-ag-ui changelog](https://github.com/Artui/django-ag-ui/blob/main/CHANGELOG.md), 0.140.0.
+- **The vendored web component is still 0.83.0.** It already loads an updated widget again at its next refresh.
+
 ## [0.82.0] — 2026-12-30
 
 ### Added
@@ -3684,7 +3714,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.82.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.83.0...HEAD
+[0.83.0]: https://github.com/Artui/django-admin-agent/compare/v0.82.0...v0.83.0
 [0.82.0]: https://github.com/Artui/django-admin-agent/compare/v0.81.0...v0.82.0
 [0.81.0]: https://github.com/Artui/django-admin-agent/compare/v0.80.0...v0.81.0
 [0.80.0]: https://github.com/Artui/django-admin-agent/compare/v0.79.0...v0.80.0

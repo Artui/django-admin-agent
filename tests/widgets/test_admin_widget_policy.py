@@ -6,6 +6,7 @@ from collections.abc import Callable
 from typing import Any
 
 import pytest
+from asgiref.sync import sync_to_async
 from django.contrib import admin
 from django.contrib.auth.models import AnonymousUser, Permission
 from django.contrib.contenttypes.models import ContentType
@@ -23,12 +24,16 @@ from django_spec_agents.widgets.widget_write_refused_error import WidgetWriteRef
 from django_admin_agent.tools.shell.query_model import query_model
 from django_admin_agent.widgets.admin_widget_policy import AdminWidgetPolicy
 from tests.conftest import acting_as, request_for
-from tests.testapp.models import Widget, WidgetPin
+from tests.testapp.models import Author, Widget, WidgetPin
+from tests.widgets.updating_model import UPDATED, updating_model
+from tests.widgets.utils import approve, ask, chat, save, send, serving, signed_in
 
 pytestmark = pytest.mark.django_db
 Staff = Callable[..., Any]
 POLICY = AdminWidgetPolicy(Widget)
 SHARE = "testapp.share_widget"
+VIEW = "testapp.view_author"
+NAME = "Ximena Zwart"
 SURFACE = {"surfaceId": "s", "catalogId": "c", "components": [], "dataModel": {"n": 1}}
 
 
@@ -189,6 +194,66 @@ def test_a_change_of_scope_needs_the_right_to_write_both(make_staff_user: Staff)
 
     taken = save_widget(policy, request_for(sharer), _draft(WidgetScope.PERSONAL), shared)
     assert (taken.scope, taken.saved_by) == ("personal", sharer)
+
+
+async def _shared_by(client: Any) -> str:
+    """The id of a live widget that ``client`` draws and saves as shared."""
+    await Author.objects.acreate(name=NAME)
+    await chat(client)
+    response = await save(client, scope="shared")
+    assert response.status_code == 201, response.content
+    return response.json()["id"]
+
+
+@pytest.mark.django_db(transaction=True)
+async def test_only_a_person_with_the_share_permission_is_offered_the_update_of_a_shared_widget(
+    make_staff_user: Staff, mounted: Callable[..., None]
+) -> None:
+    offered: list[list[str]] = []
+    mounted(serving(model=updating_model(NAME, offered)))
+    staff = sync_to_async(make_staff_user)
+    widget = await _shared_by(await signed_in(await staff("ana", perms=(VIEW, SHARE))))
+    ben = await staff("ben", perms=(VIEW,))
+    client = await signed_in(ben)
+
+    async def offers(thread: str) -> set[bool]:
+        """Whether the update was offered, over all the steps of one run about the widget."""
+        offered.clear()
+        await ask(client, "widget", {"id": widget, "include": "both"}, thread, draws=True)
+        assert len(offered) == 4 and all("read_widget" in tools for tools in offered)
+        return {"update_widget" in tools for tools in offered}
+
+    without = await offers("t2")
+    share = await Permission.objects.aget(codename="share_widget")
+    await ben.user_permissions.aadd(share)
+
+    assert without == {False}
+    assert await offers("t3") == {True}
+
+
+@pytest.mark.django_db(transaction=True)
+async def test_a_shared_widget_a_colleague_updated_is_theirs_once_taken_back(
+    make_staff_user: Staff, mounted: Callable[..., None]
+) -> None:
+    mounted(serving(model=updating_model(NAME)))
+    staff = sync_to_async(make_staff_user)
+    ana = await signed_in(await staff("ana", perms=(VIEW, SHARE)))
+    colleague = await staff("ben", perms=(VIEW, SHARE))
+    ben = await signed_in(colleague)
+    widget = await _shared_by(ana)
+
+    asked = await ask(ben, "widget", {"id": widget, "include": "both"}, "t2", draws=True)
+    assert "If it is taken back as personal later, it will be yours." in asked
+    assert (await Widget.objects.aget()).version == 1
+    assert UPDATED in await approve(ben, "update_widget", "t2")
+    updated = await send(ana, "get", "widget", widget)
+    taken = await send(ana, "patch", "widget", widget, body={"scope": "personal"})
+
+    assert (updated.status_code, taken.status_code) == (200, 200)
+    row = await Widget.objects.aget()
+    assert (str(row.pk), row.version, row.saved_by_id) == (widget, 2, colleague.pk)
+    assert (await send(ana, "get", "widget", widget)).status_code == 404
+    assert (await send(ben, "get", "widget", widget)).status_code == 200
 
 
 def test_a_new_widget_is_saved_as_the_callers(make_staff_user: Staff) -> None:

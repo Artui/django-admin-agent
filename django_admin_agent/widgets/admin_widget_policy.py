@@ -29,9 +29,9 @@ class AdminWidgetPolicy(WidgetPolicy[_WidgetT]):
 
     A personal widget belongs to the person who saved it. Everyone this policy is
     asked about sees every shared widget, and writing one, which is saving it,
-    sharing it later, taking it back or deleting it, takes the ``share_<model name>``
-    permission. A superuser has that permission even where the model does not
-    declare it.
+    updating it from the chat, sharing it later, taking it back or deleting it, takes
+    the ``share_<model name>`` permission. A superuser has that permission even where
+    the model does not declare it.
 
     It does not ask for ``is_staff``, which is the mount's own gate, so it fits a
     mount you gave another ``authorize``. Someone who is signed out, or whose
@@ -56,7 +56,7 @@ class AdminWidgetPolicy(WidgetPolicy[_WidgetT]):
         return widgets.filter(Q(scope=WidgetScope.SHARED) | Q(saved_by=user.pk))
 
     def can_write(self, request: HttpRequest, widget: _WidgetT) -> bool:
-        """Whether the caller may save, share, take back or delete ``widget``.
+        """Whether the caller may save, update, share, take back or delete ``widget``.
 
         The saver, for a personal one. For a shared one, whoever has the share
         permission, whether or not they saved it.

@@ -22,10 +22,14 @@ EVALUATOR = RecipeEvaluator()
 QUERY = {"app_label": "testapp", "model": "Author", "fields": ["name"]}
 NAMES = '$join([calls.c1.name], ", ")'
 _TEXT = {"type": "object", "properties": {"component": {"const": "Text"}, "text": {}}}
+_COLUMN = {"type": "object", "properties": {"component": {"const": "Column"}, "children": {}}}
 _CATALOG = {
     "catalogId": "https://example.com/catalog.json",
     "protocolVersion": "1.0",
-    "components": {"Text": _TEXT | {"required": ["component", "text"]}},
+    "components": {
+        "Text": _TEXT | {"required": ["component", "text"]},
+        "Column": _COLUMN | {"required": ["component", "children"]},
+    },
 }
 
 
@@ -103,18 +107,45 @@ async def send(
     )
 
 
-async def ask(client: AsyncClient, context: str, value: Any, thread: str = "t1") -> str:
-    """One run of the sidebar's chat with one context entry: its frames, read to the end."""
+async def ask(
+    client: AsyncClient, context: str, value: Any, thread: str = "t1", draws: bool = False
+) -> str:
+    """The frames of one chat run; without ``draws``, the agent has no tool to draw with."""
+    entries = {context: value} | ({A2UI_SCHEMA_CONTEXT_DESCRIPTION: _CATALOG} if draws else {})
     body = {
         "threadId": thread,
         "runId": f"{thread}-r1",
         "state": {},
         "messages": [{"id": "u1", "role": "user", "content": "Who are the authors?"}],
         "tools": [],
-        "context": [{"description": context, "value": json.dumps(value)}],
+        "context": [{"description": at, "value": json.dumps(each)} for at, each in entries.items()],
         "forwardedProps": {},
     }
-    response: Any = await send(client, "post", "endpoint", body=body)
+    return await _frames(await send(client, "post", "endpoint", body=body))
+
+
+async def approve(client: AsyncClient, call_id: str, thread: str) -> str:
+    """Approve the call that ``ask``'s run waits on, from a page that sends nothing else."""
+    body = {
+        "threadId": thread,
+        "runId": f"{thread}-r2",
+        "state": {},
+        "messages": [],
+        "tools": [],
+        "context": [],
+        "forwardedProps": {},
+        "resume": [
+            {
+                "interruptId": f"int-{call_id}",
+                "status": "resolved",
+                "payload": {"approved": True},
+            }
+        ],
+    }
+    return await _frames(await send(client, "post", "resume", f"{thread}-r1", body=body))
+
+
+async def _frames(response: Any) -> str:
     return "".join([chunk.decode() async for chunk in response.streaming_content])
 
 
