@@ -278,9 +278,10 @@ dependencies = [
     # a fork, and ``AGUIServer(routine_authoring=)``, both of which the docs name.
     # 0.114.0 lets a saved widget be shared after it was made and taken back, and lets a
     # person stop any running delegation, which the vendored component's buttons need.
-    # 0.134.0 is what the vendored component is tested with: a resume keeps every prompt
-    # with its image, and an approval runs its call once.
-    "django-ag-ui>=0.134.0",
+    # 0.134.0 keeps every prompt with its image in a resume, and an approval runs its
+    # call once.
+    # 0.139.0 sends how a routine's last run ended, which the vendored component draws.
+    "django-ag-ui>=0.139.0",
     # The one exception, and so a declared dependency rather than a transitive
     # one: ``AgentDeps`` is imported directly to bind the acting admin request
     # onto the run's deps, and django-ag-ui takes that type and hands it back
@@ -326,7 +327,8 @@ dependencies = [
     # ``WidgetPolicy.keeps_viewer``, which ``AdminWidgetPolicy`` answers.
     # Raised to 0.69.0 with the row above, which requires it. From 0.68.0 a skill write
     # raises ``DoesNotExist`` for a deleted row, which ``SkillModelAdmin`` answers.
-    "django-spec-agents>=0.69.0",
+    # Raised to 0.74.0 with the row above, which requires it.
+    "django-spec-agents>=0.74.0",
     # ``ToolFailed`` is imported directly: it is what a tool raises for the model to
     # read its sentence under the default failure policy. The range is the one
     # django-spec-agents declares.
@@ -343,10 +345,10 @@ dependencies = [
 # Floored with the base dependency above, because one lock holds one
 # version.
 # 0.73.0 is the first taking ``mcp_server=``.
-mcp = ["django-ag-ui[mcp]>=0.134.0"]
+mcp = ["django-ag-ui[mcp]>=0.139.0"]
 # For ``AdminAgentServer(widgets=...)``: ``a2ui`` draws the surfaces a widget is
 # saved from, and the stock step store does not import without ``harness``.
-widgets = ["django-ag-ui[a2ui,harness]>=0.134.0"]
+widgets = ["django-ag-ui[a2ui,harness]>=0.139.0"]
 
 [project.urls]
 Homepage = "https://github.com/Artui/django-admin-agent"
