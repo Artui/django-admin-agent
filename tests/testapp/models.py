@@ -4,12 +4,13 @@ from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
-from django_spec_agents.routines import AbstractRoutine, RoutinePolicy
+from django_spec_agents.routines import AbstractRoutine, RoutinePolicy, RoutineSweep
 from django_spec_agents.skills import AbstractSkill, SkillPolicy
 from django_spec_agents.widgets.abstract_widget import AbstractWidget
 from django_spec_agents.widgets.abstract_widget_pin import AbstractWidgetPin
 
 from django_admin_agent.widgets.admin_widget_policy import AdminWidgetPolicy
+from tests.testapp.ended_queue import EndedQueue
 
 
 class Author(models.Model):
@@ -146,3 +147,7 @@ class Routine(AbstractRoutine):
         from tests.testapp.routine_policy import OwnRoutinesPolicy  # noqa: PLC0415
 
         return OwnRoutinesPolicy()
+
+    @classmethod
+    def routine_sweep(cls) -> RoutineSweep:
+        return RoutineSweep(queue=EndedQueue(), spec_name="run_routine")
