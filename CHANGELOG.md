@@ -7,6 +7,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.82.0] — 2026-12-30
+
+### Added
+
+- **The sidebar's routines list can say that a last run failed. Opt in: add an `outcome` method to the queue your
+  model's `routine_sweep()` names.** The list then reads *Failed*, *Cancelled*, *Timed out* or *Waiting for an answer*,
+  where each read *Finished*. Without the method it reads as before. *Waiting for an answer* also needs the model's
+  `thread_waits`, and while that answers `True` the sweep skips the routine's next firing. See
+  [Routines](https://artui.github.io/django-admin-agent/configuration/#routines), which links the
+  method to copy. **If you translate the sidebar, `STRINGS` takes four new keys**: `routineLastFailed`,
+  `routineLastCancelled`, `routineLastTimedOut` and `routineLastWaiting`.
+- **A refused routine says why under the field at fault.** To word a refusal yourself, add `routineRefused:<code>` to
+  `STRINGS`, such as `"routineRefused:name_too_long": "Keep the name to {limit} characters."`.
+
+### Changed
+
+- **The floors are `django-ag-ui>=0.139.0` and `django-spec-agents>=0.74.0`.** The `[mcp]` and `[widgets]` extras need
+  the same django-ag-ui. No migration is needed. Before you upgrade, check what your project has:
+  - **Saved connectors, with several processes on one run store.** Bring django-spec-agents 0.71.0 or newer to every
+    process first. An older one fails to read a thread that waits on a connector's call.
+  - **Code that reads or saves a stored conversation.** It holds one more message, of the type `ag_ui.saved_run`. Leave
+    it in place. With a `step_store`, each run saves the conversation once more.
+  - **A `RunStore` of your own** has to load a waiting call's `connector` as a `WaitingConnector`.
+  - **Code that parses the output of `run_due_routines`.** Each line now ends with `N failed, N skipped`.
+  - **Code that parses the audit log.** The lines of `LoggingAuditLogger` have `user=` and `clearance=` before
+    `answered_by=`. A connector call its server refused starts with `ToolFailedError:`, not `ToolRetryError:`.
+    The `error` of an MCP Apps view's failed call names the exception's class and where it was raised, not its message.
+  - **A tool of your own called `update_widget`.** A grant, a list of names or `"all"` no longer answers it: a person is
+    asked. To have it answered again, give it another name.
+  - **A test that deletes a conversation inside Django's `TestCase`** sees its files go only under
+    `captureOnCommitCallbacks(execute=True)`.
+  - **An `AnswersServer` beside the sidebar.** Its `threads/<id>/events/` route is off by default.
+
+  For the rest, read the changelogs of
+  [django-ag-ui](https://github.com/Artui/django-ag-ui/blob/main/CHANGELOG.md), 0.135.0 to 0.139.0, and
+  [django-spec-agents](https://github.com/Artui/django-spec-agents/blob/main/CHANGELOG.md), 0.70.0 to 0.74.0.
+- **The vendored web component is 0.83.0.** The entries below come with it. The admin's own script needed no change for
+  the releases from 0.79.0 to 0.83.0.
+- **The `soft`, `ledger`, `classic` and `code` themes are redrawn.** Each has one shape for its buttons, fields and
+  cards: `soft` is round and tinted, `ledger` square with capitals in monospace, `code` has small corners. If you set
+  `THEME`, look at the sidebar after you upgrade.
+- **On a touch screen the buttons are 44 pixels tall.** To keep a size for a mouse only, set
+  `--ag-ui-control-size-sm`, `-md` or `-lg` inside `@media (pointer: fine)`.
+- **A listener of yours on `ag-ui-feedback` has to read `withdrawn`.** It is `true` when the press took the rating back,
+  so remove the stored rating then. One that ignores it stores a withdrawn rating as a new one.
+- **A listener of yours on `ag-ui-link` now hears links in a drawn surface and in a saved widget too**, and a button
+  that opens a URL. If it cancels every event, those open nothing: cancel only the URLs you open yourself.
+
+### Fixed
+
+- **The title on the header is readable in the light `classic` theme.** It was white on the admin's pale blue, at
+  2.41:1. It is black now.
+
 ## [0.81.0] — 2026-12-29
 
 ### Added
@@ -3631,7 +3684,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.81.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.82.0...HEAD
+[0.82.0]: https://github.com/Artui/django-admin-agent/compare/v0.81.0...v0.82.0
 [0.81.0]: https://github.com/Artui/django-admin-agent/compare/v0.80.0...v0.81.0
 [0.80.0]: https://github.com/Artui/django-admin-agent/compare/v0.79.0...v0.80.0
 [0.79.0]: https://github.com/Artui/django-admin-agent/compare/v0.78.0...v0.79.0

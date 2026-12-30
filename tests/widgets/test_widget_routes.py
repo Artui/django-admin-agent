@@ -25,7 +25,7 @@ Mounted = Callable[..., None]
 NAME = "Ximena Zwart"
 VIEW, SHARE = "testapp.view_author", "testapp.share_widget"
 VIEW_BOOK = "testapp.view_book"
-REFUSED = {"paths": [{"path": "/names", "status": "refused"}]}
+REFUSED = [{"path": "/names", "status": "refused"}]
 METHODS = {
     "widgets": ("get", "post"),
     "widget": ("get", "patch", "delete"),
@@ -101,7 +101,7 @@ async def test_each_viewer_gets_what_their_own_admin_shows_them(
     ]
 
     assert read.json()["paths"] == [{"path": "/names", "status": "ok", "value": "Renamed since"}]
-    assert refused.json() == REFUSED
+    assert refused.json()["paths"] == REFUSED
     assert not [each.content for each in seen if NAME.encode() in each.content]
     assert [row["title"] for row in seen[-1].json()["widgets"]] == ["Authors"]
 
@@ -135,7 +135,7 @@ async def test_a_viewer_gets_a_related_value_only_with_its_models_permission(
     cache.clear()
     read = await send(client, "post", "widget_refresh", widget)
 
-    assert refused.json() == REFUSED
+    assert refused.json()["paths"] == REFUSED
     assert not [each.content for each in seen if NAME.encode() in each.content]
     assert read.json()["paths"] == [{"path": "/names", "status": "ok", "value": NAME}]
 
@@ -155,7 +155,7 @@ async def test_a_related_value_is_left_empty_where_the_viewers_admin_hides_rows(
     answer = await send(reader, "post", "widget_refresh", widget)
     opened = await send(reader, "get", "widget", widget)
 
-    assert answer.json() == {"paths": [{"path": "/names", "status": "failed"}]}
+    assert answer.json()["paths"] == [{"path": "/names", "status": "failed"}]
     assert NAME not in answer.content.decode() + opened.content.decode()
 
 
@@ -177,7 +177,8 @@ async def test_a_saver_who_lost_the_permission_gets_the_saved_values_while_no_re
     kept = await send(client, "get", "widget", snapshot)
 
     assert NAME in before.content.decode()
-    assert refresh.json() == REFUSED
+    assert refresh.json()["paths"] == REFUSED
+    assert refresh.json().keys() <= {"paths", "version"}
     assert NAME not in after.content.decode()
     assert NAME in later.content.decode()
     assert NAME in kept.content.decode()
@@ -420,7 +421,9 @@ async def test_a_tool_the_guard_holds_for_approval_does_not_refresh(
     held = ToolGuardConfig(enabled=True, require_approval=frozenset({"query_model"}))
     free = await refreshed(ToolGuardConfig(enabled=True))
     assert free["paths"] == [{"path": "/names", "status": "ok", "value": NAME}]
-    assert await refreshed(held) == REFUSED
+    refused = await refreshed(held)
+    assert refused["paths"] == REFUSED
+    assert refused.keys() <= {"paths", "version"}
 
 
 async def _with_a_button(binding: dict[str, Any], **fields: Any) -> Widget:

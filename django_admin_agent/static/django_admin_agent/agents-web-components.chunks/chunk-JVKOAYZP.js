@@ -1,0 +1,1 @@
+import{Ja as o,Ka as u,La as e,Ma as a}from"./chunk-JNZYVXQS.js";function s(t){if(t<1024)return`${t} B`;let i=["KB","MB","GB"],r=t/1024,n=0;for(;r>=1024&&n<i.length-1;)r/=1024,n+=1;return`${r<10?Math.round(r*10)/10:Math.round(r)} ${i[n]}`}function _(t){return t.startsWith("image/")?u:t==="application/pdf"?e:t.startsWith("text/")?a:o}export{s as a,_ as b};
