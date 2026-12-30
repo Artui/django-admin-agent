@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Three new options of django-ag-ui work on `AdminAgentServer`.** All are off until you use them:
   - `before_run=` refuses a run a person starts, with a response of yours, such as a `402`.
   - `headless_throttle=` limits the runs that nobody posted, such as those of routines. `throttle=` never counted them.
-  - `unavailable_reason(request, connector)` on your connector policy says why a connector cannot be used.
+  - `unavailable_reason(request, connector)` on your connector policy stops a connector from being used, and says why.
 
 ### Changed
 

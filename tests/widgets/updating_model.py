@@ -9,6 +9,7 @@ from pydantic_ai.models.function import AgentInfo, DeltaToolCall, DeltaToolCalls
 
 NEW_HEADING = "Authors, drawn again"
 NOT_OFFERED = "I cannot update this widget."
+NOT_UPDATED = "Nothing was updated."
 UPDATED = "The widget is updated."
 
 _CALL_IDS = {"query_model": "read-1", "render_a2ui": "draw-1"}
@@ -40,7 +41,7 @@ def updating_model(names: str, offered: list[list[str]] | None = None) -> Functi
             steps = {"read_widget": {}} | steps | {"update_widget": {}}
         waiting = [name for name in steps if name not in answers]
         if not waiting:
-            yield UPDATED
+            yield UPDATED if isinstance(answers.get("update_widget"), dict) else NOT_UPDATED
             return
         (name, *_) = waiting
         arguments = steps[name]

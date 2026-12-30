@@ -137,7 +137,8 @@ whose account is inactive, gets a `401`, and someone who is not staff a `403`. T
 
 A superuser has the share permission, but does not see other people's personal widgets. When a user is
 deleted, their personal widgets stay in the table and nobody sees them. A widget they shared stays shared,
-and can be deleted but not taken back.
+and can be deleted but not taken back, until someone [updates it from the chat](#updating-it-from-the-chat)
+and becomes its saver.
 
 ### What a viewer gets
 
@@ -200,7 +201,7 @@ every list, its pins and who can see it. There is nothing to turn on.
 
 - **Who may.** The person who saved a personal widget, and anyone with the share permission for a shared one.
   For anyone else the agent can read the widget and has no tool to update it. The [policy](#who-sees-and-may-do-what)
-  is asked again when they approve.
+  is asked again when they approve. With **Data only** chosen on the chip, nobody is offered it.
 - **The old one is not kept.** The card says so, and says when the widget is shared, since everyone then gets the
   new one.
 - **A shared widget goes to the person who updated it.** They count as its saver from then on. If it is
@@ -209,11 +210,13 @@ every list, its pins and who can see it. There is nothing to turn on.
 - **An open page shows the new one at its next refresh**, by the Refresh button or when the page is loaded again.
   A snapshot is never refreshed, so it changes only when the page is loaded again.
 - **A live widget asks a model again**, as a [live save](#what-it-costs) does, and counts against
-  `WidgetMount(throttle=)`. If the new one cannot keep up to date as the old one did, nothing is written and the
-  agent says why.
+  `WidgetMount(throttle=)`. If a value or a button that worked would stop working where it is, nothing is written
+  and the agent says why. A value the agent moves elsewhere in the drawing can still stop refreshing, and the
+  agent is told which.
 
 To let a card wait while the person loads the page again, give the mount a `conversation_store=` and a
-`run_store=`. Without both, the call ends as "not finished", the widget stays as it was, and the person asks again.
+`run_store=`. Without both, the call ends as "not finished" and the widget stays as it was.
+The chip is gone too, so the person presses **Chat about this** and asks again.
 Add `thread_activity_source=`, as in [After a reload](#after-a-reload), so that they still see the drawing they
 approve.
 
@@ -443,7 +446,8 @@ once it is shared. Each asks first. The widget is moved, not copied, so it keeps
   before that.
 - **A widget whose saver's account was deleted has no Stop sharing button**, since nobody would see it as a
   personal one. A page opened before the account went still has the button, and pressing it says to delete the
-  widget instead. A deactivated account still counts as the saver.
+  widget instead. Once someone updates it from the chat, they are its saver and the button is back. A deactivated
+  account still counts as the saver.
 - **A viewer needs the permissions of the tools behind it.** A widget that reads through the admin's own tools
   does not refresh for someone who may not view those models, on this mount or on
   [another](#another-mount). See [What a viewer gets](#what-a-viewer-gets).
