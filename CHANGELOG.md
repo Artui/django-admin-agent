@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.83.0] — 2026-12-30
+
 ### Added
 
 - **In the sidebar's chat about a saved widget, the agent can change the widget, once the person approves.** The
@@ -3712,7 +3714,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.82.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.83.0...HEAD
+[0.83.0]: https://github.com/Artui/django-admin-agent/compare/v0.82.0...v0.83.0
 [0.82.0]: https://github.com/Artui/django-admin-agent/compare/v0.81.0...v0.82.0
 [0.81.0]: https://github.com/Artui/django-admin-agent/compare/v0.80.0...v0.81.0
 [0.80.0]: https://github.com/Artui/django-admin-agent/compare/v0.79.0...v0.80.0
