@@ -517,6 +517,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Asking the chat about a widget">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#updating-it-from-the-chat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Updating it from the chat
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -925,6 +942,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Asking the chat about a widget">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#updating-it-from-the-chat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Updating it from the chat
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -1296,6 +1330,11 @@ whose account is inactive, gets a <code>401</code>, and someone who is not staff
 <td>who has the share permission, whoever saved it</td>
 </tr>
 <tr>
+<td>Update from the chat</td>
+<td>who saved it</td>
+<td>who has the share permission, whoever saved it</td>
+</tr>
+<tr>
 <td>Save as a snapshot</td>
 <td>allowed</td>
 <td>refused to everyone, superusers too</td>
@@ -1304,7 +1343,8 @@ whose account is inactive, gets a <code>401</code>, and someone who is not staff
 </table>
 <p>A superuser has the share permission, but does not see other people's personal widgets. When a user is
 deleted, their personal widgets stay in the table and nobody sees them. A widget they shared stays shared,
-and can be deleted but not taken back.</p>
+and can be deleted but not taken back, until someone <a href="#updating-it-from-the-chat">updates it from the chat</a>
+and becomes its saver.</p>
 <h3 id="what-a-viewer-gets">What a viewer gets<a class="headerlink" href="#what-a-viewer-gets" title="Permanent link">&para;</a></h3>
 <p><strong>A live widget</strong> reads its data as the viewer. Each read of a model goes through the same
 <a href="../configuration/#the-permission-gate-what-the-agent-may-read">permission gate</a> as the chat: their view
@@ -1345,6 +1385,34 @@ available.</p>
 See <a href="#what-the-tag-takes">What the tag takes</a>.</p>
 <p>A chat of your own can ask about a widget too. django-ag-ui's page says
 <a href="https://artui.github.io/django-ag-ui/widgets/#asking-the-chat-about-a-widget">how a page names the widget</a>.</p>
+<h4 id="updating-it-from-the-chat">Updating it from the chat<a class="headerlink" href="#updating-it-from-the-chat" title="Permanent link">&para;</a></h4>
+<p>In that chat a person can also ask to change the widget: another title, another column, a chart in place of
+a table. The agent reads the widget, reads the data again and draws the new one, then asks to put it in place of
+the old one. Nothing changes until the person presses <strong>Approve</strong> on the card. The widget keeps its place in
+every list, its pins and who can see it. There is nothing to turn on.</p>
+<ul>
+<li><strong>Who may.</strong> The person who saved a personal widget, and anyone with the share permission for a shared one.
+  For anyone else the agent can read the widget and has no tool to update it. The <a href="#who-sees-and-may-do-what">policy</a>
+  is asked again when they approve. With <strong>Data only</strong> chosen on the chip, nobody is offered it.</li>
+<li><strong>The old one is not kept.</strong> The card says so, and says when the widget is shared, since everyone then gets the
+  new one.</li>
+<li><strong>A shared widget goes to the person who updated it.</strong> They count as its saver from then on. If it is
+  <a href="#sharing-a-widget-later">taken back</a> later, it is theirs alone, and the person who first saved it no longer sees it.
+  The card says so before they approve.</li>
+<li><strong>An open page shows the new one at its next refresh</strong>, by the Refresh button or when the page is loaded again.
+  A snapshot is never refreshed, so it changes only when the page is loaded again.</li>
+<li><strong>A live widget asks a model again</strong>, as a <a href="#what-it-costs">live save</a> does, and counts against
+  <code>WidgetMount(throttle=)</code>. If a value or a button that worked would stop working where it is, nothing is written
+  and the agent says why. A value the agent moves elsewhere in the drawing can still stop refreshing, and the
+  agent is told which.</li>
+</ul>
+<p>To let a card wait while the person loads the page again, give the mount a <code>conversation_store=</code> and a
+<code>run_store=</code>. Without both, the call ends as "not finished" and the widget stays as it was.
+The chip is gone too, so the person presses <strong>Chat about this</strong> and asks again.
+Add <code>thread_activity_source=</code>, as in <a href="#after-a-reload">After a reload</a>, so that they still see the drawing they
+approve.</p>
+<p>django-ag-ui's page lists
+<a href="https://artui.github.io/django-ag-ui/widgets/#updating-from-the-chat">what is refused, and when</a>.</p>
 <h3 id="another-mount">Another mount<a class="headerlink" href="#another-mount" title="Permanent link">&para;</a></h3>
 <p>The policy does not ask for <code>is_staff</code>, since the admin's mount already did. If you give the same model to
 another <code>AGUIServer</code>, everyone that mount lets in sees every shared widget.</p>
@@ -1394,7 +1462,7 @@ no setting, the sidebar's HTML is what it was, and the browser fetches nothing m
   loaded. If it fails to load, the browser console says so and the chat works without drawings.</li>
 <li><strong>Each chat request</strong> carries the list of components the agent may draw with: 12,143 characters. The
   agent reads at most 20,000 characters of what the page sends, the map of its fields and buttons included.</li>
-<li><strong>Each live save</strong> asks a model. See <a href="#what-you-add">What you add</a> to choose and limit it.</li>
+<li><strong>Each live save</strong>, and each update of a live widget, asks a model. See <a href="#what-you-add">What you add</a> to choose and limit it.</li>
 </ul>
 <p>This fits at the default limit, on long forms too. The whole came to 12,645 characters on the list of users,
 14,465 on the form of one user and 17,997 on a form of 200 fields.</p>
@@ -1504,13 +1572,15 @@ once it is shared. Each asks first. The widget is moved, not copied, so it keeps
 <li><strong>Sharing needs the share permission, and so does everything after it.</strong> Someone who shared a widget and then
   lost the permission has no Stop sharing and no Delete button on it. They can no longer take it back or delete it.</li>
 <li><strong>Anyone with the share permission may take a widget back</strong>, whoever saved it. It is then its saver's alone,
-  so it leaves everyone else's list, that of the person who took it back included.</li>
+  so it leaves everyone else's list, that of the person who took it back included. The saver is the person who
+  last <a href="#updating-it-from-the-chat">updated it from the chat</a>, if anyone did.</li>
 <li><strong>A shared widget is listed, not pinned.</strong> The others find it in a list with <code>pinned=False</code> and pin it for
   themselves. A page that lists only pinned widgets, such as the home page above, does not show it to them
   before that.</li>
 <li><strong>A widget whose saver's account was deleted has no Stop sharing button</strong>, since nobody would see it as a
   personal one. A page opened before the account went still has the button, and pressing it says to delete the
-  widget instead. A deactivated account still counts as the saver.</li>
+  widget instead. Once someone updates it from the chat, they are its saver and the button is back. A deactivated
+  account still counts as the saver.</li>
 <li><strong>A viewer needs the permissions of the tools behind it.</strong> A widget that reads through the admin's own tools
   does not refresh for someone who may not view those models, on this mount or on
   <a href="#another-mount">another</a>. See <a href="#what-a-viewer-gets">What a viewer gets</a>.</li>

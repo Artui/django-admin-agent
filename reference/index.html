@@ -3218,9 +3218,9 @@ permission in the model's <code>Meta</code>:</p>
 </code></pre></div>
 <p>A personal widget belongs to the person who saved it. Everyone this policy is
 asked about sees every shared widget, and writing one, which is saving it,
-sharing it later, taking it back or deleting it, takes the <code>share_&lt;model name&gt;</code>
-permission. A superuser has that permission even where the model does not
-declare it.</p>
+updating it from the chat, sharing it later, taking it back or deleting it, takes
+the <code>share_&lt;model name&gt;</code> permission. A superuser has that permission even where
+the model does not declare it.</p>
 <p>It does not ask for <code>is_staff</code>, which is the mount's own gate, so it fits a
 mount you gave another <code>authorize</code>. Someone who is signed out, or whose
 account is inactive, sees and writes nothing. Subclass it to change an answer,
@@ -3312,7 +3312,7 @@ such as <code>refresh_interval</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Whether the caller may save, share, take back or delete <code>widget</code>.</p>
+        <p>Whether the caller may save, update, share, take back or delete <code>widget</code>.</p>
 <p>The saver, for a personal one. For a shared one, whoever has the share
 permission, whether or not they saved it.</p>
 
