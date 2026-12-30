@@ -1247,7 +1247,7 @@ access, so test overrides and runtime changes take effect immediately.</p>
 <tr>
 <td><code>MESSAGE_ACTIONS</code></td>
 <td><code>"copy,retry"</code></td>
-<td>Which per-message actions the sidebar offers, from <code>copy</code> / <code>retry</code> / <code>feedback</code>. Rendered as <code>data-message-actions</code>. Matches the component's own default from 0.31.0. The rating buttons fire an <code>ag-ui-feedback</code> event and store nothing by design, and nothing here listens for it. <strong>Set <code>"copy,retry,feedback"</code> once you have wired your own listener on the sidebar element</strong> — that is what this setting is for. The event's detail carries <code>content</code>, <code>rating</code>, <code>messageId</code> (the rated message's AG-UI id), <code>threadId</code>, and <code>runId</code> on a message that streamed live (absent on one restored from history). Key ratings by <code>threadId</code> and <code>messageId</code> together, never by <code>messageId</code> alone: from django-ag-ui 0.72.0 a fork keeps its source's message ids, and the sidebar mounts <code>fork/&lt;run_id&gt;/</code> whenever a step store is configured (see <a href="#continuing-a-run">Continuing a run</a>), so one id can name a message in two threads and a rating keyed by it alone merges the fork's ratings with its source's. The pair holds across a reload with the browser's per-tab storage, and with a <code>conversation_store</code> from django-ag-ui 0.68.3 or later, which stores messages under the ids the run streamed.</td>
+<td>Which per-message actions the sidebar offers, from <code>copy</code> / <code>retry</code> / <code>feedback</code>. Rendered as <code>data-message-actions</code>. Matches the component's own default from 0.31.0. The rating buttons fire an <code>ag-ui-feedback</code> event and store nothing by design, and nothing here listens for it. <strong>Set <code>"copy,retry,feedback"</code> once you have wired your own listener on the sidebar element</strong> — that is what this setting is for. The event's detail carries <code>content</code>, <code>rating</code>, <code>messageId</code> (the rated message's AG-UI id), <code>threadId</code>, <code>runId</code> on a message that streamed live (absent on one restored from history), and <code>withdrawn</code>, which is <code>true</code> when the press took the rating back: remove the stored rating then, rather than store a new one. Key ratings by <code>threadId</code> and <code>messageId</code> together, never by <code>messageId</code> alone: from django-ag-ui 0.72.0 a fork keeps its source's message ids, and the sidebar mounts <code>fork/&lt;run_id&gt;/</code> whenever a step store is configured (see <a href="#continuing-a-run">Continuing a run</a>), so one id can name a message in two threads and a rating keyed by it alone merges the fork's ratings with its source's. The pair holds across a reload with the browser's per-tab storage, and with a <code>conversation_store</code> from django-ag-ui 0.68.3 or later, which stores messages under the ids the run streamed.</td>
 </tr>
 <tr>
 <td><code>THEME</code></td>
@@ -2149,6 +2149,18 @@ user's scheduled prompts, and <em>Make this a routine</em> starts one from the
 conversation. The editor's writes carry the sidebar's CSRF header. <strong>Without a
 routine model the route isn't mounted</strong> and no Routines control appears. See
 django-ag-ui's <a href="https://artui.github.io/django-ag-ui/routines/">Routines</a>.</p>
+<p>The list says how each routine's last run ended. It says <em>Failed</em>, <em>Cancelled</em>, <em>Timed out</em> or
+<em>Waiting for an answer</em> only when the queue your model's <code>routine_sweep()</code> names has the optional
+<code>outcome</code> method. Without it, every run that ended reads <em>Finished</em>. Copy the method from
+django-spec-agents'
+<a href="https://artui.github.io/django-spec-agents/spec-tools/background-runs/#queuing-a-headless-run">Queuing a headless run</a>.
+<em>Waiting for an answer</em> also needs the model's <code>thread_waits</code>, which answers <code>False</code> until you
+write it. <strong>While it answers <code>True</code>, the sweep also skips the routine's next firing.</strong> The words are
+<code>routineLastFailed</code>, <code>routineLastCancelled</code>, <code>routineLastTimedOut</code> and <code>routineLastWaiting</code> in
+<code>STRINGS</code>.</p>
+<p>A routine the server refuses says why under the field at fault. To word a refusal yourself, add
+<code>routineRefused:&lt;code&gt;</code> to <code>STRINGS</code>. The codes are in the component's
+<a href="https://artui.github.io/agents-web-components/contract/routines/#a-refusal-and-its-field">A refusal and its field</a>.</p>
 <p>Add <code>routine_authoring=True</code> to let the agent write the staff user's own routines
 when they ask for one in the chat, each write asking them first; it is off by
 default, and a <code>deps_factory</code> of your own must keep the request in
