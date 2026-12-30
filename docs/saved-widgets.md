@@ -132,6 +132,7 @@ whose account is inactive, gets a `401`, and someone who is not staff a `403`. T
 | Save | yourself | who has the share permission |
 | Share, or take back | who saved it, with the share permission | who has the share permission, whoever saved it |
 | Delete | who saved it | who has the share permission, whoever saved it |
+| Update from the chat | who saved it | who has the share permission, whoever saved it |
 | Save as a snapshot | allowed | refused to everyone, superusers too |
 
 A superuser has the share permission, but does not see other people's personal widgets. When a user is
@@ -189,6 +190,35 @@ See [What the tag takes](#what-the-tag-takes).
 
 A chat of your own can ask about a widget too. django-ag-ui's page says
 [how a page names the widget](https://artui.github.io/django-ag-ui/widgets/#asking-the-chat-about-a-widget).
+
+#### Updating it from the chat
+
+In that chat a person can also ask to change the widget: another title, another column, a chart in place of
+a table. The agent reads the widget, reads the data again and draws the new one, then asks to put it in place of
+the old one. Nothing changes until the person presses **Approve** on the card. The widget keeps its place in
+every list, its pins and who can see it. There is nothing to turn on.
+
+- **Who may.** The person who saved a personal widget, and anyone with the share permission for a shared one.
+  For anyone else the agent can read the widget and has no tool to update it. The [policy](#who-sees-and-may-do-what)
+  is asked again when they approve.
+- **The old one is not kept.** The card says so, and says when the widget is shared, since everyone then gets the
+  new one.
+- **A shared widget goes to the person who updated it.** They count as its saver from then on. If it is
+  [taken back](#sharing-a-widget-later) later, it is theirs alone, and the person who first saved it no longer sees it.
+  The card says so before they approve.
+- **An open page shows the new one at its next refresh**, by the Refresh button or when the page is loaded again.
+  A snapshot is never refreshed, so it changes only when the page is loaded again.
+- **A live widget asks a model again**, as a [live save](#what-it-costs) does, and counts against
+  `WidgetMount(throttle=)`. If the new one cannot keep up to date as the old one did, nothing is written and the
+  agent says why.
+
+To let a card wait while the person loads the page again, give the mount a `conversation_store=` and a
+`run_store=`. Without both, the call ends as "not finished", the widget stays as it was, and the person asks again.
+Add `thread_activity_source=`, as in [After a reload](#after-a-reload), so that they still see the drawing they
+approve.
+
+django-ag-ui's page lists
+[what is refused, and when](https://artui.github.io/django-ag-ui/widgets/#updating-from-the-chat).
 
 ### Another mount
 
@@ -256,7 +286,7 @@ no setting, the sidebar's HTML is what it was, and the browser fetches nothing m
   loaded. If it fails to load, the browser console says so and the chat works without drawings.
 - **Each chat request** carries the list of components the agent may draw with: 12,143 characters. The
   agent reads at most 20,000 characters of what the page sends, the map of its fields and buttons included.
-- **Each live save** asks a model. See [What you add](#what-you-add) to choose and limit it.
+- **Each live save**, and each update of a live widget, asks a model. See [What you add](#what-you-add) to choose and limit it.
 
 This fits at the default limit, on long forms too. The whole came to 12,645 characters on the list of users,
 14,465 on the form of one user and 17,997 on a form of 200 fields.
@@ -406,7 +436,8 @@ once it is shared. Each asks first. The widget is moved, not copied, so it keeps
 - **Sharing needs the share permission, and so does everything after it.** Someone who shared a widget and then
   lost the permission has no Stop sharing and no Delete button on it. They can no longer take it back or delete it.
 - **Anyone with the share permission may take a widget back**, whoever saved it. It is then its saver's alone,
-  so it leaves everyone else's list, that of the person who took it back included.
+  so it leaves everyone else's list, that of the person who took it back included. The saver is the person who
+  last [updated it from the chat](#updating-it-from-the-chat), if anyone did.
 - **A shared widget is listed, not pinned.** The others find it in a list with `pinned=False` and pin it for
   themselves. A page that lists only pinned widgets, such as the home page above, does not show it to them
   before that.

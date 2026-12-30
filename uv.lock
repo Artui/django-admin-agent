@@ -464,9 +464,9 @@ e2e = [
 [package.metadata]
 requires-dist = [
     { name = "django", specifier = ">=4.2" },
-    { name = "django-ag-ui", specifier = ">=0.139.0" },
-    { name = "django-ag-ui", extras = ["a2ui", "harness"], marker = "extra == 'widgets'", specifier = ">=0.139.0" },
-    { name = "django-ag-ui", extras = ["mcp"], marker = "extra == 'mcp'", specifier = ">=0.139.0" },
+    { name = "django-ag-ui", specifier = ">=0.140.0" },
+    { name = "django-ag-ui", extras = ["a2ui", "harness"], marker = "extra == 'widgets'", specifier = ">=0.140.0" },
+    { name = "django-ag-ui", extras = ["mcp"], marker = "extra == 'mcp'", specifier = ">=0.140.0" },
     { name = "django-spec-agents", specifier = ">=0.74.0" },
     { name = "pydantic-ai-slim", specifier = ">=2.69,<3" },
 ]
@@ -546,7 +546,7 @@ wheels = [
 
 [[package]]
 name = "django-spec-agents"
-version = "0.74.0"
+version = "0.75.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -556,9 +556,9 @@ dependencies = [
     { name = "pydantic-ai-slim" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/59/bc/69f38dc0c8520381eae69932e3fdcf7ca2ecc36500d5efc7c3fd42a6b4ad/django_spec_agents-0.74.0.tar.gz", hash = "sha256:d04de3b8abdb0c650d4b72227193b41c7c457aa8266ac96601a6ef44cd814b78", size = 1458990, upload-time = "2026-12-28T20:47:22.875Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/bb/98/e8d2d4019f048ecc754be3a3dad97dc923aae3c5a2d3b5bcf23ab3c0b4f9/django_spec_agents-0.75.0.tar.gz", hash = "sha256:5c3adb14cdfe0faf659f28b09df67eb2f176aaeb2ce766b5f20c2e50cd8d9650", size = 1467905, upload-time = "2026-12-30T20:39:26.055Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3d/ec/4e26e911543af21a05cd10f748b6402d5d876d6b9a28546003af820cd7b7/django_spec_agents-0.74.0-py3-none-any.whl", hash = "sha256:4627063eff73ed5eb13a084b3f154ee9f458bb28c216e079414944cc1c4af7e2", size = 559080, upload-time = "2026-12-28T20:47:21.628Z" },
+    { url = "https://files.pythonhosted.org/packages/44/32/39e738b339e50713ff23fba444c6a95ac0e186cd4221b0cfa32e3dcf20a6/django_spec_agents-0.75.0-py3-none-any.whl", hash = "sha256:b3d4b0bfc87f468a3c7b43f28126b28e7413adf450d0fb1e35e078ab26ae0f11", size = 560349, upload-time = "2026-12-30T20:39:24.365Z" },
 ]
 
 [package.optional-dependencies]
