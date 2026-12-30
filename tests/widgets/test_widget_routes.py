@@ -178,6 +178,7 @@ async def test_a_saver_who_lost_the_permission_gets_the_saved_values_while_no_re
 
     assert NAME in before.content.decode()
     assert refresh.json()["paths"] == REFUSED
+    assert refresh.json().keys() <= {"paths", "version"}
     assert NAME not in after.content.decode()
     assert NAME in later.content.decode()
     assert NAME in kept.content.decode()
@@ -420,7 +421,9 @@ async def test_a_tool_the_guard_holds_for_approval_does_not_refresh(
     held = ToolGuardConfig(enabled=True, require_approval=frozenset({"query_model"}))
     free = await refreshed(ToolGuardConfig(enabled=True))
     assert free["paths"] == [{"path": "/names", "status": "ok", "value": NAME}]
-    assert (await refreshed(held))["paths"] == REFUSED
+    refused = await refreshed(held)
+    assert refused["paths"] == REFUSED
+    assert refused.keys() <= {"paths", "version"}
 
 
 async def _with_a_button(binding: dict[str, Any], **fields: Any) -> Widget:

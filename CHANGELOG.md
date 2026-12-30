@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The sidebar's routines list can say that a last run failed. Opt in: add an `outcome` method to the queue your
   model's `routine_sweep()` names.** The list then reads *Failed*, *Cancelled*, *Timed out* or *Waiting for an answer*,
   where each read *Finished*. Without the method it reads as before. *Waiting for an answer* also needs the model's
-  `thread_waits`. See [Routines](https://artui.github.io/django-admin-agent/configuration/#routines), which links the
+  `thread_waits`, and while that answers `True` the sweep skips the routine's next firing. See
+  [Routines](https://artui.github.io/django-admin-agent/configuration/#routines), which links the
   method to copy. **If you translate the sidebar, `STRINGS` takes four new keys**: `routineLastFailed`,
   `routineLastCancelled`, `routineLastTimedOut` and `routineLastWaiting`.
 - **A refused routine says why under the field at fault.** To word a refusal yourself, add `routineRefused:<code>` to
@@ -27,8 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Code that reads or saves a stored conversation.** It holds one more message, of the type `ag_ui.saved_run`. Leave
     it in place. With a `step_store`, each run saves the conversation once more.
   - **A `RunStore` of your own** has to load a waiting call's `connector` as a `WaitingConnector`.
+  - **Code that parses the output of `run_due_routines`.** Each line now ends with `N failed, N skipped`.
   - **Code that parses the audit log.** The lines of `LoggingAuditLogger` have `user=` and `clearance=` before
     `answered_by=`. A connector call its server refused starts with `ToolFailedError:`, not `ToolRetryError:`.
+    The `error` of an MCP Apps view's failed call names the exception's class and where it was raised, not its message.
+  - **A tool of your own called `update_widget`.** A grant, a list of names or `"all"` no longer answers it: a person is
+    asked. To have it answered again, give it another name.
   - **A test that deletes a conversation inside Django's `TestCase`** sees its files go only under
     `captureOnCommitCallbacks(execute=True)`.
   - **An `AnswersServer` beside the sidebar.** Its `threads/<id>/events/` route is off by default.

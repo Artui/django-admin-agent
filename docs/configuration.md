@@ -830,8 +830,13 @@ The list says how each routine's last run ended. It says *Failed*, *Cancelled*, 
 django-spec-agents'
 [Queuing a headless run](https://artui.github.io/django-spec-agents/spec-tools/background-runs/#queuing-a-headless-run).
 *Waiting for an answer* also needs the model's `thread_waits`, which answers `False` until you
-write it. The words are `routineLastFailed`, `routineLastCancelled`, `routineLastTimedOut` and
-`routineLastWaiting` in `STRINGS`.
+write it. **While it answers `True`, the sweep also skips the routine's next firing.** The words are
+`routineLastFailed`, `routineLastCancelled`, `routineLastTimedOut` and `routineLastWaiting` in
+`STRINGS`.
+
+A routine the server refuses says why under the field at fault. To word a refusal yourself, add
+`routineRefused:<code>` to `STRINGS`. The codes are in the component's
+[A refusal and its field](https://artui.github.io/agents-web-components/contract/routines/#a-refusal-and-its-field).
 
 Add `routine_authoring=True` to let the agent write the staff user's own routines
 when they ask for one in the chat, each write asking them first; it is off by
