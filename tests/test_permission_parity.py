@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from contextvars import ContextVar
+from typing import Any, NamedTuple
 
 import pytest
 from asgiref.sync import sync_to_async
@@ -16,10 +17,15 @@ from django_admin_agent.tools.build_admin_deps import build_admin_deps
 from django_admin_agent.tools.shell.count_model import count_model
 from django_admin_agent.tools.utils import ACTING_REQUEST
 from tests.conftest import request_for
-from tests.testapp.models import Author
+from tests.testapp.models import Author, Book
 from tests.widgets.utils import ask, serving, signed_in
 
 pytestmark = pytest.mark.django_db
+
+
+class _Run(NamedTuple):
+    frames: str
+    read: list[ToolReturnPart]
 
 
 def _view(server: AdminAgentServer) -> Any:
@@ -79,32 +85,100 @@ def test_a_staff_user_without_permissions_gets_nothing_through_the_endpoint(
         count_model("testapp", "Author")
 
 
+async def _run(settings: Any, user: Any, tool: str, asked: dict[str, Any]) -> _Run:
+    """One chat through the mounted endpoint, whose model calls ``tool`` once and then answers."""
+    read: list[ToolReturnPart] = []
+
+    async def stream(messages: list[ModelMessage], info: AgentInfo) -> Any:
+        read.extend(part for part in messages[-1].parts if isinstance(part, ToolReturnPart))
+        if read:
+            yield "Another way, then."
+        else:
+            yield {0: DeltaToolCall(tool, json.dumps(asked), tool_call_id="c1")}
+
+    server = serving(model=FunctionModel(stream_function=stream))
+    settings.ROOT_URLCONF = (path("admin-agent/", server.urls),)
+    return _Run(await ask(await signed_in(user), "page", "books"), read)
+
+
 @pytest.mark.django_db(transaction=True)
-@pytest.mark.parametrize("may_view", [True, False])
-async def test_a_chat_goes_on_past_hidden_rows_and_ends_at_a_missing_permission(
-    make_staff_user: Any, monkeypatch: pytest.MonkeyPatch, settings: Any, may_view: bool
+@pytest.mark.parametrize(
+    ("tool", "asked"),
+    [
+        ("get_model_instance", {"pk": 1}),
+        ("query_model", {}),
+        ("count_model", {}),
+        ("inspect_model_schema", {}),
+        ("inspect_modeladmin", {}),
+    ],
+)
+async def test_the_model_reads_that_a_model_is_refused_and_the_run_finishes(
+    make_staff_user: Any, settings: Any, tool: str, asked: dict[str, Any]
 ) -> None:
+    await Author.objects.acreate(pk=1, name="Ximena Zwart")
+    user = await sync_to_async(make_staff_user)("support", perms=("testapp.view_book",))
+
+    run = await _run(settings, user, tool, {"app_label": "testapp", "model": "Author"} | asked)
+
+    [refusal] = run.read
+    assert refusal.outcome == "failed"
+    assert "testapp.Author is not readable by this user" in str(refusal.content)
+    assert "RUN_FINISHED" in run.frames and "Another way" in run.frames
+    assert "RUN_ERROR" not in run.frames
+    assert "Ximena Zwart" not in run.frames
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize(
+    ("tool", "asked"),
+    [
+        ("query_model", {"fields": ["author__name"]}),
+        ("query_model", {"order_by": ["author__name"]}),
+        ("count_model", {"filter": {"author__name": "Ximena Zwart"}}),
+        ("get_model_instance", {"pk": 1, "fields": ["author__name"]}),
+    ],
+)
+@pytest.mark.parametrize("may_view", [True, False])
+async def test_the_model_reads_that_a_relation_path_is_refused_and_the_run_finishes(
+    make_staff_user: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    settings: Any,
+    tool: str,
+    asked: dict[str, Any],
+    may_view: bool,
+) -> None:
+    """Refused for the related model itself, or for the rows its admin hides."""
+
     class Scoped(admin.ModelAdmin):
         def get_queryset(self, request: Any) -> Any:
             return super().get_queryset(request).none()
 
     monkeypatch.setitem(admin.site._registry, Author, Scoped(Author, admin.site))
-    asked = {"app_label": "testapp", "model": "Book", "fields": ["author__name"]}
-
-    async def stream(messages: list[ModelMessage], info: AgentInfo) -> Any:
-        if any(isinstance(part, ToolReturnPart) for part in messages[-1].parts):
-            yield "Another way, then."
-        else:
-            yield {0: DeltaToolCall("query_model", json.dumps(asked), tool_call_id="c1")}
-
-    server = serving(model=FunctionModel(stream_function=stream))
-    settings.ROOT_URLCONF = (path("admin-agent/", server.urls),)
+    author = await Author.objects.acreate(name="Ximena Zwart")
+    await Book.objects.acreate(pk=1, title="Tides", author=author)
     perms = ("testapp.view_book", *(("testapp.view_author",) if may_view else ()))
     user = await sync_to_async(make_staff_user)("support", perms=perms)
 
-    frames = await ask(await signed_in(user), "page", "books")
+    run = await _run(settings, user, tool, {"app_label": "testapp", "model": "Book"} | asked)
 
-    assert ("Another way" in frames, "RUN_FINISHED" in frames) == (may_view, may_view)
-    assert ("RUN_ERROR" in frames) is not may_view
-    assert ("Query the related model on its own instead" in frames) is may_view
-    assert "testapp.Author" not in frames
+    [refusal] = run.read
+    assert refusal.outcome == "failed"
+    said = "Query the related model on its own" if may_view else "is not readable by this user"
+    assert "'author__name' " in str(refusal.content) and said in str(refusal.content)
+    assert "RUN_FINISHED" in run.frames and "RUN_ERROR" not in run.frames
+    assert "testapp.Author" not in run.frames
+
+
+@pytest.mark.django_db(transaction=True)
+async def test_a_call_with_no_request_bound_still_ends_the_run(
+    make_staff_user: Any, monkeypatch: pytest.MonkeyPatch, settings: Any
+) -> None:
+    """A mount that binds nothing is a fault of the project's, which no answer gets around."""
+    unbound = ContextVar("unbound", default=None)
+    monkeypatch.setattr("django_admin_agent.tools.utils.ACTING_REQUEST", unbound)
+    user = await sync_to_async(make_staff_user)("support", perms=("testapp.view_book",))
+
+    run = await _run(settings, user, "count_model", {"app_label": "testapp", "model": "Book"})
+
+    assert run.read == []
+    assert "RUN_ERROR" in run.frames and "RUN_FINISHED" not in run.frames
