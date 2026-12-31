@@ -30,6 +30,8 @@ that establish who that is and what they may read — see
 
 ::: django_admin_agent.tools.authorized_model_admin.authorized_model_admin
 
+::: django_admin_agent.tools.model_not_readable_error.ModelNotReadableError
+
 ::: django_admin_agent.tools.admin_queryset.admin_queryset
 
 ::: django_admin_agent.tools.utils.visible_model_admin

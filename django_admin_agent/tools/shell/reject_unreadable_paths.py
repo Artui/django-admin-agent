@@ -5,13 +5,14 @@ import re
 from collections.abc import Callable, Iterable, Iterator
 from typing import Any
 
-from django.core.exceptions import FieldDoesNotExist, PermissionDenied
+from django.core.exceptions import FieldDoesNotExist
 from django.db.models import F, ForeignKey, Model, QuerySet, Subquery
 from django.db.models.constants import LOOKUP_SEP
 from django.db.models.expressions import RawSQL
 from django.db.models.query_utils import refs_expression
 from pydantic_ai import ToolFailed
 
+from django_admin_agent.tools.model_not_readable_error import ModelNotReadableError
 from django_admin_agent.tools.shell.narrows_rows import narrows_rows
 from django_admin_agent.tools.utils import require_acting_request, visible_model_admin
 
@@ -67,8 +68,9 @@ def reject_unreadable_paths(
         order_by: Names to pass to ``order_by()``.
 
     Raises:
-        PermissionDenied: when a model on a path is not readable by this user.
-            The message does not say which model, or why.
+        ModelNotReadableError: when a model on a path is not readable by this user. The
+            agent reads the message, which does not say which model, or why. It is a
+            ``PermissionDenied`` too.
         ToolFailed: when the user may view every model on the paths, but one
             admin shows only some of its rows. The agent reads the message as it
             is: it names the path and says to query the related model on its own.
@@ -92,7 +94,7 @@ def reject_unreadable_paths(
     admins: dict[Any, Any] = {model: visible_model_admin(model) for model in reached if model}
     for model, path in reached.items():
         if model is not None and admins[model] is None:
-            raise PermissionDenied(
+            raise ModelNotReadableError(
                 f"{path!r} on {meta.label} is not readable by this user: it reaches a "
                 f"model that is either not registered with the admin site, outside the "
                 f"sidebar's MODEL_SCOPE, or one this user has no view permission for."

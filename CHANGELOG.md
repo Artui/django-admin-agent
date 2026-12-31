@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.84.0] — 2026-12-31
+
+### Changed
+
+- **When the agent asks for a model the user may not view, it now reads the refusal and the run goes on.** Before, the
+  run ended with an error, and the user did not learn why. This holds for the five tools that read a model
+  (`get_model_instance`, `query_model`, `count_model`, `inspect_model_schema` and `inspect_modeladmin`), and for a path
+  into a related model, such as `author__name`. What a user may read has not changed. A saved widget still answers
+  `refused` to a viewer without the permission, and an MCP client gets the same answer as before.
+- **The refusal is a `ModelNotReadableError`.** It is still a Django `PermissionDenied`, so code of yours that catches
+  that keeps working. It is also pydantic-ai's `ToolFailed`.
+
+### Upgrading
+
+Nothing has to change. Check these if they apply to you:
+
+- **The refusal's sentence now reaches the model and the chat, whatever `TOOL_FAILURE["INCLUDE_DETAIL"]` says.** It
+  names the model or the path the agent asked for. It says the model is not registered, outside `MODEL_SCOPE` or
+  without view permission, and not which.
+- **A tool of your own that calls `authorized_model_admin` or `admin_queryset` no longer ends the run either**, also as
+  the service of a spec or behind `mcp_server=`. `ToolFailureConfig(reraise=...)` does not bring that back. To end the
+  run, catch the refusal and raise a plain `PermissionDenied`.
+- **In the audit trail, the refusal's `error` starts with `ToolFailedError:`** instead of `PermissionDenied:`, and there
+  is no second record for a failed run. Change a filter or an alert that looks for either.
+
 ## [0.83.0] — 2026-12-30
 
 ### Added
@@ -3714,7 +3739,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.83.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.84.0...HEAD
+[0.84.0]: https://github.com/Artui/django-admin-agent/compare/v0.83.0...v0.84.0
 [0.83.0]: https://github.com/Artui/django-admin-agent/compare/v0.82.0...v0.83.0
 [0.82.0]: https://github.com/Artui/django-admin-agent/compare/v0.81.0...v0.82.0
 [0.81.0]: https://github.com/Artui/django-admin-agent/compare/v0.80.0...v0.81.0
