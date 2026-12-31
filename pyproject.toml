@@ -305,15 +305,16 @@ dependencies = [
     # carries the ``MCPToolset`` the ``mcp_server=`` bridge builds. Raised to
     # 0.6.2, which the row above requires, for what that bridge does with a
     # permission refusal: from 0.6.2 a ``-32006`` raises ``PermissionDenied``, so
-    # a server refusing the acting user ends the run. Below it the refusal was a failed call and the run went on,
-    # which left the model free to try the next id and learn which rows exist
-    # from how the refusals differ. Raised to 0.20.1 with the row above, which
+    # a server refusing the acting user ends the run. Below it the refusal was a
+    # failed call and the run went on, which left the model free to try the next
+    # id and learn which rows exist from how the refusals differ. Raised to 0.20.1 with the row above, which
     # requires it. Raised to 0.24.0 with the row above, which requires it; it
     # carries ``InvalidSkillError.field`` (0.23.0) and the skill policy scanner.
     # Raised to 0.29.0 for what a spec tool's own refusal does: a caller or scope
     # denial, or the run user's deactivation, returns to the model as a failed
-    # tool result and the run goes on, where below it the run ended. A bridged
-    # ``mcp_server=`` refusal and a target-stage denial still end it. It also makes
+    # tool result and the run goes on, where below it the run ended. A
+    # ``mcp_server=`` server's own permission refusal and a target-stage denial
+    # still end it. It also makes
     # a tool description from a docstring opt-in, so an undescribed spec warns.
     # Raised to 0.31.0 for ``@tool(summary_template=...)``, which the shell and
     # inspect tools pass and ``build_tool_catalog`` serves; the vendored web
