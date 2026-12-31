@@ -9,10 +9,15 @@ from asgiref.sync import sync_to_async
 from django.contrib import admin
 from django.core.exceptions import PermissionDenied
 from django.urls import path
+from django_ag_ui import ToolFailureConfig, ToolRegistry, build_ag_ui_config, tool
+from django_service_specs import ServiceSpec, Unrestricted
+from django_spec_agents.spec_tools import SpecToolset
+from django_spec_mcp import MCPServer
 from pydantic_ai.messages import ModelMessage, ToolReturnPart
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 
 from django_admin_agent import AdminAgentServer
+from django_admin_agent.tools.admin_queryset import admin_queryset
 from django_admin_agent.tools.build_admin_deps import build_admin_deps
 from django_admin_agent.tools.shell.count_model import count_model
 from django_admin_agent.tools.utils import ACTING_REQUEST
@@ -85,7 +90,9 @@ def test_a_staff_user_without_permissions_gets_nothing_through_the_endpoint(
         count_model("testapp", "Author")
 
 
-async def _run(settings: Any, user: Any, tool: str, asked: dict[str, Any]) -> _Run:
+async def _run(
+    settings: Any, user: Any, tool: str, asked: dict[str, Any], serve: Any = serving
+) -> _Run:
     """One chat through the mounted endpoint, whose model calls ``tool`` once and then answers."""
     read: list[ToolReturnPart] = []
 
@@ -96,7 +103,7 @@ async def _run(settings: Any, user: Any, tool: str, asked: dict[str, Any]) -> _R
         else:
             yield {0: DeltaToolCall(tool, json.dumps(asked), tool_call_id="c1")}
 
-    server = serving(model=FunctionModel(stream_function=stream))
+    server = serve(model=FunctionModel(stream_function=stream))
     settings.ROOT_URLCONF = (path("admin-agent/", server.urls),)
     return _Run(await ask(await signed_in(user), "page", "books"), read)
 
@@ -182,3 +189,60 @@ async def test_a_call_with_no_request_bound_still_ends_the_run(
 
     assert run.read == []
     assert "RUN_ERROR" in run.frames and "RUN_FINISHED" not in run.frames
+
+
+def count_authors() -> dict[str, int]:
+    """Count the authors."""
+    return {"count": admin_queryset("testapp", "Author").count()}
+
+
+_SPEC = ServiceSpec(service=count_authors, permissions=[Unrestricted()], atomic=False)
+
+
+def _in_a_registry() -> dict[str, Any]:
+    registry = ToolRegistry()
+    tool(registry)(count_authors)
+    return {"registry": registry}
+
+
+def _behind_an_mcp_server() -> dict[str, Any]:
+    server = MCPServer(name="test")
+    server.register_tool(_SPEC, name="count_authors", description="Count the authors.")
+    return {"mcp_server": server}
+
+
+def _behind_a_spec_toolset() -> dict[str, Any]:
+    described = {"count_authors": "Count the authors."}
+    return {"service_specs": SpecToolset({"count_authors": _SPEC}, descriptions=described)}
+
+
+class _Recorded:
+    def __init__(self) -> None:
+        self.errors: list[str | None] = []
+
+    def record(self, event: Any) -> None:
+        self.errors.append(event.error)
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("held", [_in_a_registry, _behind_an_mcp_server, _behind_a_spec_toolset])
+async def test_a_tool_of_the_projects_own_that_asks_the_gate_goes_on_as_well(
+    make_staff_user: Any, settings: Any, held: Any
+) -> None:
+    """Even where the project asks for every ``PermissionDenied`` to end the run."""
+    audit = _Recorded()
+    config = build_ag_ui_config(tool_failure=ToolFailureConfig(reraise=(PermissionDenied,)))
+
+    def serve(model: FunctionModel) -> AdminAgentServer:
+        return AdminAgentServer(model=model, config=config, audit_logger=audit, **held())
+
+    user = await sync_to_async(make_staff_user)("support", perms=("testapp.view_book",))
+
+    run = await _run(settings, user, "count_authors", {}, serve)
+
+    [refusal] = run.read
+    assert refusal.outcome == "failed"
+    assert "testapp.Author is not readable by this user" in str(refusal.content)
+    assert "RUN_FINISHED" in run.frames and "RUN_ERROR" not in run.frames
+    [error] = audit.errors
+    assert str(error).startswith("ToolFailedError: testapp.Author is not readable")

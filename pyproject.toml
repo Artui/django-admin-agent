@@ -305,8 +305,7 @@ dependencies = [
     # carries the ``MCPToolset`` the ``mcp_server=`` bridge builds. Raised to
     # 0.6.2, which the row above requires, for what that bridge does with a
     # permission refusal: from 0.6.2 a ``-32006`` raises ``PermissionDenied``, so
-    # a server refusing the acting user ends the run as a built-in tool's
-    # refusal does. Below it the refusal was a failed call and the run went on,
+    # a server refusing the acting user ends the run. Below it the refusal was a failed call and the run went on,
     # which left the model free to try the next id and learn which rows exist
     # from how the refusals differ. Raised to 0.20.1 with the row above, which
     # requires it. Raised to 0.24.0 with the row above, which requires it; it

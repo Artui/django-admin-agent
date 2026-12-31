@@ -646,8 +646,8 @@ just read. Three things follow:
     **A spec tool behind `service_specs=` differs for its own spec.** From
     django-spec-agents 0.29.0 a caller- or scope-stage permission denial returns
     to the model as a failed tool result and the run goes on; a target-stage
-    denial, a bare `NotPermitted`, any other Django `PermissionDenied` and a bridged
-    `mcp_server=` refusal still end it. What the model reads is
+    denial, a bare `NotPermitted`, any other Django `PermissionDenied` and a
+    permission check refused by an `mcp_server=` server still end it. What the model reads is
     `The <tool> tool refused the call: <message>`, carrying the refusal's own
     message whatever `INCLUDE_DETAIL` says.
 
@@ -984,7 +984,9 @@ depends on where the refusal came from:
   under the same `INCLUDE_DETAIL` setting (see
   [where a refusal's reason goes](#prompt-injection-is-part-of-the-threat-model)).
   Carried on as a failed call, it would leave the model free to try the next
-  id and learn which rows exist from how the refusals differ.
+  id and learn which rows exist from how the refusals differ. A service that calls
+  `authorized_model_admin` or `admin_queryset` is the exception: their refusal of a
+  model is a failed call with its own sentence, and the run carries on.
 - **Any other protocol refusal** (an authentication or rate-limit answer, an
   internal error) is raised here by the bridge, so it follows the
   `TOOL_FAILURE` policy like any other failure: redacted unless
