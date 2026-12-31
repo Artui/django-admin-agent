@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.84.0] — 2026-12-31
+
 ### Changed
 
 - **When the agent asks for a model the user may not view, it now reads the refusal and the run goes on.** Before, the
@@ -3737,7 +3739,8 @@ singleton sidebar, consumed by a template tag, and stays exactly where it is.
 - Optional `[mcp]` extra exposing the admin tools as an HTTP MCP server via
   `djangorestframework-mcp-server`.
 
-[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.83.0...HEAD
+[Unreleased]: https://github.com/Artui/django-admin-agent/compare/v0.84.0...HEAD
+[0.84.0]: https://github.com/Artui/django-admin-agent/compare/v0.83.0...v0.84.0
 [0.83.0]: https://github.com/Artui/django-admin-agent/compare/v0.82.0...v0.83.0
 [0.82.0]: https://github.com/Artui/django-admin-agent/compare/v0.81.0...v0.82.0
 [0.81.0]: https://github.com/Artui/django-admin-agent/compare/v0.80.0...v0.81.0
