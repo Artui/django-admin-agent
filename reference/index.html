@@ -702,6 +702,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#django_admin_agent.tools.model_not_readable_error.ModelNotReadableError" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ModelNotReadableError
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#django_admin_agent.tools.admin_queryset.admin_queryset" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1617,6 +1628,17 @@
     <span class="md-ellipsis">
       
         authorized_model_admin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#django_admin_agent.tools.model_not_readable_error.ModelNotReadableError" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ModelNotReadableError
       
     </span>
   </a>
@@ -2955,29 +2977,14 @@ a later call on the same thread:</p>
 
         <p>The <code>ModelAdmin</code> the acting staff user may read this model through.</p>
 <p>The single gate in front of every tool that reads a model's rows or its
-field-level shape. It refuses with <code>PermissionDenied</code> in exactly the cases
-the admin itself would show the user nothing: a model the project never
-registered, a model <code>MODEL_SCOPE</code> excludes, and a model whose
-<code>ModelAdmin</code> denies the acting user view permission.</p>
+field-level shape. It refuses in exactly the cases the admin itself would show
+the user nothing: a model the project never registered, a model <code>MODEL_SCOPE</code>
+excludes, and a model whose <code>ModelAdmin</code> denies the acting user view permission.</p>
 <p>The message names all three causes and commits to none of them, on purpose:
-<em>which</em> one held is the fact worth withholding, since "never registered" and
-"no view permission" separate a model that does not exist from one this user
-may not read.</p>
-<p>Where the message ends up is the transport's call, not this function's, and
-it now takes a different route than it used to. From django-pydantic-agent
-0.18 a <code>PermissionDenied</code> <strong>ends the run</strong> rather than being converted
-into a tool failure -- converting it was the problem, since a denied call
-came back to the model as a generic, retryable failure that spends no retry
-budget, which is an existence oracle a model can sweep ids with.</p>
-<p>So it never travels the <code>TOOL_FAILURE</code> path, and
-<code>TOOL_FAILURE["INCLUDE_DETAIL"]</code> no longer governs it. It travels
-<code>RUN_ERROR</code> instead, which django-ag-ui 0.49 redacts under the <em>same</em>
-setting: with detail off the browser is told the run failed, and this
-message reaches the audit record and the operator's log only. The two
-floors have to move together -- on django-ag-ui 0.48 nothing redacted that
-path, so this text reached the transcript verbatim.</p>
-<p>The ambiguity is the belt to that braces: even shown, the message does not
-separate a model that does not exist from one this user may not read.</p>
+<em>which</em> one held is the fact worth withholding.</p>
+<p>Raised in a tool, the refusal is a failed result: the agent reads the message,
+whatever <code>TOOL_FAILURE["INCLUDE_DETAIL"]</code> says, and the run goes on. The check
+is on the model, before any row is read, so the answer is the same for every id.</p>
 
 
 <p><span class="doc-section-title">Raises:</span></p>
@@ -3001,16 +3008,53 @@ separate a model that does not exist from one this user may not read.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="django.core.exceptions.PermissionDenied">PermissionDenied</span></code>
+                  <code><a class="autorefs autorefs-internal" title="ModelNotReadableError (django_admin_agent.tools.model_not_readable_error.ModelNotReadableError)" href="#django_admin_agent.tools.model_not_readable_error.ModelNotReadableError">ModelNotReadableError</a></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>when it is installed but not readable by this user.</p>
+                <p>when it is installed but not readable by this user. It is
+a <code>PermissionDenied</code> too.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="django_admin_agent.tools.model_not_readable_error.ModelNotReadableError" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">ModelNotReadableError</span>
+
+
+<a href="#django_admin_agent.tools.model_not_readable_error.ModelNotReadableError" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic_ai.ToolFailed">ToolFailed</span></code>, <code><span title="django.core.exceptions.PermissionDenied">PermissionDenied</span></code></p>
+
+
+
+        <p>The acting user may not read a model that a tool call names or reaches.</p>
+<p>A <code>ToolFailed</code>, so the agent reads the message and the run goes on. It answers
+the same for every row, so an agent that goes on learns nothing about which exist.</p>
+<p>A <code>PermissionDenied</code> as well, so whatever else handles a denial still sees one: a
+saved widget's refresh records <code>refused</code>, and an MCP server answers as it does
+for any other.</p>
+
+
+
+
+
+
+
 
 
     </div>
@@ -4941,12 +4985,13 @@ left for Django to refuse.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="django.core.exceptions.PermissionDenied">PermissionDenied</span></code>
+                  <code><a class="autorefs autorefs-internal" title="ModelNotReadableError (django_admin_agent.tools.model_not_readable_error.ModelNotReadableError)" href="#django_admin_agent.tools.model_not_readable_error.ModelNotReadableError">ModelNotReadableError</a></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>when a model on a path is not readable by this user.
-The message does not say which model, or why.</p>
+                <p>when a model on a path is not readable by this user. The
+agent reads the message, which does not say which model, or why. It is a
+<code>PermissionDenied</code> too.</p>
               </div>
             </td>
           </tr>

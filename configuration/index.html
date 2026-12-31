@@ -1817,7 +1817,7 @@ and the changelist's rows the same set.</p>
 <p class="admonition-title">Three kinds of project will see paths refused</p>
 <ul>
 <li><strong>A related model that is not registered with the admin site</strong>, or is edited only as an inline. The agent
-  reads no path into it, for superusers too, and the run ends. Reading <code>user_permissions__codename</code> on a
+  reads no path into it, for superusers too. Reading <code>user_permissions__codename</code> on a
   user needs <code>Permission</code> registered, and a many-to-many with its own <code>through</code> model needs that model
   registered as well.</li>
 <li><strong>An admin that scopes rows per person.</strong> If <code>AuthorAdmin.get_queryset</code> shows each person their own
@@ -1847,7 +1847,7 @@ related model has to pass two tests:</p>
 <tbody>
 <tr>
 <td>is readable by the three rules above</td>
-<td>the call is refused like one that names the model itself, and the refusal does not say why</td>
+<td>the call is refused like one that names the model itself, and the run goes on. The refusal does not say why</td>
 </tr>
 <tr>
 <td>has a <code>ModelAdmin.get_queryset(request)</code> that shows this user <strong>every row</strong></td>
@@ -1956,30 +1956,29 @@ just read. Three things follow:</p>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Where a refusal's reason goes — it depends which refusal</p>
-<p><strong>A permission refusal ends the run.</strong> From django-pydantic-agent 0.18 a
-<code>PermissionDenied</code> is re-raised rather than converted into a tool failure.
-Converting it was the problem: a denied call came back to the model as a
-generic failure that spends no retry budget and does not end the run, which
-a model can sweep ids with to learn which rows exist.</p>
-<p>So it never travels the <code>TOOL_FAILURE</code> path. It travels <code>RUN_ERROR</code>, which
-django-ag-ui 0.49 redacts under the <strong>same</strong> <code>INCLUDE_DETAIL</code> setting — so
-the answer is unchanged even though the route is not: with detail off the
-user is told the run failed and the reason stays in your log and audit
-trail. What differs from before is that the run <strong>ends</strong> rather than the
-agent carrying on around a failed tool.</p>
-<div class="admonition danger">
-<p class="admonition-title">Both floors have to move together</p>
-<p>On django-ag-ui <strong>0.48</strong> nothing redacted the <code>RUN_ERROR</code> path, so with
-django-pydantic-agent 0.18 the gate's message reached the browser
-verbatim with <code>INCLUDE_DETAIL</code> off. This package's <code>django-ag-ui</code> floor
-is above 0.49 for exactly that reason. A project pinning the transport
-lower while taking the newer substrate re-opens it.</p>
-</div>
+<p><strong>A model the user may not view is a failed result, and the run goes on.</strong>
+That holds for a model a built-in tool names and for one a path reaches
+(<code>author__name</code>). The agent reads the refusal's own sentence, whatever
+<code>INCLUDE_DETAIL</code> says, so it can explain it or try another way. The sentence
+names the model or the path the agent asked for, and lists three possible
+causes without saying which one held. The check is on the model, before any
+row is read, so asking again with other ids teaches the agent nothing. The
+refusal is in your audit trail as well.</p>
+<p>The same goes for a tool of your own, a spec's service included, that calls
+<code>authorized_model_admin</code> or <code>admin_queryset</code>: they raise
+<code>ModelNotReadableError</code>, which is both a Django <code>PermissionDenied</code> and
+pydantic-ai's <code>ToolFailed</code>.</p>
+<p><strong>Any other <code>PermissionDenied</code> ends the run</strong>: one your own tool raises, and
+a call with no acting request bound. A refusal about a row, passed on as a
+failed result, would let the agent sweep ids to learn which rows exist. It
+leaves by <code>RUN_ERROR</code>, redacted under the same <code>INCLUDE_DETAIL</code> setting: with
+detail off the user is told the run failed, and the reason stays in your
+audit trail.</p>
 <p><strong>A spec tool behind <code>service_specs=</code> differs for its own spec.</strong> From
 django-spec-agents 0.29.0 a caller- or scope-stage permission denial returns
 to the model as a failed tool result and the run goes on; a target-stage
-denial, a bare <code>NotPermitted</code>, a Django <code>PermissionDenied</code> and a bridged
-<code>mcp_server=</code> refusal still end it. What the model reads is
+denial, a bare <code>NotPermitted</code>, any other Django <code>PermissionDenied</code> and a
+permission check refused by an <code>mcp_server=</code> server still end it. What the model reads is
 <code>The &lt;tool&gt; tool refused the call: &lt;message&gt;</code>, carrying the refusal's own
 message whatever <code>INCLUDE_DETAIL</code> says.</p>
 <p>A spec's docstring is not the tool description unless you opt in: pass
@@ -1991,7 +1990,7 @@ refusal a tool bridged from <code>mcp_server=</code> raises in its service is th
 exception: it is the server's answer rather than an exception here, and
 <a href="#mcp_server-and-the-mcp-extra">carries its own sentence</a>. That server's
 <em>permission</em> refusal is not: from django-spec-agents 0.6.2 the bridge raises
-it as <code>PermissionDenied</code>, so it ends the run like a built-in tool's.) A
+it as <code>PermissionDenied</code>, so it ends the run.) A
 redacted-field lookup is the one you are most likely to meet: it raises
 <code>ValueError</code>, so the full explanation goes to your log and audit trail and
 the user sees only that the tool failed. If you would rather the agent could
@@ -2281,13 +2280,15 @@ depends on where the refusal came from:</p>
   read, so word a <code>ServiceError</code> for whoever calls the tool, a staff member
   reading the sidebar included.</li>
 <li><strong>A permission refusal</strong> (a permission check refusing the acting user,
-  JSON-RPC <code>-32006</code>) <strong>ends the run</strong>, as a built-in tool's does. From
+  JSON-RPC <code>-32006</code>) <strong>ends the run</strong>. From
   django-spec-agents 0.6.2 the bridge raises it as <code>PermissionDenied</code>, which the
   <code>TOOL_FAILURE</code> policy passes through, so it leaves by <code>RUN_ERROR</code>, redacted
   under the same <code>INCLUDE_DETAIL</code> setting (see
   <a href="#prompt-injection-is-part-of-the-threat-model">where a refusal's reason goes</a>).
   Carried on as a failed call, it would leave the model free to try the next
-  id and learn which rows exist from how the refusals differ.</li>
+  id and learn which rows exist from how the refusals differ. A service that calls
+  <code>authorized_model_admin</code> or <code>admin_queryset</code> is the exception: their refusal of a
+  model is a failed call with its own sentence, and the run carries on.</li>
 <li><strong>Any other protocol refusal</strong> (an authentication or rate-limit answer, an
   internal error) is raised here by the bridge, so it follows the
   <code>TOOL_FAILURE</code> policy like any other failure: redacted unless
